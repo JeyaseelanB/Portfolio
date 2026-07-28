@@ -27,8 +27,8 @@ const contactCards = [
   {
     Icon: FaMapMarkerAlt,
     label: 'Location',
-    value: 'Tenkasi, TamilNadu, India',
-    href: 'https://maps.google.com?q=Tenkasi,TamilNadu,India',
+    value: 'Chennai, TamilNadu, India',
+    href: 'https://maps.google.com?q=Chennai,TamilNadu,India',
     color: '#ff6b6b',
   },
   {

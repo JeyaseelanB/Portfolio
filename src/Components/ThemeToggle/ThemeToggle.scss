@@ -66,8 +66,15 @@
 
   @media (max-width: 768px) {
     order: -1;
-    /* expand tap area without changing visual size */
-    padding: 8px;
-    margin: -8px;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -10px;
+
+    @media (min-width: 769px) {
+      display: none;
+    }
   }
 }
