@@ -1,0 +1,237 @@
+.exp-card {
+  perspective: 1500px;
+  width: 100%;
+  height: 100%;
+  min-height: 380px;
+  outline: none;
+  cursor: pointer;
+
+  &__inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-areas: 'stack';
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    border-radius: 24px;
+  }
+
+  &--flipped &__inner {
+    transform: rotateY(180deg);
+  }
+
+  &__face {
+    grid-area: stack;
+    width: 100%;
+    height: 100%;
+    border-radius: 24px;
+    padding: 2rem;
+    background: var(--surface, #ffffff);
+    box-shadow: 0 10px 30px rgba(2, 12, 27, 0.08),
+      0 2px 8px rgba(2, 12, 27, 0.04);
+    border: 1px solid var(--border, rgba(148, 163, 184, 0.15));
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    &--front {
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    &--back {
+      transform: rotateY(180deg);
+      gap: 0.75rem;
+    }
+  }
+
+  &__flip-icon {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--accent-glow-soft);
+    border: 1px solid var(--accent-glow);
+    color: var(--accent);
+    font-size: 0.95rem;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), background 0.25s ease;
+    cursor: pointer;
+    padding: 0;
+    z-index: 2;
+
+    svg {
+      display: block;
+    }
+
+    &--back {
+      background: rgba(100, 255, 218, 0.12);
+    }
+  }
+
+  &__flip-icon:hover {
+    transform: rotate(180deg);
+    background: var(--accent-glow);
+  }
+
+  &--flipped &__flip-icon {
+    transform: rotate(180deg);
+  }
+
+  &__num {
+    font-family: var(--font-mono, 'Fira Code', monospace);
+    font-size: clamp(4rem, 8vw, 6rem);
+    font-weight: 700;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    opacity: 0.9;
+  }
+
+  &__front-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: auto;
+  }
+
+  &__company {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary, #0a192f);
+    margin: 0;
+    line-height: 1.25;
+
+    &--back {
+      font-size: 1.25rem;
+    }
+  }
+
+  &__role {
+    font-size: 1rem;
+    color: var(--text-secondary, #64748b);
+    margin: 0;
+    font-weight: 500;
+
+    &--back {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+  }
+
+  &__hint {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary, #64748b);
+    opacity: 0.7;
+    margin-top: 1rem;
+    letter-spacing: 0.05em;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border, rgba(148, 163, 184, 0.15));
+  }
+
+  &__meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary, #64748b);
+    font-family: var(--font-mono);
+
+    svg {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+  }
+
+  &__points {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+
+    li {
+      position: relative;
+      padding-left: 1.1rem;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text-primary, #0a192f);
+
+      &::before {
+        content: '▸';
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: var(--accent);
+        font-size: 0.85rem;
+      }
+    }
+  }
+
+  @media (max-width: 600px) {
+    min-height: 420px;
+
+    &__face {
+      padding: 1.5rem;
+    }
+
+    &__company {
+      font-size: 1.25rem;
+    }
+
+    &__flip-icon {
+      width: 40px;
+      height: 40px;
+    }
+  }
+
+  @media (max-width: 425px) {
+    min-height: 440px;
+
+    &__face {
+      padding: 1.25rem;
+    }
+
+    &__num {
+      font-size: clamp(3rem, 14vw, 4.5rem);
+    }
+
+    &__flip-icon {
+      width: 42px;
+      height: 42px;
+      top: 1rem;
+      right: 1rem;
+    }
+
+    &__company {
+      font-size: 1.15rem;
+
+      &--back {
+        font-size: 1.1rem;
+      }
+    }
+
+    &__points li {
+      font-size: 0.82rem;
+    }
+  }
+}

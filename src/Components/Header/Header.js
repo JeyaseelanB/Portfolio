@@ -1,133 +1,173 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import ThemeToggle from '../ThemeToggle/ThemeToggle';
+import logoImg from '../../Images/Media (3).jpg';
+import resumePdf from '../../File/Jeyaseelan_B_Frontend_Developer.pdf';
 import './Header.scss';
 
+const navLinks = [
+  { label: 'About', href: '#about' },
+  { label: 'Skills', href: '#skills' },
+  { label: 'Experience', href: '#experience' },
+  { label: 'Projects', href: '#projects' },
+  { label: 'Contact', href: '#contact' },
+];
+
 const Header = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
-
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-    document.body.style.overflow = isMenuOpen ? 'auto' : 'hidden';
-  };
-
-  const closeMenu = () => {
-    setIsMenuOpen(false);
-    document.body.style.overflow = 'auto';
-  };
-
-  const handleNavClick = (sectionId, e) => {
-    e.preventDefault();
-    closeMenu();
-    setActiveSection(sectionId);
-    const element = document.getElementById(sectionId);
-    if (element) {
-      window.scrollTo({
-        top: element.offsetTop - 80,
-        behavior: 'smooth'
-      });
-    }
-  };
+  const [logoShowsPic, setLogoShowsPic] = useState(false);
+  const isProgrammaticScrollRef = useRef(false);
+  const scrollEndTimerRef = useRef(null);
 
   useEffect(() => {
+    const HEADER_OFFSET = 80;
+
     const handleScroll = () => {
-      const sections = ['home', 'about', 'skills', 'projects', 'contact'];
-      const scrollPosition = window.scrollY + 100;
+      setScrolled(window.scrollY > 50);
 
-      for (const section of sections) {
-        const element = document.getElementById(section);
-        if (element) {
-          const offsetTop = element.offsetTop;
-          const offsetHeight = element.offsetHeight;
+      if (isProgrammaticScrollRef.current) return;
 
-          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-            setActiveSection(section);
+      const sections = ['home', 'about', 'skills', 'experience', 'projects', 'contact'];
+      const scrollPos = window.scrollY + HEADER_OFFSET + 40;
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (el) {
+          const top = el.offsetTop;
+          const bottom = top + el.offsetHeight;
+          if (scrollPos >= top && scrollPos < bottom) {
+            setActiveSection((prev) => {
+              if (prev === id) return prev;
+              const newHash = id === 'home' ? window.location.pathname : `#${id}`;
+              window.history.replaceState(null, '', newHash);
+              return id;
+            });
             break;
           }
         }
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const handleNavClick = (href, e) => {
+    e.preventDefault();
+    setMenuOpen(false);
+    document.body.style.overflow = 'auto';
+    const id = href.replace('#', '');
+    const el = document.getElementById(id);
+    if (!el) return;
+
+    const HEADER_OFFSET = 80;
+    const target = id === 'home' ? 0 : el.offsetTop - HEADER_OFFSET;
+
+    isProgrammaticScrollRef.current = true;
+    setActiveSection(id);
+    if (id === 'home') {
+      window.history.replaceState(null, '', window.location.pathname);
+    } else {
+      window.history.replaceState(null, '', `#${id}`);
+    }
+
+    window.scrollTo({ top: target, behavior: 'smooth' });
+
+    if (scrollEndTimerRef.current) clearTimeout(scrollEndTimerRef.current);
+    const releaseLock = () => {
+      isProgrammaticScrollRef.current = false;
+    };
+    if ('onscrollend' in window) {
+      window.addEventListener('scrollend', releaseLock, { once: true });
+      scrollEndTimerRef.current = setTimeout(releaseLock, 1200);
+    } else {
+      scrollEndTimerRef.current = setTimeout(releaseLock, 900);
+    }
+  };
+
+  const toggleMenu = () => {
+    const next = !menuOpen;
+    setMenuOpen(next);
+    document.body.style.overflow = next ? 'hidden' : 'auto';
+  };
+
   return (
-    <header className={`header ${isMenuOpen ? 'menu-open' : ''}`}>
-      <div className="header__gradient-bg"></div>
-      
-      <div className="header__container">
-        <div className="header__brand">
-          <h1 className="header__title">
-            <span className="header__title-main">JEYASEELAN</span>
-            <span className="header__title-dot">.</span>
-            <span className="header__title-last">B</span>
-          </h1>
-          <p className="header__subtitle">Frontend Developer</p>
+    <header className={`header${scrolled ? ' header--scrolled' : ''}${menuOpen ? ' header--open' : ''}`}>
+      <div className="header__inner">
+        <div className={`header__logo${logoShowsPic ? '' : ' header__logo--mono'}`}>
+          <button
+            type="button"
+            className="header__logo-badge-btn"
+            onClick={() => setLogoShowsPic((v) => !v)}
+            aria-label={logoShowsPic ? 'Show JB monogram' : 'Show profile picture'}
+            title={logoShowsPic ? 'Show JB' : 'Show picture'}
+          >
+            <span className="header__logo-badge">
+              <span className="header__logo-track">
+                <span className="header__logo-face header__logo-face--pic">
+                  <img src={logoImg} alt="Jeyaseelan B" width="48" height="48" decoding="async" />
+                </span>
+                <span className="header__logo-face header__logo-face--mono">
+                  <span className="header__logo-mono-letters">JB</span>
+                </span>
+              </span>
+            </span>
+          </button>
+          <a
+            href="#home"
+            className="header__logo-word"
+            onClick={(e) => handleNavClick('#home', e)}
+          >
+            Jeyaseelan<span className="header__logo-word-sep"> </span>B
+          </a>
         </div>
-        
-        <nav className={`header__nav ${isMenuOpen ? 'active' : ''}`}>
+
+        <nav className={`header__nav${menuOpen ? ' header__nav--open' : ''}`}>
           <ul className="header__nav-list">
-            <li className="header__nav-item">
-              <a 
-                href="#home" 
-                className={`header__nav-link ${activeSection === 'home' ? 'active' : ''}`} 
-                onClick={(e) => handleNavClick('home', e)}
-              >
-                <span>Home</span>
-                <div className="header__nav-link-underline"></div>
-              </a>
-            </li>
-            <li className="header__nav-item">
-              <a 
-                href="#about" 
-                className={`header__nav-link ${activeSection === 'about' ? 'active' : ''}`} 
-                onClick={(e) => handleNavClick('about', e)}
-              >
-                <span>About</span>
-                <div className="header__nav-link-underline"></div>
-              </a>
-            </li>
-            <li className="header__nav-item">
-              <a 
-                href="#skills" 
-                className={`header__nav-link ${activeSection === 'skills' ? 'active' : ''}`} 
-                onClick={(e) => handleNavClick('skills', e)}
-              >
-                <span>Skills</span>
-                <div className="header__nav-link-underline"></div>
-              </a>
-            </li>
-            <li className="header__nav-item">
-              <a 
-                href="#projects" 
-                className={`header__nav-link ${activeSection === 'projects' ? 'active' : ''}`} 
-                onClick={(e) => handleNavClick('projects', e)}
-              >
-                <span>Projects</span>
-                <div className="header__nav-link-underline"></div>
-              </a>
-            </li>
-            <li className="header__nav-item">
-              <a 
-                href="#contact" 
-                className={`header__nav-link ${activeSection === 'contact' ? 'active' : ''}`} 
-                onClick={(e) => handleNavClick('contact', e)}
-              >
-                <span>Contact</span>
-                <div className="header__nav-link-underline"></div>
-              </a>
-            </li>
+            {navLinks.map(({ label, href }) => (
+              <li key={label} className="header__nav-item">
+                <a
+                  href={href}
+                  className={`header__nav-link${activeSection === href.replace('#', '') ? ' header__nav-link--active' : ''}`}
+                  onClick={(e) => handleNavClick(href, e)}
+                >
+                  <span className="header__nav-num">{String(navLinks.findIndex(n => n.label === label) + 1).padStart(2, '0')}.</span>
+                  {label}
+                </a>
+              </li>
+            ))}
           </ul>
+          <a
+            href={resumePdf}
+            download="Jeyaseelan_B_Frontend_Developer.pdf"
+            className="header__resume-btn"
+          >
+            Resume
+          </a>
+          <div className="header__theme-slot">
+            <ThemeToggle />
+          </div>
         </nav>
-        
-        <button 
-          className={`header__mobile-menu-btn ${isMenuOpen ? 'active' : ''}`}
+
+        <div className="header__theme-mobile">
+          <ThemeToggle />
+        </div>
+
+        <button
+          className={`header__hamburger${menuOpen ? ' header__hamburger--open' : ''}`}
           onClick={toggleMenu}
           aria-label="Toggle menu"
+          aria-expanded={menuOpen}
         >
-          <span className="header__mobile-menu-icon"></span>
+          <span />
+          <span />
+          <span />
         </button>
       </div>
+
+      {menuOpen && (
+        <div className="header__overlay" onClick={toggleMenu} />
+      )}
     </header>
   );
 };

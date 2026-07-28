@@ -1,133 +1,139 @@
 import React from 'react';
-import { FaReact, FaGitAlt, FaFigma, FaSass, FaBootstrap } from 'react-icons/fa';
+import { motion } from 'framer-motion';
 import {
+  SiReact,
   SiNextdotjs,
   SiTypescript,
   SiJavascript,
+  SiTailwindcss,
   SiHtml5,
   SiCss3,
-  SiTailwindcss,
+  SiSass,
+  SiGit,
+  SiGithub,
+  SiVercel,
+  SiFigma,
+  SiBootstrap,
   SiStyledcomponents,
   SiWebpack,
   SiVite,
-  SiVercel,
-  SiVisualstudio,
-  SiAdobephotoshop,
-  SiBootstrap
 } from 'react-icons/si';
+import { FaNodeJs } from 'react-icons/fa';
 import './About.scss';
+
+const techIcons = [
+  { Icon: SiJavascript, color: '#F7DF1E', label: 'JavaScript' },
+  { Icon: SiTypescript, color: '#3178C6', label: 'TypeScript' },
+  { Icon: SiReact, color: '#61DAFB', label: 'React' },
+  { Icon: SiNextdotjs, color: '#fff', label: 'Next.js' },
+  { Icon: SiHtml5, color: '#E34F26', label: 'HTML5' },
+  { Icon: SiCss3, color: '#1572B6', label: 'CSS3' },
+  { Icon: SiTailwindcss, color: '#38BDF8', label: 'Tailwind' },
+  { Icon: SiSass, color: '#CC6699', label: 'SCSS' },
+  { Icon: SiBootstrap, color: '#7952B3', label: 'Bootstrap' },
+  { Icon: SiStyledcomponents, color: '#DB7093', label: 'Styled Comp.' },
+  { Icon: SiGit, color: '#F05032', label: 'Git' },
+  { Icon: SiGithub, color: '#fff', label: 'GitHub' },
+  { Icon: SiVercel, color: '#fff', label: 'Vercel' },
+  { Icon: SiFigma, color: '#F24E1E', label: 'Figma' },
+  { Icon: SiWebpack, color: '#8DD6F9', label: 'Webpack' },
+  { Icon: SiVite, color: '#646CFF', label: 'Vite' },
+];
+
+const stats = [
+  { value: '2+', label: 'Years Experience' },
+  { value: '10+', label: 'Projects Built' },
+  { value: '15+', label: 'Technologies' },
+];
+
+const sectionVariants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.1 } },
+};
+
+const itemUp = {
+  hidden: { opacity: 0, y: 30 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.4, 0, 0.2, 1] } },
+};
 
 const About = () => {
   return (
     <section id="about" className="about section">
-      <div className="section__header">
-        <h2 className="section__title">Frontend Expertise</h2>
-      </div>
+      <div className="container">
+        <motion.div
+          className="about__header section-divider"
+          initial={{ opacity: 0, x: -20 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+        >
+          <span className="section-label">01.</span>
+          <h2 className="section-title">About Me</h2>
+        </motion.div>
 
-      <div className="about__container">
-        <div className="about__content">
-          <div className="about__description-container">
-            <p className="about__description">
-              Software developer with over 1 year of experience building responsive, user-friendly
-              web applications using modern technologies. Specialized in creating accessible,
-              performant interfaces with clean code architecture and pixel-perfect implementation.
-            </p>
-            <div className="highlight-box">
-              <p className="highlight-text">
-                Passionate about UI/UX principles, component-driven development, and staying current
-                with emerging web technologies.
-              </p>
+        <div className="about__body">
+          <motion.div
+            className="about__text"
+            variants={sectionVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+          >
+            <motion.p variants={itemUp}>
+              I'm a Frontend Developer with over
+              <strong> 2 years of hands-on experience</strong> building responsive and
+              user-friendly web applications. I work primarily with <strong>React.js</strong>
+              and <strong>Next.js</strong>, backed by strong fundamentals in JavaScript,
+              TypeScript, HTML, CSS, SCSS, and Tailwind CSS.
+            </motion.p>
+            <motion.p variants={itemUp}>
+              In my current role, I focus on API integration, authentication flows,
+              reusable component development, state management, routing, performance
+              optimization, and responsive UI development — turning complex requirements
+              into clean, maintainable interfaces.
+            </motion.p>
+            <motion.p variants={itemUp}>
+              I use <strong>Git</strong> for version control and collaborate closely with
+              backend developers and QA teams in an <strong>Agile</strong> environment.
+              I'm always exploring new tools and patterns to sharpen my craft and ship
+              better user experiences.
+            </motion.p>
+
+            <motion.div className="about__stats" variants={itemUp}>
+              {stats.map(({ value, label }) => (
+                <div key={label} className="about__stat">
+                  <span className="about__stat-value">{value}</span>
+                  <span className="about__stat-label">{label}</span>
+                </div>
+              ))}
+            </motion.div>
+          </motion.div>
+
+          <motion.div
+            className="about__icons"
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7, delay: 0.2 }}
+          >
+            <div className="about__icon-grid">
+              {techIcons.map(({ Icon, color, label }, i) => (
+                <motion.div
+                  key={label}
+                  className="about__icon-item"
+                  initial={{ opacity: 0, scale: 0.7 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: i * 0.04 }}
+                  whileHover={{ scale: 1.15, y: -4 }}
+                  title={label}
+                >
+                  <Icon style={{ color }} />
+                  <span>{label}</span>
+                </motion.div>
+              ))}
             </div>
-        <span className="section__subtitle">My technical toolkit</span>
-
-          </div>
-
-          <div className="tech-stack">
-            <div className="tech-stack__category">
-              <h3 className="tech-category__title">
-
-                <span className="title-icon">💻</span> Core Technologies
-              </h3>
-              <ul className="tech-list">
-                <li className="tech-item">
-                  <SiJavascript className="tech-icon" style={{ color: '#F7DF1E' }} />
-                  <span className="tech-name">JavaScript (ES6+)</span>
-                </li>
-                <li className="tech-item">
-                  <SiTypescript className="tech-icon" style={{ color: '#3178C6' }} />
-                  <span className="tech-name">TypeScript</span>
-                </li>
-                <li className="tech-item">
-                  <SiHtml5 className="tech-icon" style={{ color: '#E34F26' }} />
-                  <span className="tech-name">HTML5</span>
-                </li>
-                <li className="tech-item">
-                  <SiCss3 className="tech-icon" style={{ color: '#1572B6' }} />
-                  <span className="tech-name">CSS3</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="tech-stack__category">
-              <h3 className="tech-category__title">
-                <span className="title-icon">🛠️</span> Frameworks & Libraries
-              </h3>
-              <ul className="tech-list">
-                <li className="tech-item">
-                  <FaReact className="tech-icon" style={{ color: '#61DAFB' }} />
-                  <span className="tech-name">React.js</span>
-                </li>
-                <li className="tech-item">
-                  <SiNextdotjs className="tech-icon" style={{ color: '#000000' }} />
-                  <span className="tech-name">Next.js</span>
-                </li>
-                <li className="tech-item">
-                  <SiTailwindcss className="tech-icon" style={{ color: '#38B2AC' }} />
-                  <span className="tech-name">Tailwind CSS</span>
-                </li>
-                <li className="tech-item">
-                  <SiBootstrap className="tech-icon" style={{ color: '#7952B3' }} />
-                  <span className="tech-name">Bootstrap</span>
-                </li>
-                <li className="tech-item">
-                  <SiStyledcomponents className="tech-icon" style={{ color: '#DB7093' }} />
-                  <span className="tech-name">Styled Components</span>
-                </li>
-                <li className="tech-item">
-                  <FaSass className="tech-icon" style={{ color: '#CC6699' }} />
-                  <span className="tech-name">Sass/SCSS</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="tech-stack__category">
-              <h3 className="tech-category__title">
-                <span className="title-icon">🔧</span> Tools & Workflow
-              </h3>
-              <ul className="tech-list">
-                <li className="tech-item">
-                  <FaGitAlt className="tech-icon" style={{ color: '#F05032' }} />
-                  <span className="tech-name">Git/GitHub</span>
-                </li>
-                <li className="tech-item">
-                  <SiVercel className="tech-icon" style={{ color: '#000000' }} />
-                  <span className="tech-name">Vercel</span>
-                </li>
-                <li className="tech-item">
-                  <SiVercel className="tech-icon" style={{ color: '#007ACC' }} />
-                  <span className="tech-name">VS Code</span>
-                </li>
-                <li className="tech-item">
-                  <FaFigma className="tech-icon" style={{ color: '#F24E1E' }} />
-                  <span className="tech-name">Figma</span>
-                </li>
-                <li className="tech-item">
-                  <SiAdobephotoshop className="tech-icon" style={{ color: '#31A8FF' }} />
-                  <span className="tech-name">Photoshop</span>
-                </li>
-              </ul>
-            </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

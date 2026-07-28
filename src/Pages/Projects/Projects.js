@@ -1,161 +1,158 @@
 import React from 'react';
-import './Projects.scss';
+import { motion } from 'framer-motion';
+import { FiExternalLink, FiCode } from 'react-icons/fi';
 import contractionImage from '../../Images/Screenshot 2025-07-15 130235.png';
 import Petshop from '../../Images/Screenshot 2025-07-15 125037.png';
 import Hospital from '../../Images/Screenshot 2025-07-15 125150.png';
 import HOA from '../../Images/Screenshot 2025-07-15 130049.png';
 import kustamee from '../../Images/kustamee.png';
 import wright from '../../Images/wright.png';
-import { FaExternalLinkAlt, FaCode, FaMobileAlt, FaTabletAlt, FaLaptop, FaDesktop } from 'react-icons/fa';
+import './Projects.scss';
+
+const projects = [
+  {
+    num: '01',
+    title: 'Contraction',
+    description:
+      'A complete frontend website built with React JS and SCSS featuring reusable components, responsive layout, image upload preview, and dynamic member management forms.',
+    tech: ['React JS', 'SCSS', 'JavaScript', 'Responsive Design'],
+    image: contractionImage,
+    link: 'https://lambent-beijinho-d79e99.netlify.app/',
+  },
+  {
+    num: '02',
+    title: 'Pet Shop',
+    description:
+      'Modern e-commerce platform for pet lovers built with Next.js, featuring intuitive checkout flow, multiple payment options, and dynamic product pages.',
+    tech: ['Next.js', 'E-Commerce', 'Dynamic Routing', 'Responsive'],
+    image: Petshop,
+    link: 'https://petapp-six.vercel.app/',
+  },
+  {
+    num: '03',
+    title: 'T-Shirt Customizer (Kustamee)',
+    description:
+      'Custom t-shirt design platform built with Next.js. Offers product customization, mobile-first design, and fast page transitions for a seamless user experience.',
+    tech: ['Next.js', 'Product Customization', 'Mobile-First', 'UI/UX'],
+    image: kustamee,
+    link: 'https://tshirts-teal.vercel.app/',
+  },
+  {
+    num: '04',
+    title: 'Wrights',
+    description:
+      'Corporate website for behavioral change solutions built with Next.js. Features a clean professional design, interactive sections, and performance optimization.',
+    tech: ['Next.js', 'Corporate', 'Performance', 'Vercel'],
+    image: wright,
+    link: 'https://wrightsn.vercel.app/',
+  },
+  {
+    num: '05',
+    title: 'Hospital Booking',
+    description:
+      'Comprehensive hospital web application with appointment booking, secure payment gateway, doctor scheduling, and patient history tracking.',
+    tech: ['Next.js', 'Booking System', 'Payments', 'Scheduling'],
+    image: Hospital,
+    link: 'https://nextproject-gules-nine.vercel.app/',
+  },
+  {
+    num: '06',
+    title: 'HOA Management',
+    description:
+      'Full-featured Homeowners Association management system with amenity booking, service requests, vendor management, and reporting dashboard with API integration.',
+    tech: ['React JS', 'API Integration', 'Dashboard', 'REST API'],
+    image: HOA,
+    link: 'https://poetic-fudge-2973e6.netlify.app/',
+  },
+];
+
+const cardVariants = {
+  hidden: { opacity: 0, y: 40 },
+  visible: (i) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, delay: i * 0.1, ease: [0.4, 0, 0.2, 1] },
+  }),
+};
 
 const Projects = () => {
-  const projects = [
-    {
-      title: "Contraction",
-      tech: "React JS",
-      description: "A complete frontend website using JavaScript and React JS with SASS styling.",
-      features: [
-        "Organized content display using reusable React components",
-        "Responsive layout for all devices",
-        "Image upload with preview functionality",
-        "Dynamic form for member management",
-        "Interactive hover effects"
-      ],
-      image: contractionImage,
-      link: "https://lambent-beijinho-d79e99.netlify.app/"
-    },
-    {
-      title: "Pet Shop",
-      tech: "Next JS",
-      description: "Modern e-commerce app for pet lovers with fast navigation and dynamic routing.",
-      features: [
-        "Intuitive checkout process",
-        "Multiple payment options",
-        "Dynamic product pages",
-        "Responsive design"
-      ],
-      image: Petshop,
-      link: "https://petapp-six.vercel.app/"
-    },
-    {
-      title: "T-Shirt Customizer",
-      tech: "Next JS",
-      description: "Custom t-shirt design platform with intuitive interface and responsive layout.",
-      features: [
-        "Product customization options",
-        "Mobile-first design",
-        "Fast page transitions",
-        "Clean user interface",
-        "Responsive image handling"
-      ],
-      image: kustamee,
-      link: "https://tshirts-teal.vercel.app/"
-    },
-    {
-      title: "Wrights",
-      tech: "Next JS",
-      description: "Corporate website focusing on behavioral change solutions with interactive elements.",
-      features: [
-        "Clean, professional design",
-        "Interactive call-to-action sections",
-        "Responsive across all devices",
-        "Performance optimized",
-        "Modern UI components"
-      ],
-      image: wright,
-      link: "https://wrightsn.vercel.app/"
-    },
-
-    {
-      title: "Hospital Booking",
-      tech: "Next JS",
-      description: "Comprehensive hospital web application with appointment booking and payments.",
-      features: [
-        "Online doctor scheduling",
-        "Secure payment gateway",
-        "Patient history tracking",
-        "Responsive design"
-      ],
-      image: Hospital,
-      link: "https://nextproject-gules-nine.vercel.app/"
-    },
-    {
-      title: "HOA Management",
-      tech: "React JS",
-      description: "Homeowners Association management system with booking and reporting.",
-      features: [
-        "Amenity booking system",
-        "Service request tracking",
-        "Vendor management",
-        "Payment integration",
-        "API integration",
-        "Reporting dashboard"
-      ],
-      image: HOA,
-      link: "https://poetic-fudge-2973e6.netlify.app/"
-    }
-  ];
-
-  const handleImageClick = (link) => {
-    if (link) {
-      window.open(link, '_blank');
-    }
-  };
-
   return (
-    <section id="projects" className="projects-section">
+    <section id="projects" className="projects section">
       <div className="container">
-        <div className="section-header">
-          <h1 className="section-title">My Projects</h1>
-          <p className="section-subtitle">Explore my recent work across different technologies</p>
-          <div className="responsive-icons">
-            <FaMobileAlt title="Mobile optimized" />
-            <FaTabletAlt title="Tablet optimized" />
-            <FaLaptop title="Laptop optimized" />
-            <FaDesktop title="Desktop optimized" />
-          </div>
-        </div>
+        <motion.div
+          className="projects__header section-divider"
+          initial={{ opacity: 0, x: -20 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+        >
+          <span className="section-label">04.</span>
+          <h2 className="section-title">What I've worked on</h2>
+        </motion.div>
 
-        <div className="projects-grid">
-          {projects.map((project, index) => (
-            <div className="project-card" key={index}>
-              <div
-                className={`project-image ${!project.link ? 'no-link' : ''}`}
-                onClick={() => handleImageClick(project.link)}
-                style={{ cursor: project.link ? 'pointer' : 'default' }}
-              >
-                <img src={project.image} alt={project.title} />
-                <div className="tech-badge">{project.tech}</div>
-                {!project.link && <div className="no-link-overlay">Demo Coming Soon</div>}
-                {project.link && (
-                  <div className="project-hover">
-                    <span>View Project <FaExternalLinkAlt /></span>
-                  </div>
-                )}
+        <div className="projects__grid">
+          {projects.map((project, i) => (
+            <motion.div
+              key={project.num}
+              className="project-card"
+              custom={i}
+              variants={cardVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              whileHover={{ y: -6 }}
+            >
+              <div className="project-card__image-wrap">
+                <span className="project-card__num-float">{project.num}</span>
+                <img
+                  src={project.image}
+                  alt={project.title}
+                  className="project-card__image"
+                  loading="lazy"
+                  decoding="async"
+                  width="600"
+                  height="400"
+                />
               </div>
 
-              <div className="project-content">
-                <div className="project-header">
-                  <h2 className="project-title">{project.title}</h2>
-                  {project.link && (
-                    <a href={project.link} target="_blank" rel="noopener noreferrer" className="project-link">
-                      <FaExternalLinkAlt />
+              <div className="project-card__body">
+                <div className="project-card__top">
+                  <span className="project-card__eyebrow">{project.tech[0]}</span>
+                  <div className="project-card__icons">
+                    <FiCode className="project-card__icon" />
+                    <a
+                      href={project.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="project-card__icon project-card__icon--link"
+                      aria-label={`Visit ${project.title}`}
+                    >
+                      <FiExternalLink />
                     </a>
-                  )}
+                  </div>
                 </div>
 
-                <p className="project-description">{project.description}</p>
+                <h3 className="project-card__title">{project.title}</h3>
+                <p className="project-card__description">{project.description}</p>
 
-                <div className="project-features">
-                  <h3>Key Features <FaCode /></h3>
-                  <ul>
-                    {project.features.map((feature, i) => (
-                      <li key={i}>{feature}</li>
-                    ))}
-                  </ul>
+                <div className="project-card__tech">
+                  {project.tech.map((t) => (
+                    <span key={t} className="project-card__badge">
+                      {t}
+                    </span>
+                  ))}
                 </div>
+
+                <a
+                  href={project.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="project-card__link"
+                >
+                  View Project <FiExternalLink />
+                </a>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

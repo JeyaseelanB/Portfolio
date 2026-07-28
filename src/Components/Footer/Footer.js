@@ -1,65 +1,52 @@
 import React from 'react';
+import { FaGithub, FaLinkedin, FaWhatsapp } from 'react-icons/fa';
 import './Footer.scss';
-import { FaEnvelope, FaWhatsapp, FaLinkedin } from 'react-icons/fa';
-import { MdLocationOn } from 'react-icons/md';
+
+const socials = [
+  {
+    Icon: FaGithub,
+    href: 'https://github.com/',
+    label: 'GitHub',
+  },
+  {
+    Icon: FaLinkedin,
+    href: 'https://www.linkedin.com/in/jeyaseelan-b-jm112002',
+    label: 'LinkedIn',
+  },
+  {
+    Icon: FaWhatsapp,
+    href: 'https://wa.me/916382100596',
+    label: 'WhatsApp',
+  },
+];
 
 const Footer = () => {
-  const contactMethods = [
-    {
-      icon: <FaEnvelope className="footer__social-icon" />,
-      // title: "Email",
-      info: "jeyaseelan869583@gmail.com",
-      link: "https://mail.google.com/mail/?view=cm&fs=1&to=jeyaseelan869583@gmail.com",
-      action: "Send Email"
-    },
-    {
-      icon: <FaWhatsapp className="footer__social-icon" />,
-      // title: "WhatsApp",
-      info: "+91 6382100596",
-      link: "https://wa.me/916382100596",
-      action: "Chat Now"
-    },
-    {
-      icon: <MdLocationOn className="footer__social-icon" />,
-      // title: "Location",
-      info: "Sivagurunathapuram, Surandai, Tenkasi, TamilNadu - 627859",
-      link: "https://maps.google.com?q=Sivagurunathapuram,Surandai,Tenkasi,TamilNadu,627859",
-      action: "View Map"
-    },
-    {
-      icon: <FaLinkedin className="footer__social-icon" />,
-      // title: "LinkedIn",
-      info: "Jeyaseelan B",
-      link: "https://www.linkedin.com/in/jeyaseelan-b-jm112002",
-      action: "Connect"
-    }
-  ];
-
   return (
     <footer className="footer">
-      <div className="footer__decoration footer__decoration--1"></div>
-      <div className="footer__decoration footer__decoration--2"></div>
-      
-      <div className="footer__container">
-        <h1 className="footer__title"><span className="footer__title-inner"></span>Jeyaseelan B</h1>
-        <span className="footer__subtitle"><span className="footer__subtitle-inner"></span>Frontend Developer</span>
-        
-        <div className="footer__social">
-          {contactMethods.map((method, index) => (
-            <a 
-              key={index}
-              href={method.link} 
-              className="footer__social-link"
-              target="_blank" 
+      <div className="footer__inner">
+        <p className="footer__credit">
+          Designed &amp; Built by{' '}
+          <span className="footer__name">Jeyaseelan B</span>
+        </p>
+
+        <div className="footer__socials">
+          {socials.map(({ Icon, href, label }) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
               rel="noopener noreferrer"
+              className="footer__social"
+              aria-label={label}
             >
-              {method.icon}
-              <span>{method.title}</span>
+              <Icon />
             </a>
           ))}
         </div>
-        
-        <p className="footer__copy"><span className="footer__copy-inner"></span>© {new Date().getFullYear()} Jeyaseelan B. All rights reserved</p>
+
+        <p className="footer__copy">
+          &copy; {new Date().getFullYear()} Jeyaseelan B. All rights reserved.
+        </p>
       </div>
     </footer>
   );

@@ -1,227 +1,140 @@
-import React, { useEffect, useState } from 'react';
-import './Skills.scss';
-import { FaReact, FaGitAlt, FaFigma } from 'react-icons/fa';
+import React from 'react';
+import { motion } from 'framer-motion';
 import {
-  SiNextdotjs,
-  SiTypescript,
   SiJavascript,
+  SiTypescript,
   SiHtml5,
   SiCss3,
-  SiVercel,
+  SiReact,
+  SiNextdotjs,
+  SiTailwindcss,
+  SiBootstrap,
+  SiStyledcomponents,
   SiSass,
+  SiGit,
+  SiGithub,
+  SiVercel,
+  SiFigma,
+  SiWebpack,
+  SiVite,
+  SiMui,
 } from 'react-icons/si';
-import { FaDatabase } from "react-icons/fa6";
-import { SiAmazonapigateway } from "react-icons/si";
+import { FaCode, FaTools, FaPaintBrush, FaLayerGroup } from 'react-icons/fa';
+import './Skills.scss';
 
-const skillsData = [
-  { 
-    name: 'Frontend', 
-    description: 'Modern web development technologies for building interactive user interfaces',
+const skillCategories = [
+  {
+    id: 'frontend',
+    label: 'Frontend',
+    Icon: FaCode,
     skills: [
-      { 
-        name: 'React', 
-        level: 92,
-        description: 'Building component-based UIs with hooks, context API, and performance optimization',
-        projects: '12 production applications',
-        icon: <FaReact color="#61DAFB" />  // React blue
-      },
-      { 
-        name: 'Next.js', 
-        level: 88,
-        description: 'Developing SSR/SSG applications with optimized performance and SEO',
-        projects: '6 large-scale projects',
-        icon: <SiNextdotjs color="#000000" />  // Next.js black
-      },
-      { 
-        name: 'TypeScript', 
-        level: 85,
-        description: 'Implementing type-safe JavaScript for scalable application development',
-        projects: '8 typed codebases',
-        icon: <SiTypescript color="#3178C6" />  // TypeScript blue
-      },
-      { 
-        name: 'JavaScript', 
-        level: 90,
-        description: 'Core language expertise with modern ES6+ features and patterns',
-        projects: '15+ projects',
-        icon: <SiJavascript color="#F7DF1E" />  // JavaScript yellow
-      },
-      { 
-        name: 'HTML5', 
-        level: 95,
-        description: 'Semantic markup and accessibility-focused web development',
-        projects: 'All web projects',
-        icon: <SiHtml5 color="#E34F26" />  // HTML5 orange
-      },
-      { 
-        name: 'CSS3', 
-        level: 93,
-        description: 'Modern styling with Flexbox, Grid, animations and responsive design',
-        projects: 'All web projects',
-        icon: <SiCss3 color="#1572B6" />  // CSS3 blue
-      },
-      { 
-        name: 'Sass', 
-        level: 90,
-        description: 'CSS preprocessor with mixins, variables, and nested rules for maintainable styles',
-        projects: '10+ projects',
-        icon: <SiSass color="#CC6699" />  // Sass pink
-      },
-      { 
-        name: 'Material UI', 
-        level: 85,
-        description: 'Building responsive interfaces with React component library and custom themes',
-        projects: '7 projects',
-        icon: <FaReact color="#0081CB" />  // Material UI blue
-      },
-      { 
-        name: 'Responsive Design', 
-        level: 94,
-        description: 'Creating fluid layouts that adapt to all screen sizes and devices',
-        projects: 'All web projects',
-        icon: <SiCss3 color="#1572B6" />  // CSS3 blue
-      },
-    ]
+      { name: 'JavaScript ES6+', Icon: SiJavascript, color: '#F7DF1E' },
+      { name: 'TypeScript', Icon: SiTypescript, color: '#3178C6' },
+      { name: 'HTML5', Icon: SiHtml5, color: '#E34F26' },
+      { name: 'CSS3', Icon: SiCss3, color: '#1572B6' },
+      { name: 'SCSS / Sass', Icon: SiSass, color: '#CC6699' },
+      { name: 'Responsive Design', Icon: FaCode, color: '#64ffda' },
+    ],
   },
   {
-    name: 'Tools & APIs',
-    description: 'Essential development tools and API integration capabilities',
+    id: 'frameworks',
+    label: 'Frameworks & Libraries',
+    Icon: FaLayerGroup,
     skills: [
-      { 
-        name: 'Git', 
-        level: 90,
-        description: 'Version control and collaborative development workflows',
-        projects: '20+ repositories',
-        icon: <FaGitAlt color="#F05032" />  // Git orange
-      },
-      { 
-        name: 'VS Code', 
-        level: 95,
-        description: 'Customized development environment with productivity extensions',
-        projects: 'Primary editor for all projects',
-        icon: <SiVercel color="#007ACC" />  // VS Code blue
-      },
-      { 
-        name: 'Figma', 
-        level: 85,
-        description: 'UI/UX design collaboration and component handoff',
-        projects: '4 design systems',
-        icon: <FaFigma color="#F24E1E" />  // Figma orange
-      },
-      { 
-        name: 'Vercel', 
-        level: 88,
-        description: 'Cloud platform for deploying and monitoring web applications',
-        projects: '8 deployed projects',
-        icon: <SiVercel color="#000000" />  // Vercel black
-      },
-      { 
-        name: 'API Integration', 
-        level: 87,
-        description: 'Connecting frontend applications with backend services and third-party APIs',
-        projects: '9 applications',
-        icon: <SiAmazonapigateway color="#F7DF1E" />  // JavaScript yellow
-      },
-      { 
-        name: 'REST API', 
-        level: 86,
-        description: 'Designing and consuming RESTful APIs with proper authentication and error handling',
-        projects: '5 backend integrations',
-        icon: <FaDatabase color="#000000" />  // Next.js black
-      },
-    ]
-  }
+      { name: 'React.js', Icon: SiReact, color: '#61DAFB' },
+      { name: 'Next.js', Icon: SiNextdotjs, color: '#ffffff' },
+      { name: 'Tailwind CSS', Icon: SiTailwindcss, color: '#38BDF8' },
+      { name: 'Bootstrap', Icon: SiBootstrap, color: '#7952B3' },
+      { name: 'Styled Components', Icon: SiStyledcomponents, color: '#DB7093' },
+      { name: 'Material UI', Icon: SiMui, color: '#0081CB' },
+    ],
+  },
+  {
+    id: 'tools',
+    label: 'Tools & Workflow',
+    Icon: FaTools,
+    skills: [
+      { name: 'Git', Icon: SiGit, color: '#F05032' },
+      { name: 'GitHub', Icon: SiGithub, color: '#ffffff' },
+      { name: 'VS Code', Icon: FaCode, color: '#007ACC' },
+      { name: 'Vercel', Icon: SiVercel, color: '#ffffff' },
+      { name: 'Webpack', Icon: SiWebpack, color: '#8DD6F9' },
+      { name: 'Vite', Icon: SiVite, color: '#646CFF' },
+    ],
+  },
+  {
+    id: 'design',
+    label: 'Design',
+    Icon: FaPaintBrush,
+    skills: [
+      { name: 'Figma', Icon: SiFigma, color: '#F24E1E' },
+      { name: 'API Integration', Icon: FaCode, color: '#64ffda' },
+      { name: 'REST API', Icon: FaCode, color: '#a78bfa' },
+      { name: 'UI/UX Principles', Icon: FaPaintBrush, color: '#ff6b6b' },
+    ],
+  },
 ];
 
+const containerVariants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.06 } },
+};
+
+const pillVariants = {
+  hidden: { opacity: 0, scale: 0.85, y: 15 },
+  visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.4, ease: [0.4, 0, 0.2, 1] } },
+};
+
 const Skills = () => {
-  const [activeCategory, setActiveCategory] = useState(0);
-  const [animated, setAnimated] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            setAnimated(true);
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    const section = document.querySelector('#skills');
-    if (section) observer.observe(section);
-
-    return () => {
-      if (section) observer.unobserve(section);
-    };
-  }, []);
-
   return (
-    <section id="skills" className="skills">
-      <div className="skills__container">
-        <div className="skills__header">
-          <span className="skills__subtitle">Technical Expertise</span>
-          <h2 className="skills__title">Frontend Development Skills</h2>
-          <p className="skills__description">
-            My proficiency with modern web technologies and essential development tools
-          </p>
-        </div>
+    <section id="skills" className="skills section">
+      <div className="container">
+        <motion.div
+          className="skills__header section-divider"
+          initial={{ opacity: 0, x: -20 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+        >
+          <span className="section-label">02.</span>
+          <h2 className="section-title">Skills &amp; Tools</h2>
+        </motion.div>
 
-        <div className="skills__categories">
-          {skillsData.map((category, index) => (
-            <button
-              key={index}
-              className={`skills__category-btn ${activeCategory === index ? 'active' : ''}`}
-              onClick={() => setActiveCategory(index)}
+        <div className="skills__grid">
+          {skillCategories.map((category, catIdx) => (
+            <motion.div
+              key={category.id}
+              className="skills__category"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.55, delay: catIdx * 0.1 }}
             >
-              <span className="category-icon">{category.icon}</span>
-              {category.name}
-            </button>
-          ))}
-        </div>
-
-        <div className="skills__category-info">
-          <h3>{skillsData[activeCategory].name}</h3>
-          <p>{skillsData[activeCategory].description}</p>
-        </div>
-
-        <div className="skills__content">
-          {skillsData[activeCategory].skills.map((skill, index) => (
-            <div 
-              key={index} 
-              className={`skills__skill-card ${animated ? 'animate' : ''}`}
-              style={{ '--delay': `${index * 0.1}s` }}
-            >
-              <div className="skill-icon" style={{ color: skill.color }}>
-                {skill.icon}
+              <div className="skills__category-header">
+                <category.Icon className="skills__category-icon" />
+                <h3 className="skills__category-title">{category.label}</h3>
               </div>
-              <div className="skill-content">
-                <div className="skill-header">
-                  <h3>{skill.name}</h3>
-                  <span className="skill-level">{skill.level}%</span>
-                </div>
-                
-                <div className="skill-progress">
-                  <div 
-                    className="progress-bar" 
-                    style={{ width: `${skill.level}%` }}
-                  ></div>
-                </div>
-                
-                <p className="skill-description">{skill.description}</p>
-                
-                <div className="skill-meta">
-                  <span className="projects">{skill.projects}</span>
-                  <span className="experience">
-                    {skill.level >= 90 ? 'Expert' : 
-                     skill.level >= 75 ? 'Advanced' : 
-                     skill.level >= 60 ? 'Proficient' : 'Intermediate'}
-                  </span>
-                </div>
-              </div>
-            </div>
+
+              <motion.div
+                className="skills__pills"
+                variants={containerVariants}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+              >
+                {category.skills.map(({ name, Icon: SkillIcon, color }) => (
+                  <motion.span
+                    key={name}
+                    className="skills__pill"
+                    variants={pillVariants}
+                    whileHover={{ scale: 1.06, y: -2 }}
+                  >
+                    <SkillIcon style={{ color }} className="skills__pill-icon" />
+                    {name}
+                  </motion.span>
+                ))}
+              </motion.div>
+            </motion.div>
           ))}
         </div>
       </div>
