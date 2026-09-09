@@ -4,6 +4,8 @@ import logoImg from '../../Images/Media (3).jpg';
 import resumePdf from '../../File/Jeyaseelan_B_Frontend_Developer.pdf';
 import './Header.scss';
 
+const RESUME_FILENAME = 'Jeyaseelan_B_Frontend_Developer.pdf';
+
 const navLinks = [
   { label: 'About', href: '#about' },
   { label: 'Skills', href: '#skills' },
@@ -52,10 +54,14 @@ const Header = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleNavClick = (href, e) => {
-    e.preventDefault();
+  const closeMenu = () => {
     setMenuOpen(false);
     document.body.style.overflow = 'auto';
+  };
+
+  const handleNavClick = (href, e) => {
+    e.preventDefault();
+    closeMenu();
     const id = href.replace('#', '');
     const el = document.getElementById(id);
     if (!el) return;
@@ -82,6 +88,33 @@ const Header = () => {
       scrollEndTimerRef.current = setTimeout(releaseLock, 1200);
     } else {
       scrollEndTimerRef.current = setTimeout(releaseLock, 900);
+    }
+  };
+
+  const handleResumeDownload = async (e) => {
+    closeMenu();
+
+    // Force a real download instead of letting the browser open its PDF viewer,
+    // which some browsers do even when the `download` attribute is present.
+    if (typeof fetch !== 'function' || typeof URL.createObjectURL !== 'function') return;
+    e.preventDefault();
+
+    try {
+      const res = await fetch(resumePdf);
+      if (!res.ok) throw new Error(`Failed to fetch resume: ${res.status}`);
+      const blobUrl = URL.createObjectURL(await res.blob());
+
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = RESUME_FILENAME;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    } catch {
+      // Fall back to the plain link behaviour if the fetch is blocked.
+      window.open(resumePdf, '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -139,8 +172,10 @@ const Header = () => {
           </ul>
           <a
             href={resumePdf}
-            download="Jeyaseelan_B_Frontend_Developer.pdf"
+            download={RESUME_FILENAME}
             className="header__resume-btn"
+            onClick={handleResumeDownload}
+            title="Download resume (PDF)"
           >
             Resume
           </a>
