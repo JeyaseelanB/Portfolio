@@ -18,7 +18,6 @@ import {
   SiWebpack,
   SiVite,
 } from 'react-icons/si';
-import { FaNodeJs } from 'react-icons/fa';
 import './About.scss';
 
 const techIcons = [
