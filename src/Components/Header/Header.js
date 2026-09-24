@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import ThemeToggle from '../ThemeToggle/ThemeToggle';
-import logoImg from '../../Images/Media (3).jpg';
+import { scrollToY, getDocumentTop, getSectionTop, HEADER_OFFSET } from '../../lib/scroll';
 import resumePdf from '../../File/Jeyaseelan_B_Frontend_Developer.pdf';
 import './Header.scss';
 
@@ -18,15 +18,25 @@ const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
-  const [logoShowsPic, setLogoShowsPic] = useState(false);
+  const [overDark, setOverDark] = useState(true);
   const isProgrammaticScrollRef = useRef(false);
   const scrollEndTimerRef = useRef(null);
+  const correctionTimersRef = useRef([]);
 
   useEffect(() => {
-    const HEADER_OFFSET = 80;
-
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
+
+      // invert the header while it sits over a dark section (hero photo,
+      // experience block) — the reference does this with data-theme-section
+      const probe = 42;
+      const darkSections = document.querySelectorAll('[data-theme-section="dark"]');
+      let isDark = false;
+      darkSections.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= probe && rect.bottom >= probe) isDark = true;
+      });
+      setOverDark(isDark);
 
       if (isProgrammaticScrollRef.current) return;
 
@@ -35,7 +45,7 @@ const Header = () => {
       for (const id of sections) {
         const el = document.getElementById(id);
         if (el) {
-          const top = el.offsetTop;
+          const top = getDocumentTop(el);
           const bottom = top + el.offsetHeight;
           if (scrollPos >= top && scrollPos < bottom) {
             setActiveSection((prev) => {
@@ -50,8 +60,14 @@ const Header = () => {
       }
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => () => {
+    if (scrollEndTimerRef.current) clearTimeout(scrollEndTimerRef.current);
+    correctionTimersRef.current.forEach(clearTimeout);
   }, []);
 
   const closeMenu = () => {
@@ -63,11 +79,8 @@ const Header = () => {
     e.preventDefault();
     closeMenu();
     const id = href.replace('#', '');
-    const el = document.getElementById(id);
-    if (!el) return;
-
-    const HEADER_OFFSET = 80;
-    const target = id === 'home' ? 0 : el.offsetTop - HEADER_OFFSET;
+    const target = getSectionTop(id);
+    if (target === null) return;
 
     isProgrammaticScrollRef.current = true;
     setActiveSection(id);
@@ -77,7 +90,19 @@ const Header = () => {
       window.history.replaceState(null, '', `#${id}`);
     }
 
-    window.scrollTo({ top: target, behavior: 'smooth' });
+    scrollToY(target);
+
+    // A lazily loaded section can swap its placeholder for real content while
+    // we are still travelling, which moves the target. Re-measure a couple of
+    // times and correct if it drifted.
+    correctionTimersRef.current.forEach(clearTimeout);
+    correctionTimersRef.current = [400, 900].map((delay) =>
+      setTimeout(() => {
+        const next = getSectionTop(id);
+        if (next === null) return;
+        if (Math.abs(next - window.scrollY) > 8) scrollToY(next);
+      }, delay)
+    );
 
     if (scrollEndTimerRef.current) clearTimeout(scrollEndTimerRef.current);
     const releaseLock = () => {
@@ -125,27 +150,11 @@ const Header = () => {
   };
 
   return (
-    <header className={`header${scrolled ? ' header--scrolled' : ''}${menuOpen ? ' header--open' : ''}`}>
+    <header
+      className={`header${scrolled ? ' header--scrolled' : ''}${menuOpen ? ' header--open' : ''}${overDark && !menuOpen ? ' header--dark' : ''}`}
+    >
       <div className="header__inner">
-        <div className={`header__logo${logoShowsPic ? '' : ' header__logo--mono'}`}>
-          <button
-            type="button"
-            className="header__logo-badge-btn"
-            onClick={() => setLogoShowsPic((v) => !v)}
-            aria-label={logoShowsPic ? 'Show JB monogram' : 'Show profile picture'}
-            title={logoShowsPic ? 'Show JB' : 'Show picture'}
-          >
-            <span className="header__logo-badge">
-              <span className="header__logo-track">
-                <span className="header__logo-face header__logo-face--pic">
-                  <img src={logoImg} alt="Jeyaseelan B" width="48" height="48" decoding="async" />
-                </span>
-                <span className="header__logo-face header__logo-face--mono">
-                  <span className="header__logo-mono-letters">JB</span>
-                </span>
-              </span>
-            </span>
-          </button>
+        <div className="header__logo">
           <a
             href="#home"
             className="header__logo-word"

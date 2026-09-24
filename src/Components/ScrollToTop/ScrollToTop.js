@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { FaArrowUp } from 'react-icons/fa';
+import { scrollToY } from '../../lib/scroll';
 import './ScrollToTop.scss';
 
 const ScrollToTop = () => {
@@ -12,7 +13,7 @@ const ScrollToTop = () => {
   }, []);
 
   const toTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToY(0);
     window.history.replaceState(null, '', window.location.pathname);
   };
 

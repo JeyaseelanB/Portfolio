@@ -1,0 +1,27 @@
+.reveal-text {
+  display: block;
+
+  /* a forced line break in the source text */
+  &__line {
+    display: block;
+  }
+
+  &__word {
+    display: inline-flex;
+    overflow: hidden;
+    vertical-align: bottom;
+    /* leading room so descenders are not clipped by the mask */
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+
+    &::after {
+      content: '\00a0';
+      white-space: pre;
+    }
+  }
+
+  &__inner {
+    display: inline-block;
+    will-change: transform;
+  }
+}

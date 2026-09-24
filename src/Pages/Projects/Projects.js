@@ -1,23 +1,24 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { FiExternalLink, FiCode } from 'react-icons/fi';
-import contractionImage from '../../Images/Screenshot 2025-07-15 130235.png';
+import photoFrames from '../../Images/Screenshot 2026-09-24 115550.png';
 import Petshop from '../../Images/Screenshot 2025-07-15 125037.png';
 import Hospital from '../../Images/Screenshot 2025-07-15 125150.png';
 import HOA from '../../Images/Screenshot 2025-07-15 130049.png';
 import kustamee from '../../Images/kustamee.png';
 import wright from '../../Images/wright.png';
+import RevealText from '../../Components/RevealText/RevealText';
 import './Projects.scss';
 
 const projects = [
   {
     num: '01',
-    title: 'Contraction',
+    title: 'PhotoFrames Studio',
     description:
-      'A complete frontend website built with React JS and SCSS featuring reusable components, responsive layout, image upload preview, and dynamic member management forms.',
-    tech: ['React JS', 'SCSS', 'JavaScript', 'Responsive Design'],
-    image: contractionImage,
-    link: 'https://lambent-beijinho-d79e99.netlify.app/',
+      'Custom photo framing storefront where customers build gallery walls from 2 to 12 photos in a single frame. Includes a hero slider, collage frame builder, category navigation for frames, gifts and offers, plus login and promo-code flows.',
+    tech: ['Next.js', 'E-Commerce', 'Custom Framing', 'Responsive Design'],
+    image: photoFrames,
+    link: 'https://studio-zeta-six-35.vercel.app/',
   },
   {
     num: '02',
@@ -86,8 +87,8 @@ const Projects = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
         >
-          <span className="section-label">04.</span>
-          <h2 className="section-title">What I've worked on</h2>
+          <span className="section-label">Portfolio</span>
+          <RevealText as="h2" className="section-title" text="What I've worked on" />
         </motion.div>
 
         <div className="projects__grid">

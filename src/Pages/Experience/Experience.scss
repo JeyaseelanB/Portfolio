@@ -1,17 +1,53 @@
 .experience {
-  &__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 2rem;
-    margin-top: 3rem;
+  /* full-bleed inverted block, like the reference's services section */
+  background: var(--accent);
+  color: #e2e1e1;
+  padding: 4.5rem 0 7rem;
 
-    @media (max-width: 900px) {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
+  --exp-fg: #e2e1e1;
+  --exp-dim: rgba(226, 225, 225, 0.72);
+  --exp-muted: rgba(226, 225, 225, 0.45);
+  --exp-border: rgba(226, 225, 225, 0.35);
+  --exp-hover: rgba(226, 225, 225, 0.06);
+  --exp-accent: #e2e1e1;
+  --exp-bg: var(--accent);
 
-    @media (max-width: 425px) {
-      margin-top: 2rem;
+  @media (max-width: 768px) {
+    padding: 4.5rem 0;
+  }
+
+  .section-label,
+  .section-label::before,
+  .section-label::after {
+    color: #e2e1e1;
+    opacity: 0.75;
+  }
+
+  .section-title {
+    color: #e2e1e1;
+  }
+
+  /* heading pins while the rows scroll past, echoing the reference's
+     sticky services block */
+  &__header {
+    position: sticky;
+    top: 5.5rem;
+    z-index: 2;
+    border-bottom-color: rgba(226, 225, 225, 0.35);
+    background: transparent;
+
+    @media (max-width: 768px) {
+      position: static;
     }
   }
+
+  &__grid {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid rgba(226, 225, 225, 0.35);
+  }
+}
+
+[data-theme='dark'] .experience {
+  background: var(--accent-deep);
 }

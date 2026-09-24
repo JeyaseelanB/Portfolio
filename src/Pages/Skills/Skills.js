@@ -20,6 +20,7 @@ import {
   SiMui,
 } from 'react-icons/si';
 import { FaCode, FaTools, FaPaintBrush, FaLayerGroup } from 'react-icons/fa';
+import RevealText from '../../Components/RevealText/RevealText';
 import './Skills.scss';
 
 const skillCategories = [
@@ -96,8 +97,8 @@ const Skills = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
         >
-          <span className="section-label">02.</span>
-          <h2 className="section-title">Skills &amp; Tools</h2>
+          <span className="section-label">Skills</span>
+          <RevealText as="h2" className="section-title" text="Skills & Tools" />
         </motion.div>
 
         <div className="skills__grid">

@@ -1,5 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { scrollToSection } from '../../lib/scroll';
+import { FaGithub, FaLinkedin, FaWhatsapp, FaArrowRight } from 'react-icons/fa';
 import {
   SiReact,
   SiNextdotjs,
@@ -18,6 +20,7 @@ import {
   SiWebpack,
   SiVite,
 } from 'react-icons/si';
+import RevealText from '../../Components/RevealText/RevealText';
 import './About.scss';
 
 const techIcons = [
@@ -60,14 +63,86 @@ const About = () => {
     <section id="about" className="about section">
       <div className="container">
         <motion.div
+          className="about__intro"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <span className="about__intro-eyebrow">Jeyaseelan B</span>
+          <RevealText
+            as="h1"
+            className="about__intro-h"
+            text={'Frontend development\nwith\nReact & Next.js'}
+          />
+          <p className="about__intro-p">
+            Modern, responsive web applications built with clean code, reusable
+            components and pixel-perfect UI.
+          </p>
+
+          <div className="about__intro-actions">
+            <a
+              href="#projects"
+              className="btn btn--primary"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('projects');
+              }}
+            >
+              View Projects <FaArrowRight aria-hidden="true" />
+            </a>
+            <a
+              href="#contact"
+              className="btn btn--outline"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('contact');
+              }}
+            >
+              Hire Me Now
+            </a>
+
+            <div className="about__socials">
+              <a
+                href="https://github.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="about__social-link"
+                aria-label="GitHub"
+              >
+                <FaGithub />
+              </a>
+              <a
+                href="https://www.linkedin.com/in/jeyaseelan-b-jm112002"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="about__social-link"
+                aria-label="LinkedIn"
+              >
+                <FaLinkedin />
+              </a>
+              <a
+                href="https://wa.me/916382100596"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="about__social-link"
+                aria-label="WhatsApp"
+              >
+                <FaWhatsapp />
+              </a>
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
           className="about__header section-divider"
           initial={{ opacity: 0, x: -20 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
         >
-          <span className="section-label">01.</span>
-          <h2 className="section-title">About Me</h2>
+          <span className="section-label">About</span>
+          <RevealText as="h2" className="section-title" text="About Me" />
         </motion.div>
 
         <div className="about__body">

@@ -7,6 +7,7 @@ import {
   FaMapMarkerAlt,
 } from 'react-icons/fa';
 import { FiSend } from 'react-icons/fi';
+import RevealText from '../../Components/RevealText/RevealText';
 import './Contact.scss';
 
 const contactCards = [
@@ -76,8 +77,8 @@ const Contact = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
         >
-          <span className="section-label">05.</span>
-          <h2 className="section-title">Get In Touch</h2>
+          <span className="section-label">Contact</span>
+          <RevealText as="h2" className="section-title" text="Get In Touch" />
         </motion.div>
 
         <motion.div

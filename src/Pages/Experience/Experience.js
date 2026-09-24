@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import ExperienceCard from '../../Components/ExperienceCard/ExperienceCard';
+import RevealText from '../../Components/RevealText/RevealText';
 import './Experience.scss';
 
 const experiences = [
@@ -36,7 +37,7 @@ const experiences = [
 
 const Experience = () => {
   return (
-    <section id="experience" className="experience section">
+    <section id="experience" className="experience section" data-theme-section="dark">
       <div className="container">
         <motion.div
           className="experience__header section-divider"
@@ -45,8 +46,8 @@ const Experience = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
         >
-          <span className="section-label">03.</span>
-          <h2 className="section-title">Where I've Worked</h2>
+          <span className="section-label">Experience</span>
+          <RevealText as="h2" className="section-title" text="Where I've Worked" />
         </motion.div>
 
         <div className="experience__grid">

@@ -1,51 +1,39 @@
 .scroll-top {
   position: fixed;
-  bottom: 2rem;
-  right: 2rem;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--accent);
-  border: 1px solid var(--border);
-  display: flex;
+  right: 1.75rem;
+  bottom: 1.75rem;
+  z-index: 90;
+  width: 46px;
+  height: 46px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  z-index: 900;
+  border-radius: 50%;
+  border: 1px solid var(--text-primary);
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 0.85rem;
   opacity: 0;
-  transform: translateY(20px) scale(0.85);
-  transition: opacity 0.35s ease, transform 0.35s ease, background 0.25s ease, box-shadow 0.25s ease;
-  pointer-events: none;
-  backdrop-filter: blur(10px);
-  box-shadow: var(--shadow-card);
-
-  svg {
-    font-size: 0.9rem;
-  }
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.35s ease, background-color 0.3s ease, color 0.3s ease;
 
   &--visible {
     opacity: 1;
-    transform: translateY(0) scale(1);
-    pointer-events: auto;
+    visibility: visible;
+    transform: translateY(0);
   }
 
   &:hover {
-    background: var(--accent);
+    background: var(--text-primary);
     color: var(--bg);
-    box-shadow: 0 0 24px var(--accent-glow);
-    transform: translateY(-3px) scale(1);
   }
 
-  @media (max-width: 600px) {
-    bottom: 1.25rem;
-    right: 1.25rem;
-    width: 40px;
-    height: 40px;
-  }
-
-  @media (max-width: 425px) {
-    bottom: 1rem;
+  @media (max-width: 480px) {
     right: 1rem;
+    bottom: 1rem;
+    width: 42px;
+    height: 42px;
   }
 }
