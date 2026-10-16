@@ -34,7 +34,10 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 25%;
+  /* source is square, so wide viewports crop it hard vertically.
+     10% keeps the hairline clear of the top edge without pushing the chin
+     out of frame on ultrawide screens. */
+  object-position: center 10%;
   filter: grayscale(1) contrast(1.05);
 }
 

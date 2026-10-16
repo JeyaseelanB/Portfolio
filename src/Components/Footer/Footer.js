@@ -25,7 +25,7 @@ const Footer = () => {
     <footer className="footer">
       <div className="footer__inner">
         <p className="footer__credit">
-          Designed &amp; Built by{' '}
+          Designed &amp; Developed by{' '}
           <span className="footer__name">Jeyaseelan B</span>
         </p>
 

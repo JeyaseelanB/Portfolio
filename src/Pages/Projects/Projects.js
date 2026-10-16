@@ -6,7 +6,7 @@ import Petshop from '../../Images/Screenshot 2025-07-15 125037.png';
 import Hospital from '../../Images/Screenshot 2025-07-15 125150.png';
 import HOA from '../../Images/Screenshot 2025-07-15 130049.png';
 import kustamee from '../../Images/kustamee.png';
-import wright from '../../Images/wright.png';
+import xtraConstruction from '../../Images/Screenshot 2026-10-16 100109.png';
 import RevealText from '../../Components/RevealText/RevealText';
 import './Projects.scss';
 
@@ -40,15 +40,6 @@ const projects = [
   },
   {
     num: '04',
-    title: 'Wrights',
-    description:
-      'Corporate website for behavioral change solutions built with Next.js. Features a clean professional design, interactive sections, and performance optimization.',
-    tech: ['Next.js', 'Corporate', 'Performance', 'Vercel'],
-    image: wright,
-    link: 'https://wrightsn.vercel.app/',
-  },
-  {
-    num: '05',
     title: 'Hospital Booking',
     description:
       'Comprehensive hospital web application with appointment booking, secure payment gateway, doctor scheduling, and patient history tracking.',
@@ -57,13 +48,22 @@ const projects = [
     link: 'https://nextproject-gules-nine.vercel.app/',
   },
   {
-    num: '06',
+    num: '05',
     title: 'HOA Management',
     description:
       'Full-featured Homeowners Association management system with amenity booking, service requests, vendor management, and reporting dashboard with API integration.',
     tech: ['React JS', 'API Integration', 'Dashboard', 'REST API'],
     image: HOA,
     link: 'https://poetic-fudge-2973e6.netlify.app/',
+  },
+  {
+    num: '06',
+    title: 'XTRA Construction',
+    description:
+      'Multi-page website for a building and maintenance company, built as a React single-page app with Vite. Covers services, FAQ, blog and contact routes behind a sticky mega-menu header, with a free-consultation enquiry flow and a bold yellow-on-navy brand system.',
+    tech: ['React JS', 'Vite', 'Multi-Page Routing', 'Responsive Design'],
+    image: xtraConstruction,
+    link: 'https://xtraconstruction.netlify.app/',
   },
 ];
 
