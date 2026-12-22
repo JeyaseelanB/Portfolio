@@ -1,28 +1,10 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { FaGithub, FaLinkedin, FaWhatsapp } from 'react-icons/fa';
 import { scrollToSection } from '../../lib/scroll';
 import { headerReveal } from '../../lib/scrollMotion';
+import { SOCIAL_LINKS } from '../../lib/socials';
 import './Footer.scss';
-
-const socials = [
-  {
-    Icon: FaGithub,
-    href: 'https://github.com/',
-    label: 'GitHub',
-  },
-  {
-    Icon: FaLinkedin,
-    href: 'https://www.linkedin.com/in/jeyaseelan-b-jm112002',
-    label: 'LinkedIn',
-  },
-  {
-    Icon: FaWhatsapp,
-    href: 'https://wa.me/916382100596',
-    label: 'WhatsApp',
-  },
-];
 
 const Footer = () => {
   return (
@@ -45,7 +27,7 @@ const Footer = () => {
         </div>
 
         <div className="footer__socials">
-          {socials.map(({ Icon, href, label }) => (
+          {SOCIAL_LINKS.map(({ Icon, href, label }) => (
             <a
               key={label}
               href={href}

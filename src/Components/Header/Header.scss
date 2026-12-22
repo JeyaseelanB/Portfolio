@@ -22,21 +22,42 @@
     height: 80px;
     padding: 0 0.6rem 0 1.75rem;
     border-radius: 24px;
-    border: 1px solid transparent;
-    background:
-      radial-gradient(70% 140% at 108% 50%, rgba(231, 25, 50, 0.3), transparent 60%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 40%),
-      rgba(16, 11, 13, 0.6),
-      linear-gradient(120deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08) 35%, rgba(255, 255, 255, 0.35) 70%, rgba(255, 255, 255, 0.1));
-    background-origin: border-box, border-box, border-box, border-box;
-    background-clip: padding-box, padding-box, padding-box, border-box;
-    backdrop-filter: blur(20px) saturate(140%);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.1),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.4),
-      0 18px 40px -20px rgba(0, 0, 0, 0.8);
-    transition: height 0.35s ease, background-color 0.35s ease, box-shadow 0.35s ease;
+    transition: height 0.35s ease;
+
+    /* The frosted pill is painted by this layer rather than by .header__bar
+       itself, because `backdrop-filter` creates BOTH a stacking context and a
+       containing block for `position: fixed` descendants — and .header__nav,
+       the mobile drawer, is one of those descendants. On the bar it broke the
+       drawer two ways at once: the drawer's top/right/100dvh resolved against
+       the bar's own 62px pill instead of the viewport (so it sat 15px low,
+       2vw short of the right edge, with its height hanging off the bottom),
+       and its z-index:999 was trapped inside the bar — which paints at
+       z-index auto — so .header__overlay, a sibling at z-index 998, covered
+       the whole open menu, dimming every link to near-black and swallowing
+       taps meant for them. Confining the filter to a z-index:-1 layer keeps
+       the glass pixel-identical while leaving .header__bar a plain box. */
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      border: 1px solid transparent;
+      background:
+        radial-gradient(70% 140% at 108% 50%, rgba(231, 25, 50, 0.3), transparent 60%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 40%),
+        rgba(16, 11, 13, 0.6),
+        linear-gradient(120deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08) 35%, rgba(255, 255, 255, 0.35) 70%, rgba(255, 255, 255, 0.1));
+      background-origin: border-box, border-box, border-box, border-box;
+      background-clip: padding-box, padding-box, padding-box, border-box;
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+        0 18px 40px -20px rgba(0, 0, 0, 0.8);
+      transition: box-shadow 0.35s ease;
+    }
 
     @media (max-width: 900px) {
       height: 68px;
@@ -50,7 +71,7 @@
     }
   }
 
-  &--scrolled &__bar {
+  &--scrolled &__bar::before {
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.14),
       inset 0 -1px 0 rgba(0, 0, 0, 0.45),
@@ -231,6 +252,11 @@
     height: 42px;
     border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 50%;
+    /* positioned, or the z-index below is simply ignored — it is static by
+       default, and a static box takes no z-index at all. That left the close
+       button underneath .header__overlay (998) once the menu was open: dimmed
+       to grey, and every tap on it hitting the overlay instead. */
+    position: relative;
     z-index: 1001;
     background: transparent;
     flex-shrink: 0;
@@ -297,11 +323,21 @@
       border-left: 1px solid rgba(255, 255, 255, 0.12);
       backdrop-filter: blur(20px);
       transform: translateX(100%);
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      /* off-screen is not gone: without the visibility flip the closed drawer
+         stays in the tab order and in the screen-reader tree, so a mobile
+         reader walks five dead nav links and two buttons before reaching the
+         page. Visibility is held until the slide-out has finished (0.45s
+         delay) so the exit animation still plays in full. */
+      visibility: hidden;
+      transition:
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.45s;
       z-index: 999;
 
       &--open {
         transform: translateX(0);
+        visibility: visible;
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       }
     }
 

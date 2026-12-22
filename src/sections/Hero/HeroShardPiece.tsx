@@ -50,7 +50,12 @@ const HeroShardPiece = ({
 }: HeroShardPieceProps) => {
   const clipPath = polyToClipPath(poly);
   const transformOrigin = polyToTransformOrigin(poly);
-  const input = [0, 0.3, 0.7, 1];
+  /* Compressed against the section-length scroll range Hero now drives this
+     with: the travel is done by 0.92, leaving the tail of the range for the
+     pieces to be gone rather than still drifting. Spreading it to 1 left
+     8%-opacity fragments painting over the About heading below, since a
+     piece's box is the whole container and nothing clips it to the hero. */
+  const input = [0, 0.28, 0.65, 0.92];
   const off = reducedMotion ? () => [0, 0, 0, 0] : ease;
 
   const x = useTransform(scrollYProgress, input, off(direction.x));
@@ -58,15 +63,18 @@ const HeroShardPiece = ({
   const rotateZ = useTransform(scrollYProgress, input, off(direction.rotateZ));
   const rotateX = useTransform(scrollYProgress, input, off(direction.rotateX));
   const rotateY = useTransform(scrollYProgress, input, off(direction.rotateY));
-  const scale = useTransform(scrollYProgress, [0, 1], reducedMotion ? [1, 1] : [1, 0.82]);
+  const scale = useTransform(scrollYProgress, [0, 0.92], reducedMotion ? [1, 1] : [1, 0.82]);
+  /* reaches 0 at 0.92, i.e. just before the hero's bottom edge clears the
+     viewport top — late enough that the plate is never gone while the hero
+     still owns the screen, early enough not to ghost over the next section */
   const opacity = useTransform(
     scrollYProgress,
-    [0, 0.85, 1],
-    reducedMotion ? [1, 1, 1] : [1, 0.4, 0]
+    [0, 0.68, 0.92],
+    reducedMotion ? [1, 1, 1] : [1, 0.42, 0]
   );
   const shadow = useTransform(
     scrollYProgress,
-    [0, 1],
+    [0, 0.92],
     reducedMotion
       ? ['drop-shadow(0 0 0 rgba(0,0,0,0))', 'drop-shadow(0 0 0 rgba(0,0,0,0))']
       : ['drop-shadow(0 0 0 rgba(0,0,0,0))', 'drop-shadow(18px 26px 22px rgba(0,0,0,0.55))']

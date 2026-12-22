@@ -7,14 +7,31 @@
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  /* on viewports tall enough that .hero__container's 2.2:1 box leaves
-     leftover space, split it evenly above/below instead of dumping it all
-     below the container as a bare gap */
+  /* the plate now takes the whole band between the two reserved strips, so
+     there is normally nothing left to distribute — this only matters on the
+     tiny windows where the plate hits its min-height floor */
   justify-content: center;
-  /* locked to the fixed navbar's actual box height per breakpoint (top:15px
-     + bar height) plus a constant ~28px gap, rather than a vw-scaled clamp
-     that drifts away from the spec'd 25-30px gap as the viewport changes */
-  padding: 123px 0 1.75rem;
+  /* The hero's vertical budget, as two reserved bands the plate between them
+     has to fit inside. The plate takes everything these two leave, so they
+     are the only two knobs on how tall the card is — trimming them is what
+     makes it grow.
+
+     `--hero-nav` is the fixed navbar's actual box bottom per breakpoint
+     (top:15px + bar height), measured rather than a vw-scaled clamp that
+     drifts as the viewport changes. `--hero-gap` is the air under it, cut
+     from the old ~28px to 12px.
+
+     `--hero-cue` used to reserve a whole 76px strip under the plate for the
+     scroll cue, which is 76px the card never got to use. The cue now stands
+     inside the plate's own lower edge instead — over the dark lower-centre
+     panel, clear of the portrait on the right and the CTAs on the left — so
+     this is just the breathing room under the card. Between the two, the
+     plate gains ~80px of height on a desktop window. */
+  --hero-nav: 95px;
+  --hero-gap: 12px;
+  --hero-cue: 0.85rem;
+  --hero-top: calc(var(--hero-nav) + var(--hero-gap));
+  padding: var(--hero-top) 0 var(--hero-cue);
   overflow-x: hidden;
   /* transparent, like every other section. The app-level background — the
      aurora orbs, the sparkle field and the noise layer, all fixed at
@@ -26,12 +43,18 @@
   background: transparent;
   color: var(--steel-text);
 
+  /* the cue is display:none below 900px (the stacked container runs to the
+     hero's bottom edge there), so its band comes back as ordinary padding */
   @media (max-width: 900px) {
-    padding: 111px 0 1.5rem;
+    --hero-nav: 83px;
+    --hero-gap: 10px;
+    --hero-cue: 1.25rem;
   }
 
   @media (max-width: 480px) {
-    padding: 105px 0 1.25rem;
+    --hero-nav: 77px;
+    --hero-gap: 10px;
+    --hero-cue: 1rem;
   }
 }
 
@@ -49,15 +72,29 @@
   position: relative;
   isolation: isolate;
   z-index: 2;
-  /* a ~2.2:1 landscape plate at ~95vw. Width is min()'d against the height
-     the hero's padding actually leaves available (x2.2) rather than capped
-     with max-height: with a definite width, `aspect-ratio` loses to
-     `max-height` and the box would silently stop being 2.2:1 on short
-     laptop viewports instead of letterboxing down to fit. A 46rem floor sits
-     under all of it, so an unusually short window scrolls the page by a
-     little rather than shrinking the plate into a letterbox strip. */
-  width: min(95vw, 1860px, max((100svh - 150px) * 2.2, 46rem));
-  aspect-ratio: 2.2 / 1;
+  /* The plate fills the screen rather than holding a fixed shape. It used to
+     be pinned to 2.2:1, which meant that on any window whose own proportions
+     differed the box letterboxed — bands of empty page above and below on a
+     short laptop, dead air left and right on a tall one — so the hero looked
+     like a different size on every device. Now both axes are driven by the
+     viewport: the full width bar a small inset, and exactly the height left
+     between the navbar and the scroll-cue band. The shape that results is
+     whatever the device's own aspect is, and the steel seams are redrawn to
+     that measured aspect at runtime (SteelPanelOverlay observes its own box)
+     so the fillets stay circular and the seams stay even however wide the
+     plate gets.
+
+     The height term subtracts both of .hero's reserved bands, not a single
+     hardcoded constant: the plate has to clear the navbar above it *and* the
+     scroll cue below it, and taking only the navbar into account is what let
+     the cue end up printed across the portrait. */
+  --hero-plate-inset: clamp(0.75rem, 2.2vw, 2.5rem);
+  --hero-plate-height: calc(100svh - var(--hero-top) - var(--hero-cue));
+  width: min(100vw - var(--hero-plate-inset) * 2, 1860px);
+  height: var(--hero-plate-height);
+  /* a floor for genuinely tiny windows: below this the plate stops shrinking
+     and the page scrolls a little instead of crushing the copy */
+  min-height: 24rem;
   margin: 0 auto;
   /* the copy column stretches as a flex item so it has a definite height to
      centre its content against */
@@ -89,12 +126,23 @@
        the portrait and its panel overlay are scoped to a band across the top
        of the plate, and .hero__content reserves exactly that much padding
        above itself, which stacks them for real: portrait above, copy below.
-       All three read the band from here so they cannot drift apart. */
-    --hero-portrait-band: max(48vh, 19rem);
+       All three read the band from here so they cannot drift apart.
+
+       The band is a fraction of the plate's own height rather than a vh
+       figure of its own, so the portrait keeps the same share of the card on
+       every phone instead of eating more of a short screen than a tall one.
+       It is written out as a length, not a percentage: .hero__content pays
+       for the band in padding-top, and a percentage padding would resolve
+       against the plate's *width*. HERO_PORTRAIT_BAND in Hero.tsx carries
+       the same 0.44 so the panel overlay is drawn at the band's real
+       aspect. */
+    --hero-portrait-band: calc(var(--hero-plate-height) * 0.44);
     flex-direction: column;
-    width: 90vw;
-    height: auto;
-    aspect-ratio: auto;
+    width: min(100vw - var(--hero-plate-inset) * 2, 34rem);
+    /* fit the screen, but never clip: if a narrow phone genuinely cannot hold
+       the copy in what the band leaves, the plate grows past the viewport and
+       the page scrolls rather than `overflow: hidden` slicing the CTAs off */
+    min-height: fit-content;
     border-radius: 28px;
   }
 }
@@ -171,16 +219,19 @@
   right: 0;
   bottom: 0;
   top: 2%;
-  /* ~55% of the plate, overlapping the central panels rather than sitting in
-     a column beside them. The box's own aspect (0.55 x the container's 2.2 =
-     1.21) stays above the portrait image's ~1.03, which is what keeps the
-     image height-constrained — hair flush to the box top — instead of
-     width-constrained with a gap opening above it. Since the container's
-     aspect is now pinned at 2.2:1, that holds at every desktop width. */
-  width: 55%;
+  /* The box overlaps the central panels rather than sitting in a column
+     beside them. It has to stay *wider* than the cutout's own ~1.03 aspect,
+     or the image goes width-constrained and a gap opens above the hair — but
+     the plate's aspect is now the device's, so a flat 55% of the width would
+     balloon into a mostly-empty box on a wide, short window. Capping it
+     against the plate's own height keeps the box snug around the image at
+     any shape, and `flex-end` then holds the cutout against the plate's
+     right edge instead of letting it drift towards the middle. */
+  width: min(55%, var(--hero-plate-height) * 1.28);
   display: flex;
   align-items: flex-end;
-  justify-content: center;
+  justify-content: flex-end;
+  padding-right: clamp(0.5rem, 2%, 3rem);
   pointer-events: none;
 
   @media (max-width: 900px) {
@@ -191,6 +242,10 @@
     width: auto;
     height: var(--hero-portrait-band);
     align-items: center;
+    /* the stacked layout centres the portrait in its band, so the desktop
+       right-anchoring comes back off */
+    justify-content: center;
+    padding-right: 0;
 
     &::after {
       content: '';
@@ -353,7 +408,8 @@
   align-items: flex-start;
   /* base rhythm — individual children nudge off this below so the block
      reads as eyebrow / name+role pair / tagline / CTAs rather than four
-     evenly spaced strips */
+     evenly spaced strips. Above 900px the plate-height block at the bottom
+     of this file overrides it — see the comment there. */
   gap: 1.15rem;
   /* ~48% of the plate for the copy, leaving the portrait column clear */
   width: 48%;
@@ -422,11 +478,20 @@
 .hero__name {
   margin: 0;
   max-width: 100%;
-  /* 14.2cqw is the largest ratio at which the ten 900-weight caps of
-     "JEYASEELAN" (~6.45em of advance at this tracking) still clear the copy
-     column's content box — past that the `nowrap` below starts overflowing
-     it. On a 1920 viewport that resolves to ~110px. */
-  font-size: clamp(2.8rem, 14.2cqw, 9rem);
+  /* "JEYASEELAN B" measures 8.27em of advance at this weight and tracking
+     (measured in the browser, not estimated — with the word gap and the
+     mask's 0.1em side padding it needs 8.47em of box), so the type can be at
+     most 100/8.47 = 11.8cqw of the copy column before the `nowrap` below
+     pushes it out. .hero__name-mask clips, so that overflow never even
+     spills visibly: the trailing "B" is simply sliced off, which is what
+     14.2cqw did — it was tuned against "JEYASEELAN" alone, before the
+     surname joined the line. 11.5cqw leaves a little air on the right. */
+  /* two bounds, whichever runs out first: 11.5cqw is how wide the line may
+     be before it overflows the column, and the plate-height term is how tall
+     it may be before it crowds everything under it off a short card. The
+     coefficient is 11.5cqw converted at the reference 1824x829 plate, so a
+     normal desktop window is unchanged and only short ones scale down. */
+  font-size: clamp(2.8rem, min(11.5cqw, var(--hero-plate-height) * 0.106), 7.5rem);
   font-weight: 900;
   line-height: 0.98;
   letter-spacing: -0.015em;
@@ -667,5 +732,382 @@
   @media (max-width: 480px) {
     padding: 0 1.4em;
     font-size: 0.78rem;
+  }
+}
+
+/* ============ name reveal ============ */
+/* The name is split into per-letter inline-blocks so each one can rise on its
+   own. The mask is what makes that read as type lifting off a surface rather
+   than fading in: letters start below their own line box and are clipped
+   until they clear it. Its padding/negative-margin pair is not decoration —
+   .hero__name runs a line-height of 0.98, so the glyphs already overflow the
+   block box they sit in, and a bare `overflow: hidden` would shave their tops
+   and tails off once they settled. The padding grows the clipping box past
+   the glyphs; the equal negative margin takes the layout back. */
+.hero__name-mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.14em 0.1em 0.16em;
+  margin: -0.14em -0.1em -0.16em;
+}
+
+.hero__name-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.hero__name-word + .hero__name-word {
+  /* splitting the string dropped the space character along with it; this puts
+     the word gap back at roughly Inter's own advance for one */
+  margin-left: 0.26em;
+}
+
+.hero__name-char {
+  display: inline-block;
+  /* letters hinge on their baseline, so the rotation reads as them tipping
+     upright off the floor instead of spinning about their middle */
+  transform-origin: 50% 100%;
+  backface-visibility: hidden;
+}
+
+.hero__name {
+  /* a filter, not a text-shadow: the mask above clips its content, and a
+     26px glow painted inside it would be sliced off square at the mask edge.
+     Filters resolve after a descendant has been clipped, so this one traces
+     the letters that actually survived. */
+  filter: drop-shadow(0 0 26px rgba(255, 36, 59, 0.28));
+}
+
+/* ============ role line ============ */
+@keyframes heroSlashPulse {
+  0%, 100% { opacity: 0.55; text-shadow: none; }
+  50% { opacity: 1; text-shadow: 0 0 14px rgba(255, 36, 59, 0.85); }
+}
+
+.hero__role-slash {
+  animation: heroSlashPulse 3.4s ease-in-out infinite;
+}
+
+/* ============ portrait idle float ============ */
+@keyframes heroPortraitFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -9px, 0); }
+}
+
+.hero__portrait-img {
+  /* a breath of idle movement, so the cutout isn't a sticker on a still
+     plate. Transform only — the rim-light drop-shadows above stay on the
+     compositor and are never re-rasterised for it. Every shard piece renders
+     its own copy of the portrait and they all share this one clock, so the
+     six of them drift as a single image right up until the plate breaks. */
+  animation: heroPortraitFloat 9s ease-in-out infinite;
+}
+
+/* ============ CTA row on narrow columns ============ */
+/* Below 560px the two pills no longer fit side by side in the column, and a
+   wrapped row leaves them shrink-to-fit and flush left: two different widths
+   stacked on a centred column, which is what reads as ragged. Stacking them
+   deliberately and letting both take the full column width lines their edges
+   up with the tagline above and the icon row below. */
+@media (max-width: 560px) {
+  .hero__actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  /* the wrapper stretches on its own, but the anchor inside it is a flex
+     item on the main axis, so it still sizes to its label without this */
+  .hero-btn-wrap,
+  .hero-btn {
+    width: 100%;
+  }
+}
+
+/* ============ scroll cue ============ */
+/* The plate only comes apart once you scroll, so the affordance has to be
+   drawn. Anchored to the section rather than to .hero__container: the
+   container is a 2.2:1 box the hero centres vertically, and the cue belongs
+   on the hero's own bottom edge. */
+.hero__scroll-cue {
+  position: absolute;
+  left: 50%;
+  /* stands inside the plate's lower edge rather than in a reserved strip
+     below it — that strip was 76px the card could not use. Measured from the
+     hero's bottom, so it clears the plate's rounded corner and sits over the
+     dark lower-centre panel, away from the portrait and the CTAs. */
+  bottom: 1.1rem;
+  z-index: 6;
+  /* framer only writes `opacity` here, so the centring transform is safe to
+     keep in CSS */
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  pointer-events: none;
+
+  /* below 900px the container stacks portrait-then-copy and runs to the
+     bottom of the hero, where the cue would land on top of the CTAs */
+  @media (max-width: 900px) {
+    display: none;
+  }
+}
+
+.hero__scroll-cue-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: rgba(191, 192, 197, 0.7);
+  /* the trailing letter-space hangs off the last glyph; this pulls the word
+     back onto the rail's centre line */
+  text-indent: 0.4em;
+}
+
+.hero__scroll-cue-rail {
+  position: relative;
+  /* Wide enough for the dot and its glow, not just the hairline. The
+     overflow is here to hide the dot at the two ends of its travel, but a
+     1px-wide clipping box would also clip the 3px dot down to a sliver and
+     cut its glow off entirely. The visible line is painted by ::before
+     instead, centred inside this wider box. */
+  width: 22px;
+  height: 36px;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1px;
+    height: 100%;
+    margin-left: -0.5px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0));
+  }
+}
+
+.hero__scroll-cue-dot {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 3px;
+  height: 10px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--steel-red);
+  box-shadow: 0 0 8px rgba(255, 36, 59, 0.9);
+  animation: heroScrollCue 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes heroScrollCue {
+  0% { transform: translateY(-14px); opacity: 0; }
+  30% { opacity: 1; }
+  72% { opacity: 1; }
+  100% { transform: translateY(36px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__portrait-img,
+  .hero__scroll-cue-dot,
+  .hero__role-slash {
+    animation: none;
+  }
+}
+
+/* ============ social links ============ */
+/* Dark glass discs under the CTAs, cut from the same metal as the pills: the
+   outline variant's rim, bevel and bloom, rounded off. The crimson fill rises
+   from the bottom on hover rather than switching on, so the row answers the
+   cursor the way the buttons above it do.
+
+   The lift lives in HeroSocials.tsx, not here — framer owns these anchors'
+   inline `transform` for the entry animation, and an inline transform wins
+   over a stylesheet one, so a CSS `:hover { transform }` would never fire. */
+.hero__socials {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  /* pulls against .hero__copy's 1.15rem base rhythm: the icons belong to the
+     CTA block above them, not to a band of their own */
+  margin-top: -0.3rem;
+  /* the discs' 1px rim sits outside the text stems above, the same way the
+     pills' does */
+  margin-left: -1px;
+
+  @media (max-width: 900px) {
+    margin-left: 0;
+    width: 100%;
+    justify-content: center;
+  }
+
+  @media (max-width: 480px) {
+    gap: 0.6rem;
+  }
+}
+
+.hero__social {
+  position: relative;
+  /* isolate + overflow keep the crimson fill below inside the disc and out of
+     the hero's own stacking group */
+  isolation: isolate;
+  overflow: hidden;
+  width: 52px;
+  height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  /* ~40% of the disc, matching the weight the glyphs carry in the footer
+     row at its smaller size */
+  font-size: 1.25rem;
+  color: #fff;
+  cursor: pointer;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 50%),
+    rgba(20, 25, 29, 0.42);
+  border: 1px solid rgba(131, 147, 157, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 22px -8px rgba(255, 36, 59, 0.26),
+    0 10px 26px -16px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  /* not var(--transition): that is `all`, and it would drag framer's
+     per-frame transform through a 0.35s easing of its own */
+  transition: border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* a negative z-index paints above the disc's own background but below its
+     content, so the fill slides in behind the glyph without a wrapper */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      120% 120% at 50% 118%,
+      rgba(255, 36, 59, 0.95),
+      rgba(149, 0, 20, 0.5) 46%,
+      transparent 72%
+    );
+    transform: translateY(62%);
+    opacity: 0;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  }
+
+  svg {
+    display: block;
+  }
+
+  &:hover,
+  &:focus-visible {
+    border-color: rgba(255, 36, 59, 0.65);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.26),
+      0 0 38px -6px rgba(255, 36, 59, 0.55),
+      0 14px 32px -14px rgba(0, 0, 0, 0.65);
+
+    &::before {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  /* the lift is framer's, so focus gets a ring of its own rather than a
+     silent copy of hover */
+  &:focus-visible {
+    outline: 2px solid var(--steel-red);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 900px) {
+    width: 46px;
+    height: 46px;
+    font-size: 1.1rem;
+  }
+
+  @media (max-width: 480px) {
+    width: 44px;
+    height: 44px;
+    font-size: 1.05rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__social,
+  .hero__social::before {
+    transition: none;
+  }
+}
+
+/* ============ the copy column scales with the plate ============ */
+/* Everything in the copy column used to be sized off the viewport (`vw`
+   clamps on the role, the tagline and the button height) or off nothing at
+   all (fixed `rem` gaps, 52px social discs). The plate, meanwhile, is sized
+   off viewport *height* — so on a short window the card shrank while the copy
+   inside it did not, and measured at 1920x1030 vs 1920x896 the copy came out
+   490px and 475px tall against cards of 829px and 697px. Keep going down and
+   the copy is simply taller than the plate it sits in: the eyebrow wraps, and
+   the column clips at the top and bottom edges.
+
+   These were `cqw` — the copy column's own width — back when the plate was
+   pinned to 2.2:1 and column width was therefore a stand-in for plate height.
+   The plate now takes the device's own aspect, so that proxy broke: on a
+   wide, short window the column stays wide while the card gets shallow, and
+   the copy would overflow exactly as it did before. Every vertical
+   contributor below is measured against `--hero-plate-height` directly
+   instead — the one number that actually bounds them. Each coefficient is
+   the old cqw figure converted at the reference 1824x829 card (1cqw = 7.67px
+   = 0.925% of that card's height), so nothing changes on a typical desktop
+   window and short ones now scale down with the card.
+
+   Horizontal measures stay in cqw: the tagline's max-width is bounded by the
+   column, not by the card's height.
+
+   Scoped above 900px: below that the container stacks portrait-over-copy and
+   the mobile rules already own the sizing. */
+@media (min-width: 901px) {
+  .hero__copy {
+    gap: clamp(0.6rem, var(--hero-plate-height) * 0.0222, 1.15rem);
+  }
+
+  .hero__eyebrow {
+    font-size: clamp(0.56rem, var(--hero-plate-height) * 0.0155, 0.85rem);
+  }
+
+  .hero__role {
+    font-size: clamp(0.95rem, var(--hero-plate-height) * 0.0278, 1.5rem);
+  }
+
+  .hero__tagline {
+    font-size: clamp(0.9rem, var(--hero-plate-height) * 0.0278, 1.5rem);
+    /* tracks the type, so the sentence keeps breaking across three even
+       lines rather than stretching to four as the column narrows */
+    max-width: min(32rem, 67cqw);
+  }
+
+  .hero__actions {
+    gap: clamp(0.6rem, var(--hero-plate-height) * 0.0194, 1rem);
+    margin-top: clamp(0.5rem, var(--hero-plate-height) * 0.0176, 0.9rem);
+  }
+
+  /* beats the base rule's own `@media (min-width: 1200px)` height on
+     specificity, which a second bare `.hero-btn` rule would not */
+  .hero__copy .hero-btn {
+    height: clamp(3rem, var(--hero-plate-height) * 0.0907, 4.7rem);
+    font-size: clamp(0.7rem, var(--hero-plate-height) * 0.0162, 0.9rem);
+  }
+
+  .hero__copy .hero__social {
+    width: clamp(2.5rem, var(--hero-plate-height) * 0.0629, 3.25rem);
+    height: clamp(2.5rem, var(--hero-plate-height) * 0.0629, 3.25rem);
+    font-size: clamp(0.95rem, var(--hero-plate-height) * 0.0231, 1.3rem);
+  }
+
+  .hero__socials {
+    gap: clamp(0.5rem, var(--hero-plate-height) * 0.0148, 0.75rem);
   }
 }

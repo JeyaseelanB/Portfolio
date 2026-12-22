@@ -3,7 +3,12 @@
 
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import portraitImg from '../../Images/portrait-cutout.png';
+// WebP, not the PNG beside it: the source cutout is a 1254x1254 RGBA PNG at
+// 1.33MB and it is the hero's LCP element. Re-encoded at q88 it is 119KB — a
+// 91% cut with no visible loss on the face or the hair edge. It is also
+// rendered once per shard piece, so the saving lands six times over. The PNG
+// stays in src/Images as the master to re-encode from; nothing imports it.
+import portraitImg from '../../Images/portrait-cutout.webp';
 import { EASE_POWER3_OUT } from '../../lib/scrollMotion';
 
 type HeroPortraitProps = {

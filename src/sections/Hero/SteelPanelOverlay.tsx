@@ -1,6 +1,7 @@
 /* Author: Jeyaseelan B */
 'use client';
 
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useIsDesktop } from '../../lib/scrollMotion';
 import {
   getPanelGeometry,
@@ -59,9 +60,39 @@ const GLASS = ['glassTeal', 'glassSteel', 'glassRight', 'glassLower', 'glassCore
 
 const SteelPanelOverlay = ({ idSuffix = '' }: { idSuffix?: string }) => {
   const isDesktop = useIsDesktop(901);
-  // matches .hero__container's 2.2:1 landscape box on desktop, and the
-  // portrait-box the overlay is scoped to below 900px
-  const aspect = isDesktop ? 2.2 : 0.85;
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  /* The viewBox has to match the box the SVG is stretched over, because
+     `preserveAspectRatio="none"` means any mismatch shears the drawing:
+     elliptical fillets, and horizontal seams at a different apparent width
+     from the vertical ones.
+
+     This used to be the constant 2.2 (the plate's old fixed aspect) and 0.85
+     (the mobile portrait band). The plate now takes whatever shape the
+     device leaves it, so the real box is measured instead — the SVG fills
+     its own container, so observing itself gives exactly the number the
+     viewBox needs on both layouts. The constants stay as the first-paint
+     value until the observer reports, which useLayoutEffect does before the
+     browser paints. */
+  const [aspect, setAspect] = useState(isDesktop ? 2.2 : 0.85);
+
+  useLayoutEffect(() => {
+    const el = svgRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (width <= 0 || height <= 0) return;
+      // rounded, so sub-pixel resize noise doesn't re-render six overlays
+      // and rebuild thirty paths for a change nobody can see
+      const next = Math.round((width / height) * 100) / 100;
+      setAspect((current) => (current === next ? current : next));
+    });
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const { panels } = getPanelGeometry(isDesktop);
 
   const id = (name: string) => `${name}${idSuffix}`;
@@ -80,6 +111,7 @@ const SteelPanelOverlay = ({ idSuffix = '' }: { idSuffix?: string }) => {
 
   return (
     <svg
+      ref={svgRef}
       className="steel-panels"
       viewBox={`0 0 ${100 * aspect} 100`}
       preserveAspectRatio="none"
