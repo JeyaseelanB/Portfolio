@@ -27,3 +27,7 @@ yarn-debug.log*
 yarn-error.log*
 /.next-dev
 server3001.log
+
+# local tooling
+.claude/
+CLAUDE.md
