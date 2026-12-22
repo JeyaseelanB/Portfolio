@@ -5,30 +5,48 @@
 }
 
 :root,
-[data-theme='light'] {
-  --bg: #e2e1e1;
-  --bg-alt: #d9d8d8;
-  --surface: #ededec;
-  --surface-2: #d3d2d2;
-  --accent: #2a4093;
-  --accent-deep: #273879;
-  --accent-2: #2a4093;
-  --text-primary: #080912;
-  --text-secondary: rgba(8, 9, 18, 0.68);
-  --text-muted: rgba(8, 9, 18, 0.45);
-  --border: rgba(8, 9, 18, 0.16);
-  --border-strong: rgba(8, 9, 18, 0.38);
-  --header-bg: rgba(226, 225, 225, 0.82);
-  --header-border: rgba(8, 9, 18, 0.12);
+[data-theme='dark'] {
+  --bg: #000000;
+  --bg-alt: #050505;
+  --surface: #0a0a0a;
+  --surface-2: #121212;
+  --accent: #d81e2f;
+  --accent-deep: #7a0e1a;
+  --accent-2: #ff3b4a;
+  --text-primary: #f3f4f6;
+  --text-secondary: rgba(243, 244, 246, 0.66);
+  --text-muted: rgba(243, 244, 246, 0.42);
+  --border: rgba(243, 244, 246, 0.14);
+  --border-strong: rgba(243, 244, 246, 0.32);
+  --header-bg: rgba(0, 0, 0, 0.82);
+  --header-border: rgba(243, 244, 246, 0.1);
   --header-shadow: none;
-  --overlay-bg: rgba(8, 9, 18, 0.55);
-  --accent-glow: rgba(42, 64, 147, 0.16);
-  --accent-glow-soft: rgba(42, 64, 147, 0.06);
-  --card-bg: rgba(255, 255, 255, 0.42);
-  --invert-bg: #080912;
-  --invert-text: #e2e1e1;
+  --overlay-bg: rgba(0, 0, 0, 0.86);
+  --accent-glow: rgba(216, 30, 47, 0.2);
+  --accent-glow-soft: rgba(216, 30, 47, 0.08);
+  --card-bg: rgba(243, 244, 246, 0.05);
+  --invert-bg: #f3f4f6;
+  --invert-text: #000000;
   --shadow-accent: none;
   --shadow-card: none;
+
+  /* liquid-glass surface: warm crimson reflection + cool highlight sheen */
+  --glass-surface:
+    radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, 0.08), transparent 45%),
+    radial-gradient(90% 60% at 50% 125%, rgba(122, 14, 26, 0.18), transparent 70%),
+    rgba(10, 8, 9, 0.55);
+  --glass-border: rgba(216, 30, 47, 0.22);
+  --glass-hover-border: rgba(216, 30, 47, 0.42);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 18px 45px -22px rgba(0, 0, 0, 0.7), 0 18px 45px -28px rgba(122, 14, 26, 0.3);
+  --glass-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 20px 50px -20px rgba(0, 0, 0, 0.75), 0 20px 55px -26px rgba(216, 30, 47, 0.4);
+  --glass-blur: blur(20px) saturate(120%);
+
+  --orb-1: rgba(122, 14, 26, 0.4);
+  --orb-2: rgba(216, 30, 47, 0.28);
+  --orb-3: rgba(90, 10, 20, 0.32);
+
   --font-body: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   --font-heading: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'Archivo', Arial, sans-serif;
@@ -36,33 +54,38 @@
   --radius: 0.5em;
   --radius-sm: 2em;
   --gutter: 2rem;
-}
+  color-scheme: dark;
 
-[data-theme='dark'] {
-  --bg: #080912;
-  --bg-alt: #0d0f1c;
-  --surface: #11132200;
-  --surface-2: #171a2b;
-  --accent: #7d92e4;
-  --accent-deep: #5570d6;
-  --accent-2: #7d92e4;
-  --text-primary: #e2e1e1;
-  --text-secondary: rgba(226, 225, 225, 0.66);
-  --text-muted: rgba(226, 225, 225, 0.42);
-  --border: rgba(226, 225, 225, 0.18);
-  --border-strong: rgba(226, 225, 225, 0.4);
-  --header-bg: rgba(8, 9, 18, 0.82);
-  --header-border: rgba(226, 225, 225, 0.12);
-  --overlay-bg: rgba(8, 9, 18, 0.8);
-  --accent-glow: rgba(125, 146, 228, 0.18);
-  --accent-glow-soft: rgba(125, 146, 228, 0.07);
-  --card-bg: rgba(226, 225, 225, 0.04);
-  --invert-bg: #e2e1e1;
-  --invert-text: #080912;
+  /* cinematic hero/navbar palette — scoped to those components only */
+  --font-display: 'Inter', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --cine-bg: #080809;
+  --cine-glass: #100b0d;
+  --cine-crimson: #e71932;
+  --cine-neon: #ff263d;
+  --cine-smoke: #b90017;
+  --cine-burgundy: #450008;
+  --cine-teal: #165b58;
+  --cine-text-muted: #c4c4c4;
+  --cine-subtitle: #ff293f;
+
+  /* metallic steel hero palette — the black/red/gunmetal set the hero's
+     panels, borders and atmosphere are built from. Kept alongside the older
+     --cine-* names rather than replacing them, since the navbar and the
+     section headers still key off those. */
+  --steel-bg: #08090b;
+  --steel-dark: #14191d;
+  --steel-gunmetal: #252b30;
+  --steel-highlight: #83939d;
+  --steel-red: #ff243b;
+  --steel-crimson: #950014;
+  --steel-teal: #07332e;
+  --steel-text: #ffffff;
+  --steel-text-muted: #bfc0c5;
 }
 
 html,
 body {
+  overflow-x: hidden;
   transition: background-color 0.35s ease, color 0.35s ease;
 }
 
@@ -90,7 +113,13 @@ body {
   background: var(--bg);
   color: var(--text-primary);
   font-family: var(--font-body);
-  overflow-x: hidden;
+  /* `hidden` (or `auto`/`scroll`) here makes the body a candidate scroll
+     container for every `position: sticky` descendant on the page — since
+     body itself never actually scrolls internally, that silently breaks
+     sticky everywhere (e.g. the Projects coverflow never pins). `clip`
+     still suppresses the horizontal scrollbar without establishing a
+     scroll container. */
+  overflow-x: clip;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
 }
@@ -143,10 +172,68 @@ button {
   background: var(--bg);
 }
 
-/* the aurora blobs are kept in the DOM but reduced to a flat wash */
-.app__aurora,
+/* ambient drifting orbs, matching the reference's slow 18-31s radial glow drift */
+.app__aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .app__aurora-blob {
-  display: none;
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  will-change: transform;
+
+  &--1 {
+    top: -10%;
+    left: -8%;
+    width: 50vw;
+    height: 50vw;
+    background: radial-gradient(circle, var(--orb-1), transparent 70%);
+    animation: orb-a 28s ease-in-out infinite;
+  }
+
+  &--2 {
+    top: 30%;
+    right: -12%;
+    width: 42vw;
+    height: 42vw;
+    background: radial-gradient(circle, var(--orb-2), transparent 70%);
+    animation: orb-c 31s ease-in-out infinite;
+  }
+
+  &--3 {
+    bottom: -15%;
+    left: 20%;
+    width: 38vw;
+    height: 38vw;
+    background: radial-gradient(circle, var(--orb-3), transparent 70%);
+    animation: light-drift 18s ease-in-out infinite;
+  }
+}
+
+@keyframes orb-a {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(14vw, 18vh); }
+}
+
+@keyframes orb-c {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-12vw, -16vh); }
+}
+
+@keyframes light-drift {
+  0%, 100% { transform: translate(-35%, -10%); }
+  50% { transform: translate(35%, 14%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app__aurora-blob {
+    animation: none !important;
+  }
 }
 
 .app__noise {
@@ -154,14 +241,9 @@ button {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
-}
-
-[data-theme='dark'] .app__noise {
-  mix-blend-mode: screen;
   opacity: 0.04;
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .container {

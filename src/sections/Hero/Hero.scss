@@ -1,0 +1,671 @@
+// Author: Jeyaseelan B
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  /* on viewports tall enough that .hero__container's 2.2:1 box leaves
+     leftover space, split it evenly above/below instead of dumping it all
+     below the container as a bare gap */
+  justify-content: center;
+  /* locked to the fixed navbar's actual box height per breakpoint (top:15px
+     + bar height) plus a constant ~28px gap, rather than a vw-scaled clamp
+     that drifts away from the spec'd 25-30px gap as the viewport changes */
+  padding: 123px 0 1.75rem;
+  overflow-x: hidden;
+  /* transparent, like every other section. The app-level background — the
+     aurora orbs, the sparkle field and the noise layer, all fixed at
+     z-index -2/-1 behind the whole page — is the one background the site
+     uses, and painting anything opaque here (`--bg`, or the old full-bleed
+     glow/smoke/vignette stack) covered it for the height of the hero and
+     only the hero, which is exactly what made the home section read as a
+     separate page bolted onto the top of this one. */
+  background: transparent;
+  color: var(--steel-text);
+
+  @media (max-width: 900px) {
+    padding: 111px 0 1.5rem;
+  }
+
+  @media (max-width: 480px) {
+    padding: 105px 0 1.25rem;
+  }
+}
+
+/* the only survivor of the old full-bleed backdrop: the drifting smoke
+   inside the plate still rides this (see .hero__smoke). The rest of that
+   layer — base wash, glows, wisps, vignette, ember field — is gone, in
+   favour of the app-level background every other section already uses. */
+@keyframes cineSmokeDrift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-3%, 4%) scale(1.08); }
+}
+
+/* ============ the rounded cinematic hero container ============ */
+.hero__container {
+  position: relative;
+  isolation: isolate;
+  z-index: 2;
+  /* a ~2.2:1 landscape plate at ~95vw. Width is min()'d against the height
+     the hero's padding actually leaves available (x2.2) rather than capped
+     with max-height: with a definite width, `aspect-ratio` loses to
+     `max-height` and the box would silently stop being 2.2:1 on short
+     laptop viewports instead of letterboxing down to fit. A 46rem floor sits
+     under all of it, so an unusually short window scrolls the page by a
+     little rather than shrinking the plate into a letterbox strip. */
+  width: min(95vw, 1860px, max((100svh - 150px) * 2.2, 46rem));
+  aspect-ratio: 2.2 / 1;
+  margin: 0 auto;
+  /* the copy column stretches as a flex item so it has a definite height to
+     centre its content against */
+  display: flex;
+  align-items: stretch;
+  border-radius: 36px;
+  overflow: hidden;
+  /* reaches down to .hero__shard-piece's rotateX (through .hero__shatter's
+     preserve-3d) so the scroll-shatter pieces tumble with real depth
+     instead of a flat vertical squash */
+  perspective: 1600px;
+  /* no opaque fill: the plate is a frame around the shared page background,
+     not a card with a background of its own. The two washes stay because
+     they tint what shows through (the teal the upper-left panels reflect,
+     the crimson behind the portrait) without hiding it. */
+  background:
+    radial-gradient(55% 60% at 10% 4%, rgba(7, 51, 46, 0.4), transparent 58%),
+    radial-gradient(70% 80% at 86% 30%, rgba(149, 0, 20, 0.26), transparent 66%);
+  /* no rim: the machined border and its silver-lip/dark-line insets used to
+     draw a visible outline around the whole plate. The panel seams inside
+     already describe the plate's shape, so the outer edge is left undrawn
+     and the hero dissolves straight into the page background. */
+  border: 0;
+
+  @media (max-width: 900px) {
+    /* the portrait lives inside .hero__shatter, which is absolutely
+       positioned over the whole plate — so below 900px it cannot take part
+       in this column's flow and would simply sit *behind* the copy. Instead
+       the portrait and its panel overlay are scoped to a band across the top
+       of the plate, and .hero__content reserves exactly that much padding
+       above itself, which stacks them for real: portrait above, copy below.
+       All three read the band from here so they cannot drift apart. */
+    --hero-portrait-band: max(48vh, 19rem);
+    flex-direction: column;
+    width: 90vw;
+    height: auto;
+    aspect-ratio: auto;
+    border-radius: 28px;
+  }
+}
+
+/* ============ layers 3-6 — the four shatter pieces ============ */
+/* one piece per pinwheel panel; each is a full copy of the smoke/portrait/
+   glass stack (layers 3-6) clipped to that panel, so together they
+   reconstruct the intact card at rest and break apart along the panel seams
+   on scroll (see HeroShardPiece.js) */
+.hero__shatter {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /* lets .hero__container's perspective reach each piece's own rotateX */
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.hero__shard-piece {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity, filter;
+}
+
+.hero__reflection {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%;
+  height: 45%;
+  z-index: 1;
+  background: radial-gradient(closest-side, rgba(7, 51, 46, 0.6), transparent 72%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.hero__smoke {
+  position: absolute;
+  z-index: 1;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.65;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: cineSmokeDrift 24s ease-in-out infinite;
+}
+
+.hero__smoke--1 {
+  top: -14%;
+  right: -10%;
+  width: 62%;
+  height: 70%;
+  background: radial-gradient(closest-side, rgba(255, 36, 59, 0.3), rgba(149, 0, 20, 0.16) 56%, transparent 74%);
+}
+
+.hero__smoke--2 {
+  bottom: -20%;
+  right: 6%;
+  width: 46%;
+  height: 50%;
+  background: radial-gradient(closest-side, rgba(149, 0, 20, 0.28), transparent 72%);
+  animation-duration: 30s;
+  animation-direction: reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__smoke { animation: none; }
+}
+
+/* ============ layer 4/5 — portrait ============ */
+.hero__portrait {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  top: 2%;
+  /* ~55% of the plate, overlapping the central panels rather than sitting in
+     a column beside them. The box's own aspect (0.55 x the container's 2.2 =
+     1.21) stays above the portrait image's ~1.03, which is what keeps the
+     image height-constrained — hair flush to the box top — instead of
+     width-constrained with a gap opening above it. Since the container's
+     aspect is now pinned at 2.2:1, that holds at every desktop width. */
+  width: 55%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+
+  @media (max-width: 900px) {
+    top: 0;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: auto;
+    height: var(--hero-portrait-band);
+    align-items: center;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 45%;
+      background: linear-gradient(to bottom, transparent, rgba(8, 9, 11, 0.9) 92%);
+      pointer-events: none;
+    }
+  }
+}
+
+/* sits as a sibling of .hero__smoke (same z-index:1 stacking group, not
+   nested inside .hero__portrait) — a new stacking context on .hero__portrait
+   would otherwise isolate this layer's mix-blend-mode from the smoke/glow
+   layers it needs to actually blend against */
+.hero__portrait-backlight {
+  position: absolute;
+  z-index: 1;
+  inset: -12% 0 0 16%;
+  /* intense crimson backlight mass behind the subject — two stacked stops so
+     the core stays hot while the falloff still dies out well before the copy
+     column, which has to remain dark enough to read against */
+  background:
+    radial-gradient(34% 42% at 70% 38%, rgba(255, 36, 59, 0.6), transparent 70%),
+    radial-gradient(52% 62% at 74% 48%, rgba(149, 0, 20, 0.42), transparent 72%);
+  filter: blur(48px);
+  mix-blend-mode: screen;
+  pointer-events: none;
+
+  @media (max-width: 900px) {
+    inset: -10% 10% 0 10%;
+  }
+}
+
+.hero__portrait-img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter:
+    drop-shadow(0 0 12px rgba(255, 38, 61, 0.5))
+    drop-shadow(0 0 24px rgba(231, 25, 50, 0.3))
+    drop-shadow(0 0 44px rgba(185, 0, 23, 0.18));
+}
+
+/* ============ layer 6 — metallic steel panel overlay ============ */
+.hero__glass {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+
+  /* on mobile `.hero__container` stacks portrait-then-copy and grows to fit
+     both (`height: auto`), so `inset: 0` here would stretch the panel SVG's
+     viewBox over that whole tall column instead of just the portrait —
+     `preserveAspectRatio="none"` then shears the panels into slivers. Scope
+     it to the portrait's own box, matching .hero__portrait's mobile sizing
+     and the 0.85 aspect SteelPanelOverlay authors its viewBox against. */
+  @media (max-width: 900px) {
+    inset: 0 0 auto 0;
+    height: var(--hero-portrait-band);
+  }
+}
+
+.steel-panels {
+  width: 100%;
+  height: 100%;
+  display: block;
+
+  /* the border body — wide enough to read as a machined plate edge rather
+     than a hairline, and the only pass carrying real thickness */
+  &__bevel {
+    stroke-width: 3.4px;
+    stroke-linejoin: round;
+  }
+
+  /* set a hair further in than the lip, so each plate reads as recessed
+     behind its own frame instead of printed flat onto the card */
+  &__inner {
+    stroke: rgba(8, 9, 11, 0.72);
+    stroke-width: 1.8px;
+    stroke-linejoin: round;
+  }
+
+  /* the thin illuminated lip that sells the bevel */
+  &__edge {
+    stroke-width: 1px;
+    stroke-linejoin: round;
+  }
+
+  /* one short bright dash per panel, sliding along its whole outline.
+     `pathLength="100"` is set on the element, so the dash values below are
+     percentages of each panel's own perimeter — which is what makes every
+     panel's glint travel at the same apparent speed despite the panels
+     having very different perimeters. */
+  &__sheen {
+    stroke-width: 1.6px;
+    stroke-linecap: round;
+    stroke-dasharray: 9 91;
+    animation: steelSheen 9s linear infinite;
+  }
+
+  @media (max-width: 900px) {
+    &__bevel { stroke-width: 2.4px; }
+    &__inner { stroke-width: 1.2px; }
+    &__sheen { opacity: 0.6; }
+  }
+}
+
+@keyframes steelSheen {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steel-panels__sheen {
+    animation: none;
+    opacity: 0.35;
+  }
+}
+
+/* readability scrim behind the copy column, underneath the steel panels */
+.hero__legibility-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  /* the crimson backlight now reaches further left than it used to, so this
+     carries more weight on the copy side than a plain tint would need to —
+     the left third has to stay dark enough for white text on it to read */
+  background: linear-gradient(90deg, rgba(8, 9, 11, 0.82) 0%, rgba(8, 9, 11, 0.46) 44%, transparent 64%);
+
+  @media (max-width: 900px) {
+    background: linear-gradient(180deg, transparent 0%, rgba(8, 9, 11, 0.6) 40%, rgba(8, 9, 11, 0.88) 78%);
+  }
+}
+
+/* ============ layer 7 — content ============ */
+.hero__content {
+  position: relative;
+  z-index: 5;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+
+  @media (max-width: 900px) {
+    width: 100%;
+    padding: calc(var(--hero-portrait-band) + 1.25rem) 1.5rem 2.25rem;
+  }
+}
+
+.hero__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  /* base rhythm — individual children nudge off this below so the block
+     reads as eyebrow / name+role pair / tagline / CTAs rather than four
+     evenly spaced strips */
+  gap: 1.15rem;
+  /* ~48% of the plate for the copy, leaving the portrait column clear */
+  width: 48%;
+  padding-left: 6%;
+  font-family: var(--font-display);
+  /* lets .hero__name size itself off this column's own width (cqw) instead of
+     viewport width — the column is a percentage of the plate, and the plate
+     is itself min()'d against viewport height, so a vw-based clamp has no way
+     to know how much room the name actually has and could size it past the
+     column it has to fit in */
+  container-type: inline-size;
+
+  @media (max-width: 1200px) {
+    width: 52%;
+  }
+
+  @media (max-width: 900px) {
+    width: 100%;
+    padding-left: 0;
+    align-items: center;
+    text-align: center;
+  }
+}
+
+.hero__eyebrow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  /* 0.34em of 0.8rem lands at ~4.3px, inside the 4-5px the design calls for */
+  letter-spacing: 0.34em;
+  color: var(--steel-red);
+
+  /* each word's trailing letter-spacing hangs past its last glyph, so the
+     flex gap alone reads as ~0.9em of dead air and the two labels run
+     together as one string — an accent separator divides them and pulls the
+     apparent gap back to the 0.6em actually specified. A dot rather than a
+     slash, so it doesn't read as a second copy of .hero__role-slash two
+     lines below it. */
+  span + span::before {
+    content: '•';
+    margin-right: 0.6em;
+    color: var(--steel-red);
+  }
+
+  @media (max-width: 480px) {
+    letter-spacing: 0.28em;
+    font-size: 0.68rem;
+
+    /* the two labels no longer fit on one line here, and a separator that
+       wraps onto the front of the second line reads as a stray bullet —
+       below 480px they stack as two centred lines instead */
+    flex-direction: column;
+    gap: 0.3em;
+
+    span + span::before {
+      content: none;
+    }
+  }
+}
+
+
+.hero__name {
+  margin: 0;
+  max-width: 100%;
+  /* 14.2cqw is the largest ratio at which the ten 900-weight caps of
+     "JEYASEELAN" (~6.45em of advance at this tracking) still clear the copy
+     column's content box — past that the `nowrap` below starts overflowing
+     it. On a 1920 viewport that resolves to ~110px. */
+  font-size: clamp(2.8rem, 14.2cqw, 9rem);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: #fff;
+  white-space: nowrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  /* optical flush-left: the 900-weight display caps carry a left side bearing
+     that scales with the type size, so at ~8rem the "J" lands several px
+     right of the eyebrow/role/tagline stems. Pulling the box back by the same
+     em fraction lines every left edge up by eye instead of by box. */
+  margin-left: -0.025em;
+
+  @media (max-width: 900px) {
+    /* the column centres below 900px, where a negative left margin would
+       shift the line off-centre rather than align it */
+    margin-left: 0;
+    white-space: normal;
+    /* tuned against the 90vw container's actual available width (minus its
+       content padding) at 320-900px, with enough margin that "Jeyaseelan.B"
+       stays on one line instead of hitting the overflow-wrap safety net */
+    font-size: clamp(1.9rem, -0.2rem + 7.4vw, 6.2rem);
+  }
+}
+
+.hero__role {
+  /* name and role are one title unit — tightened against the shared gap so
+     they bind to each other and separate from the tagline below */
+  margin: -0.3rem 0 0;
+  font-size: clamp(1rem, 0.7rem + 0.95vw, 1.45rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #fff;
+}
+
+.hero__role-slash {
+  display: inline-block;
+  margin: 0 0.35em;
+  color: var(--steel-red);
+}
+
+.hero__tagline {
+  /* wide enough that the sentence breaks across three even lines at the
+     larger type size, with `pretty` holding that as the clamp shifts */
+  max-width: 32rem;
+  margin: 0.35rem 0 0;
+  font-size: clamp(1.05rem, 0.6rem + 0.7vw, 1.5rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+  color: var(--steel-text-muted);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.9rem;
+  /* the pills' 1px border sits outside the text stems above it, so the row
+     reads slightly inset against the rest of the column */
+  margin-left: -1px;
+
+  @media (max-width: 900px) {
+    margin-left: 0;
+  }
+}
+
+/* ============ CTA buttons ============ */
+/* goo field: a metaball blob is pulled off the pill toward a nearby cursor.
+   The blob and a silhouette of the pill sit on one filtered layer *behind* the
+   real button, so they fuse into a single liquid shape while the button's own
+   text and border stay perfectly sharp on top. */
+.hero-goo-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.hero-btn-wrap {
+  position: relative;
+  display: inline-flex;
+  isolation: isolate;
+}
+
+.hero-btn__goo {
+  position: absolute;
+  inset: -120px; /* must match FIELD in ActionButton.tsx */
+  z-index: 0;
+  pointer-events: none;
+  filter: url(#hero-btn-goo);
+
+  /* the pill silhouette the blob fuses with — hidden under the real button */
+  &-pill {
+    position: absolute;
+    inset: 120px;
+    border-radius: 999px;
+
+    &--primary { background: #14191d; }
+    &--outline { background: rgba(20, 25, 29, 0.42); }
+  }
+
+  &-blob {
+    position: absolute;
+    top: 120px;
+    left: 120px;
+    width: 78px;
+    height: 78px;
+    margin: -39px 0 0 -39px;
+    border-radius: 50%;
+    transform-origin: 50% 50%;
+
+    &--primary {
+      background: radial-gradient(circle at 35% 30%, #252b30, #08090b 70%);
+    }
+
+    &--outline {
+      background: rgba(20, 25, 29, 0.42);
+    }
+  }
+}
+
+.hero-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  height: clamp(3.4rem, 2.9rem + 1vw, 4.6rem);
+  padding: 0 1.9em;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #fff;
+  overflow: hidden;
+  cursor: pointer;
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  transition: var(--transition);
+
+  @media (min-width: 1200px) {
+    height: clamp(4.0625rem, 3.5rem + 1vw, 5rem);
+  }
+
+  &__shine {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.1) 42%, rgba(255, 255, 255, 0.45) 50%, rgba(255, 255, 255, 0.1) 58%, transparent 72%);
+    transform: translateX(-120%);
+    transition: transform 0.6s ease;
+    pointer-events: none;
+  }
+
+  &:hover &__shine {
+    transform: translateX(120%);
+  }
+
+  /* molten glow that chases the cursor — spring-lagged in JS, so it reads as
+     the button's colour melting toward the pointer rather than a hard spotlight */
+  &__glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 150px;
+    height: 150px;
+    margin: -75px 0 0 -75px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 90, 100, 0.95), rgba(231, 25, 50, 0.45) 55%, transparent 75%);
+    filter: blur(20px);
+    opacity: 0;
+    mix-blend-mode: screen;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+
+  &:hover &__glow {
+    opacity: 1;
+  }
+
+  /* dark black metallic gradient under a glossy top-of-the-pill reflection,
+     ringed by a silver bevel (bright inset lip above, dark inset shadow
+     below) and a red outer bloom */
+  &--primary {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 46%),
+      radial-gradient(120% 140% at 18% 8%, rgba(131, 147, 157, 0.42), transparent 48%),
+      linear-gradient(145deg, #252b30 0%, #14191d 55%, #08090b 100%);
+    border: 1px solid rgba(131, 147, 157, 0.55);
+    box-shadow:
+      inset 1px 1px 0 rgba(255, 255, 255, 0.4),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.7),
+      0 0 36px rgba(255, 36, 59, 0.45),
+      0 10px 20px -14px rgba(0, 0, 0, 0.6);
+
+    &:hover {
+      transform: translateY(-2px) scale(1.02);
+      border-color: rgba(255, 36, 59, 0.6);
+      box-shadow:
+        inset 1px 1px 0 rgba(255, 255, 255, 0.48),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.7),
+        0 0 52px rgba(255, 36, 59, 0.72),
+        0 12px 24px -12px rgba(0, 0, 0, 0.6);
+    }
+  }
+
+  /* transparent dark glass, a thinner metallic rim, and a red reflection that
+     only shows as a soft bloom until hover brings the border up with it */
+  &--outline {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 50%),
+      rgba(20, 25, 29, 0.42);
+    border: 1px solid rgba(131, 147, 157, 0.38);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 0 26px -6px rgba(255, 36, 59, 0.26),
+      0 10px 30px -16px rgba(0, 0, 0, 0.6);
+
+    &:hover {
+      border-color: rgba(255, 36, 59, 0.55);
+      transform: translateY(-2px) scale(1.02);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        0 0 40px -6px rgba(255, 36, 59, 0.5),
+        0 14px 36px -14px rgba(0, 0, 0, 0.65);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__shine,
+    &__glow { display: none; }
+  }
+
+  @media (max-width: 480px) {
+    padding: 0 1.4em;
+    font-size: 0.78rem;
+  }
+}

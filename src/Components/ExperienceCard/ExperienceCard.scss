@@ -2,11 +2,16 @@
   border-bottom: 1px solid var(--exp-border, var(--border-strong));
   cursor: pointer;
   outline: none;
-  transition: background-color 0.3s ease;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
 
   &:hover,
   &:focus-visible {
-    background: var(--exp-hover, var(--card-bg));
+    background: var(--exp-hover, var(--glass-surface));
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-hover-shadow);
+    position: relative;
+    z-index: 1;
   }
 
   &__head {

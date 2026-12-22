@@ -3,7 +3,7 @@
   "name": "Jeyaseelan B | Software Engineer & Frontend Developer",
   "icons": [
     {
-      "src": "logo-light.svg",
+      "src": "logo-dark.svg",
       "type": "image/svg+xml",
       "sizes": "any"
     },
@@ -20,6 +20,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#2a4093",
-  "background_color": "#e2e1e1"
+  "theme_color": "#07070a",
+  "background_color": "#07070a"
 }
