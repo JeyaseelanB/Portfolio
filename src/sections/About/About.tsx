@@ -1,53 +1,9 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import {
-  SiReact,
-  SiNextdotjs,
-  SiTypescript,
-  SiJavascript,
-  SiTailwindcss,
-  SiHtml5,
-  SiCss3,
-  SiSass,
-  SiGit,
-  SiGithub,
-  SiVercel,
-  SiFigma,
-  SiBootstrap,
-  SiStyledcomponents,
-  SiWebpack,
-  SiVite,
-} from 'react-icons/si';
 import RevealText from '../../Components/RevealText/RevealText';
-import {
-  EASE_POWER3_OUT,
-  headerReveal,
-  revealViewport,
-  staggerContainer,
-  staggerItem,
-  useCountUp,
-} from '../../lib/scrollMotion';
+import { EASE_POWER3_OUT, headerReveal, useCountUp } from '../../lib/scrollMotion';
 import './About.scss';
-
-const techIcons = [
-  { Icon: SiJavascript, color: '#F7DF1E', label: 'JavaScript' },
-  { Icon: SiTypescript, color: '#3178C6', label: 'TypeScript' },
-  { Icon: SiReact, color: '#61DAFB', label: 'React' },
-  { Icon: SiNextdotjs, color: '#fff', label: 'Next.js' },
-  { Icon: SiHtml5, color: '#E34F26', label: 'HTML5' },
-  { Icon: SiCss3, color: '#1572B6', label: 'CSS3' },
-  { Icon: SiTailwindcss, color: '#38BDF8', label: 'Tailwind' },
-  { Icon: SiSass, color: '#CC6699', label: 'SCSS' },
-  { Icon: SiBootstrap, color: '#7952B3', label: 'Bootstrap' },
-  { Icon: SiStyledcomponents, color: '#DB7093', label: 'Styled Comp.' },
-  { Icon: SiGit, color: '#F05032', label: 'Git' },
-  { Icon: SiGithub, color: '#fff', label: 'GitHub' },
-  { Icon: SiVercel, color: '#fff', label: 'Vercel' },
-  { Icon: SiFigma, color: '#F24E1E', label: 'Figma' },
-  { Icon: SiWebpack, color: '#8DD6F9', label: 'Webpack' },
-  { Icon: SiVite, color: '#646CFF', label: 'Vite' },
-];
 
 const stats = [
   { value: 2, suffix: '+', label: 'Years Experience' },
@@ -80,6 +36,14 @@ const StatCounter = ({ value, suffix, label }: StatCounterProps) => {
   );
 };
 
+/**
+ * About reads as an editorial spread rather than a two-column split: one lead
+ * paragraph at a larger size carrying the headline fact, the two supporting
+ * paragraphs side by side under it, and the stat row spanning the full
+ * measure beneath. The tech-logo grid that used to fill the right half is
+ * gone — the same stack is already named in the copy, and the skills section
+ * covers it properly — so nothing competes with the text for attention here.
+ */
 const About = () => {
   return (
     <section id="about" className="about section">
@@ -89,21 +53,22 @@ const About = () => {
           <RevealText as="h2" className="section-title" text="About Me" />
         </motion.div>
 
-        <div className="about__body">
-          <motion.div
-            className="about__text"
-            variants={sectionVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-          >
-            <motion.p variants={itemUp}>
-              I&apos;m a Frontend Developer with over
-              <strong> 2 years of hands-on experience</strong> building responsive and user-friendly
-              web applications. I work primarily with <strong>React.js </strong>
-              and <strong>Next.js</strong>, backed by strong fundamentals in JavaScript, TypeScript,
-              HTML, CSS, SCSS, and Tailwind CSS.
-            </motion.p>
+        <motion.div
+          className="about__body"
+          variants={sectionVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+        >
+          <motion.p className="about__lead" variants={itemUp}>
+            I&apos;m a Frontend Developer with over
+            <strong> 2 years of hands-on experience</strong> building responsive and user-friendly
+            web applications. I work primarily with <strong>React.js</strong> and{' '}
+            <strong>Next.js</strong>, backed by strong fundamentals in JavaScript, TypeScript, HTML,
+            CSS, SCSS, and Tailwind CSS.
+          </motion.p>
+
+          <div className="about__columns">
             <motion.p variants={itemUp}>
               In my current role, I focus on API integration, authentication flows, reusable
               component development, state management, routing, performance optimization, and
@@ -115,43 +80,14 @@ const About = () => {
               developers and QA teams in an <strong>Agile</strong> environment. I&apos;m always
               exploring new tools and patterns to sharpen my craft and ship better user experiences.
             </motion.p>
+          </div>
 
-            <motion.div className="about__stats" variants={itemUp}>
-              {stats.map((stat) => (
-                <StatCounter key={stat.label} {...stat} />
-              ))}
-            </motion.div>
+          <motion.div className="about__stats" variants={itemUp}>
+            {stats.map((stat) => (
+              <StatCounter key={stat.label} {...stat} />
+            ))}
           </motion.div>
-
-          <motion.div
-            className="about__icons"
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={revealViewport}
-            transition={{ duration: 0.7, delay: 0.2, ease: EASE_POWER3_OUT }}
-          >
-            <motion.div
-              className="about__icon-grid"
-              variants={staggerContainer(0.04)}
-              initial="hidden"
-              whileInView="visible"
-              viewport={revealViewport}
-            >
-              {techIcons.map(({ Icon, color, label }) => (
-                <motion.div
-                  key={label}
-                  className="about__icon-item"
-                  variants={staggerItem}
-                  whileHover={{ scale: 1.15, y: -4 }}
-                  title={label}
-                >
-                  <Icon style={{ color }} />
-                  <span>{label}</span>
-                </motion.div>
-              ))}
-            </motion.div>
-          </motion.div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

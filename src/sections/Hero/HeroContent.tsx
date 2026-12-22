@@ -88,12 +88,16 @@ const HeroContent = ({ onExplore, onContact }: HeroContentProps) => (
       </span>
     </motion.h1>
 
+    {/* each role is its own nowrap box, so a narrow column breaks the line
+        between the two titles instead of through one of them — the phone
+        layout was reading "React.js Developer / Next.js" above a stranded
+        "Developer" */}
     <motion.p className="hero__role" variants={wipe}>
-      React.js Developer{' '}
+      <span className="hero__role-part">React.js Developer</span>
       <span className="hero__role-slash" aria-hidden="true">
         /
-      </span>{' '}
-      Next.js Developer
+      </span>
+      <span className="hero__role-part">Next.js Developer</span>
     </motion.p>
 
     <motion.p className="hero__tagline" variants={item}>

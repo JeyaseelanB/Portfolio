@@ -8,7 +8,13 @@
      instead of the real viewport. */
   left: 2vw;
   right: 2vw;
-  max-width: 1600px;
+  /* The same cap the page content uses. At 1600 the pill kept growing past
+     the point the content stopped: on a 1920 window it ran 1600px wide
+     against a 1440px content column, so the brand sat ~84px outside the
+     left edge every section below it aligns to — while on a 1440 window the
+     pill was narrower than the content. Matching the cap keeps that
+     relationship the same at every width instead of inverting it. */
+  max-width: 1440px;
   margin-inline: auto;
   z-index: 1000;
   color: var(--text-primary);
@@ -68,6 +74,9 @@
       height: 62px;
       padding: 0 0.35rem 0 1rem;
       border-radius: 18px;
+      /* two 42px controls and the brand do not clear a 320px bar at the
+         1rem gap the wider layouts use */
+      gap: 0.5rem;
     }
   }
 
@@ -299,11 +308,41 @@
     z-index: 998;
   }
 
+  /* the bar's own resume control: desktop already shows the full labelled
+     button inside the nav, so this one only exists below 900px */
+  &__resume-chip {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    font-size: 0.95rem;
+    transition: var(--transition);
+
+    &:hover,
+    &:focus-visible {
+      border-color: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.08);
+    }
+  }
+
   /* ---------- mobile ---------- */
   @media (max-width: 900px) {
+    &__resume-chip {
+      display: inline-flex;
+      /* this is now the first of the two controls, so it takes the auto
+         margin that used to push the hamburger across */
+      margin-left: auto;
+    }
+
     &__hamburger {
       display: flex;
-      margin-left: auto;
+      margin-left: 0;
     }
 
     &__nav {
@@ -373,5 +412,19 @@
       width: 100%;
       justify-content: center;
     }
+  }
+}
+
+/* the two bar controls shrink together on the narrowest phones, so the brand
+   keeps its line rather than being squeezed into two */
+@media (max-width: 480px) {
+  .header__resume-chip,
+  .header__hamburger {
+    width: 38px;
+    height: 38px;
+  }
+
+  .header__resume-chip {
+    font-size: 0.85rem;
   }
 }

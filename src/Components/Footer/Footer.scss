@@ -2,12 +2,18 @@
   position: relative;
   background: var(--surface);
   color: var(--text-primary);
-  padding: 4rem 2rem 2.25rem;
+  /* No side padding of its own: the three children below are `.container`
+     elements, and that already owns the page's horizontal gutter. Padding
+     here stacked on top of it, so the footer's copy sat 32px (20px under
+     768) further in than every other section's left edge at any viewport
+     narrower than ~1504px, and snapped back into line above it — where the
+     centred 1440px cap absorbs the difference. */
+  padding: 4rem 0 2.25rem;
   border-top: 1px solid var(--glass-border);
   overflow: hidden;
 
   @media (max-width: 768px) {
-    padding: 3rem 1.25rem 1.75rem;
+    padding: 3rem 0 1.75rem;
   }
 
   /* faint crimson wash along the top edge, echoing the header/hero glow */
@@ -164,10 +170,17 @@
     }
   }
 
+  /* Lines up with the copy above and below it rather than running wall to
+     wall: same 1440px cap and same gutter as `.container`, with the rule
+     painted on the content box so the gutters stay clear. */
   &__divider {
     position: relative;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
     height: 1px;
     background: var(--border);
+    background-clip: content-box;
   }
 
   &__bottom {

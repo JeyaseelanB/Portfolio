@@ -1,3 +1,13 @@
+/* A backdrop-filter re-samples and re-blurs whatever is behind it on every
+   frame the backdrop moves — which, for a strip fixed to the top of the
+   page, means every frame of every scroll. This used to stack five of them,
+   so each scrolled frame paid for five full-width blur passes before any
+   section's own work was done; it was the most expensive always-on cost on
+   the page after the hero.
+
+   Two passes carry the same gradient read. The mask ramps are widened to
+   cover the ground the middle three used to, so the blur still fades out
+   down the strip rather than ending on a visible step. */
 .progressive-blur {
   position: fixed;
   top: 0;
@@ -17,38 +27,17 @@
     height: 100%;
 
     &--1 {
-      backdrop-filter: blur(0.01em);
-      -webkit-backdrop-filter: blur(0.01em);
-      mask: linear-gradient(#000 0% 12.5%, #0000 25%);
-      -webkit-mask: linear-gradient(#000 0% 12.5%, #0000 25%);
+      backdrop-filter: blur(0.04em);
+      -webkit-backdrop-filter: blur(0.04em);
+      mask: linear-gradient(#000 0% 30%, #0000 60%);
+      -webkit-mask: linear-gradient(#000 0% 30%, #0000 60%);
     }
 
     &--2 {
-      backdrop-filter: blur(0.02em);
-      -webkit-backdrop-filter: blur(0.02em);
-      mask: linear-gradient(#000 12.5% 25%, #0000 37.5%);
-      -webkit-mask: linear-gradient(#000 12.5% 25%, #0000 37.5%);
-    }
-
-    &--3 {
-      backdrop-filter: blur(0.05em);
-      -webkit-backdrop-filter: blur(0.05em);
-      mask: linear-gradient(#000 25% 37.5%, #0000 50%);
-      -webkit-mask: linear-gradient(#000 25% 37.5%, #0000 50%);
-    }
-
-    &--4 {
-      backdrop-filter: blur(0.1em);
-      -webkit-backdrop-filter: blur(0.1em);
-      mask: linear-gradient(#000 37.5% 50%, #0000 62.5%);
-      -webkit-mask: linear-gradient(#000 37.5% 50%, #0000 62.5%);
-    }
-
-    &--5 {
-      backdrop-filter: blur(0.2em);
-      -webkit-backdrop-filter: blur(0.2em);
-      mask: linear-gradient(#000 50%, #0000 75%);
-      -webkit-mask: linear-gradient(#000 50%, #0000 75%);
+      backdrop-filter: blur(0.16em);
+      -webkit-backdrop-filter: blur(0.16em);
+      mask: linear-gradient(#000 0% 42%, #0000 78%);
+      -webkit-mask: linear-gradient(#000 0% 42%, #0000 78%);
     }
   }
 }

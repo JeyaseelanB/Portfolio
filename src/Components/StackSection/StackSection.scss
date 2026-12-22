@@ -1,4 +1,9 @@
 .stack-section {
   position: relative;
-  will-change: opacity;
+  /* No permanent `will-change: opacity`. There are five of these wrapping
+     five full-height sections, and a standing promotion means five
+     section-sized compositor layers held in memory for the life of the page
+     whether or not anything is animating. Framer sets `will-change` on the
+     element while a value is actually in flight and clears it after, which
+     is the same promotion exactly when it is worth paying for. */
 }

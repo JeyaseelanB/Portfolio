@@ -37,6 +37,12 @@
     align-items: center;
     padding-block: var(--stage-top) var(--stage-bottom);
     overflow: hidden;
+    /* the depth the cards' rotateY is read through. Set here rather than on
+       the rail so the vanishing point sits at the middle of the *stage* —
+       the point every card passes through — instead of travelling with the
+       rail, which would keep every card facing the viewer identically and
+       flatten the whole effect back out. */
+    perspective: 1800px;
 
     /* the moving rail gets soft edges instead of a hard crop, so cards read as
        arriving from off-screen rather than being sliced by the viewport */
@@ -75,6 +81,10 @@
        effect peaks. Without it the outer two would arrive permanently dimmed. */
     padding-inline: calc(50vw - var(--card-w) / 2);
     will-change: transform;
+    /* the stage's perspective only reaches its direct children, and that is
+       this rail — without this the cards' rotateY would be flattened into a
+       plain horizontal squash */
+    transform-style: preserve-3d;
   }
 
   /* reduced-motion / no-JS path: identical cards, swiped by hand */
@@ -210,8 +220,13 @@
       var(--glass-border)
     );
     box-shadow: var(--glass-shadow);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
+    /* No backdrop-filter on the rail cards. A backdrop blur has to re-sample
+       and re-blur whatever is behind the element every frame it moves, and
+       these six move for the entire length of the pinned track — six
+       full-card blur passes per frame, on top of the transforms and the
+       images. What sits behind them is the near-black page and the aurora
+       orbs, which are already blurred by 90px, so the pass was buying almost
+       nothing visible. The translucent surface fill stays. */
     overflow: hidden;
     will-change: transform, opacity;
 
@@ -239,9 +254,11 @@
     border: 1px solid var(--glass-border);
     aspect-ratio: 16 / 10;
     flex: none;
+    /* no backdrop blur here: the screenshot is opaque and covers this box
+       edge to edge, so the pass was blurring a backdrop nobody can see —
+       six of them, re-sampled every frame the rail moved. The fill stays as
+       the colour behind the image while it loads. */
     background: var(--surface-2);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
 
     /* laptop/landscape-phone heights can't afford a 16:10 still on top of the
        body copy — crop it rather than let the card outgrow the stage */
@@ -266,6 +283,17 @@
     font-weight: 600;
     letter-spacing: 0.1em;
     color: var(--text-primary);
+  }
+
+  /* the layer the screenshot drifts on. Framer owns its `transform` (the
+     parallax x), so the over-scale is written as the independent `scale`
+     property instead of a second transform that the inline one would win
+     against. 1.1 covers more than the 26px of drift can reach at any card
+     width, so the frame's edge never shows through. */
+  &__image-shift {
+    position: absolute;
+    inset: 0;
+    scale: 1.1;
   }
 
   &__image {

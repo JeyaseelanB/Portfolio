@@ -2,8 +2,7 @@
 'use client';
 
 import { motion, useTransform, type MotionValue } from 'framer-motion';
-import SteelPanelOverlay from './SteelPanelOverlay';
-import HeroPortrait from './HeroPortrait';
+import { HeroAtmosphere, HeroPlateFace } from './HeroPlateLayers';
 import { polyToClipPath, polyToTransformOrigin, type Poly } from './shardGeometry';
 
 // eases each piece in like it's actually accelerating away under its own
@@ -27,6 +26,9 @@ type HeroShardPieceProps = {
   direction: ShardDirection;
   scrollYProgress: MotionValue<number>;
   reducedMotion: boolean;
+  /** false when the atmosphere is painted once at container level instead
+   *  (the stacked mobile layout) — see HeroPlateLayers. */
+  ownLight?: boolean;
 };
 
 /**
@@ -47,6 +49,7 @@ const HeroShardPiece = ({
   direction,
   scrollYProgress,
   reducedMotion,
+  ownLight = true,
 }: HeroShardPieceProps) => {
   const clipPath = polyToClipPath(poly);
   const transformOrigin = polyToTransformOrigin(poly);
@@ -97,17 +100,8 @@ const HeroShardPiece = ({
       }}
       aria-hidden="true"
     >
-      {/* kept as individual siblings rather than wrapped together: a wrapper
-          would open a stacking context and cut these layers' mix-blend-mode
-          off from the backdrop they need to blend against */}
-      <span className="hero__smoke hero__smoke--1" />
-      <span className="hero__smoke hero__smoke--2" />
-      <span className="hero__reflection" />
-      <span className="hero__portrait-backlight" />
-      <HeroPortrait decorative />
-      <div className="hero__glass">
-        <SteelPanelOverlay idSuffix={`-${pieceId}`} />
-      </div>
+      {ownLight ? <HeroAtmosphere /> : null}
+      <HeroPlateFace idSuffix={`-${pieceId}`} />
     </motion.div>
   );
 };

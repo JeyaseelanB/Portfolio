@@ -7,6 +7,7 @@ import {
   useMotionValue,
   useMotionValueEvent,
   useScroll,
+  useSpring,
   useTransform,
   type MotionValue,
 } from 'framer-motion';
@@ -87,18 +88,31 @@ const projects: Project[] = [
   },
 ];
 
-const ProjectCardBody = ({ project }: { project: Project }) => (
+const ProjectCardBody = ({
+  project,
+  parallax,
+}: {
+  project: Project;
+  /** horizontal drift for the screenshot, counter to the rail's travel */
+  parallax?: MotionValue<number>;
+}) => (
   <>
     <div className="project-card__image-wrap">
       <span className="project-card__num-float">{project.num}</span>
-      <Image
-        src={project.image}
-        alt={project.title}
-        className="project-card__image"
-        fill
-        sizes="(max-width: 600px) 86vw, (max-width: 900px) 62vw, 520px"
-        decoding="async"
-      />
+      {/* the screenshot slides a little against the card it sits in, so the
+          rail reads as having depth rather than as flat tiles moving in
+          lockstep. It is over-scaled by the same margin the drift can reach,
+          or the shift would expose the frame's edge. */}
+      <motion.div className="project-card__image-shift" style={parallax ? { x: parallax } : undefined}>
+        <Image
+          src={project.image}
+          alt={project.title}
+          className="project-card__image"
+          fill
+          sizes="(max-width: 600px) 86vw, (max-width: 900px) 62vw, 520px"
+          decoding="async"
+        />
+      </motion.div>
     </div>
 
     <div className="project-card__body">
@@ -147,10 +161,20 @@ const EMPTY_GEOMETRY: Geometry = { stageW: 0, centers: [] };
 
 /**
  * One card on the rail. `center` is its midpoint in rail coordinates, so
- * `center + x` is where it currently sits on screen: that distance from the
- * stage's middle drives a single 0–1 `focus` value, and scale/opacity/colour
- * all hang off it. The centred card is the only fully lit, full-colour one,
- * which gives the eye somewhere to land while the rail is moving.
+ * `center + x` is where it currently sits on screen. That position drives a
+ * single signed `offset` running -1 (hard left of the stage) through 0
+ * (dead centre) to +1 (hard right), and everything the card does hangs off
+ * it:
+ *
+ *   focus   — |offset| folded back to 0–1 for scale, opacity and `--focus`
+ *   rotateY — the card turns to face the middle of the stage as it passes,
+ *             so arriving and departing cards read as swinging past the
+ *             viewer rather than sliding flat
+ *   y       — off-centre cards sit slightly lower, so the focused one lifts
+ *   image   — the screenshot drifts against its own frame (see parallax)
+ *
+ * The centred card is the only fully lit, upright, full-colour one, which
+ * gives the eye somewhere to land while the rail is moving.
  */
 const RailCard = ({
   project,
@@ -163,20 +187,37 @@ const RailCard = ({
   stageW: number;
   x: MotionValue<number>;
 }) => {
-  const focus = useTransform(x, (xv) => {
-    if (!stageW) return 1;
-    const distance = Math.abs(center + xv - stageW / 2) / (stageW * 0.5);
-    return Math.max(0, 1 - distance);
+  const offset = useTransform(x, (xv) => {
+    if (!stageW) return 0;
+    // clamped, so a card parked well off-stage stops deepening its tilt
+    return Math.max(-1, Math.min(1, (center + xv - stageW / 2) / (stageW * 0.5)));
   });
-  const scale = useTransform(focus, [0, 1], [0.9, 1]);
-  const opacity = useTransform(focus, [0, 1], [0.32, 1]);
+  const focus = useTransform(offset, (value) => 1 - Math.abs(value));
+
+  const scale = useTransform(focus, [0, 1], [0.88, 1]);
+  const opacity = useTransform(focus, [0, 1], [0.35, 1]);
+  /* positive rotateY pushes a card's right edge away from the viewer, so
+     multiplying by the signed offset turns each card's *outer* edge back and
+     keeps its inner edge toward the middle of the stage */
+  const rotateY = useTransform(offset, [-1, 0, 1], [-15, 0, 15]);
+  const y = useTransform(focus, [0, 1], [22, 0]);
+  const parallax = useTransform(offset, [-1, 0, 1], [26, 0, -26]);
+
+  /* `--focus` drives paint-bound properties — the image's grayscale and the
+     border's colour-mix — not composited ones. Handing it the raw value
+     repainted six cards, each with a full-size screenshot under a
+     `grayscale()` pass, on every single frame the rail moved. Quantised to
+     ten steps it repaints when the value actually crosses a step, which is
+     ~10 times across a card's whole traverse instead of ~60 times a second,
+     and no eye can separate the two. */
+  const focusStepped = useTransform(focus, (value) => Math.round(value * 10) / 10);
 
   return (
     <motion.article
       className="project-card project-card--rail"
-      style={{ scale, opacity, ['--focus' as string]: focus }}
+      style={{ scale, opacity, rotateY, y, ['--focus' as string]: focusStepped }}
     >
-      <ProjectCardBody project={project} />
+      <ProjectCardBody project={project} parallax={parallax} />
     </motion.article>
   );
 };
@@ -206,6 +247,15 @@ const Projects = () => {
   const { scrollYProgress } = useScroll({ target: trackRef, offset: ['start start', 'end end'] });
 
   const x = useMotionValue(0);
+  /* The rail used to be wired straight to the scrollbar: 1px of wheel, 1px of
+     travel, and it stopped dead the instant the wheel did. A spring between
+     the two is what turns that into a slide — the rail trails the scroll by a
+     few frames, carries a little momentum past the point you stopped, and
+     settles. Damping is high enough that it glides rather than bounces, and
+     `restDelta` keeps it from idling on sub-pixel motion. Everything else
+     (the focus maths, the tilt, the image drift) reads this value, so the
+     whole stage shares one clock. */
+  const railX = useSpring(x, { stiffness: 140, damping: 30, mass: 0.55, restDelta: 0.5 });
   const progressScale = useTransform(scrollYProgress, [0, 1], [0.05, 1]);
   const hintOpacity = useTransform(scrollYProgress, [0, 0.12], [1, 0]);
 
@@ -255,7 +305,7 @@ const Projects = () => {
   const header = (
     <div className="container">
       <motion.div className="projects__header section-divider" {...headerReveal}>
-        <span className="section-label">Portfolio</span>
+        <span className="section-label">Projects</span>
         <RevealText as="h2" className="section-title" text="What I've worked on" />
       </motion.div>
     </div>
@@ -284,14 +334,14 @@ const Projects = () => {
 
       <div className="projects__track" ref={trackRef} style={{ height: trackHeight || undefined }}>
         <div className="projects__stage" ref={stageRef}>
-          <motion.div className="projects__rail" ref={railRef} style={{ x }}>
+          <motion.div className="projects__rail" ref={railRef} style={{ x: railX }}>
             {projects.map((project, i) => (
               <RailCard
                 key={project.num}
                 project={project}
                 center={geometry.centers[i] ?? 0}
                 stageW={geometry.stageW}
-                x={x}
+                x={railX}
               />
             ))}
           </motion.div>

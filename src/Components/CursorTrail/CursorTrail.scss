@@ -4,7 +4,8 @@
   z-index: 45;
   pointer-events: none;
 
-  @media (max-width: 900px) {
-    display: none;
-  }
+  /* No longer hidden below 900px — the canvas is driven by the touch point
+     there (see CursorTrail.tsx) instead of by a pointer that does not exist.
+     It stays `pointer-events: none`, and the loop still parks itself
+     whenever the last ember dies. */
 }

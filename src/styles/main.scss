@@ -83,6 +83,23 @@
   --steel-text-muted: #bfc0c5;
 }
 
+/* The page gutter is a global token, not a `.container`-local one. It used
+   to be redeclared inside `.container`, which meant anything laid out against
+   the same edge from outside that tree — the Projects rail inset and readout,
+   the footer — kept reading the 2rem desktop value on a phone and sat 12px
+   (768px) to 16px (<=425px) off the heading it was supposed to line up with. */
+@media (max-width: 768px) {
+  :root {
+    --gutter: 1.25rem;
+  }
+}
+
+@media (max-width: 425px) {
+  :root {
+    --gutter: 1rem;
+  }
+}
+
 html,
 body {
   overflow-x: hidden;
@@ -251,14 +268,6 @@ button {
   margin: 0 auto;
   padding: 0 var(--gutter);
   width: 100%;
-
-  @media (max-width: 768px) {
-    --gutter: 1.25rem;
-  }
-
-  @media (max-width: 425px) {
-    --gutter: 1rem;
-  }
 }
 
 /* Top padding doubles as the landing gap under the fixed header when a nav

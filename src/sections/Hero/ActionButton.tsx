@@ -17,6 +17,19 @@ type ActionButtonProps = {
 /** How far outside the pill the cursor is still "near enough" to pull goo out. */
 const FIELD = 120;
 
+/* Drips hung along the pill's lower edge. Each one is a plain circle sitting
+   *inside* that edge at rest — invisible, because the goo filter has already
+   fused it with the pill silhouette — and the cursor's proximity is what
+   walks it down. The filter does the rest: as the circle travels it drags a
+   neck behind it, the neck thins, and past a certain length the alpha
+   threshold pinches it off into a falling bead. That is the same mechanism
+   the cursor blob uses, pointed down instead of sideways. */
+const DRIP_COUNT = 5;
+/* how sharply a drip stops answering to a cursor that is not above it — at
+   1.9 roughly two neighbours react to any one position, so the row sags as a
+   curve rather than one drip at a time */
+const DRIP_FALLOFF = 1.9;
+
 /**
  * Pill-shaped CTA button used by the hero. `variant` is 'primary' | 'outline'.
  *
@@ -26,7 +39,10 @@ const FIELD = 120;
  *  - within FIELD px *outside* the pill, a metaball blob is pulled off the
  *    button's edge toward the cursor. The blob and a silhouette of the pill
  *    share an SVG goo filter, so they fuse into one liquid shape that stretches
- *    and finally snaps as the cursor leaves the field.
+ *    and finally snaps as the cursor leaves the field;
+ *  - and the same proximity hangs a row of drips off the pill's lower edge,
+ *    the ones nearest the cursor sagging furthest, so the button reads as
+ *    something molten the pointer is drawing out of it.
  */
 const ActionButton = ({
   href,
@@ -36,6 +52,7 @@ const ActionButton = ({
   children,
 }: ActionButtonProps) => {
   const btnRef = useRef<HTMLAnchorElement>(null);
+  const dripsRef = useRef<HTMLSpanElement>(null);
   const reducedMotion = usePrefersReducedMotion();
   const finePointer = useHasFinePointer();
   const interactive = !reducedMotion && finePointer;
@@ -89,7 +106,24 @@ const ActionButton = ({
         }
         // ease the falloff so the blob holds its mass near the button and
         // thins out quickly at the edge of the field, where it snaps
-        near.set(strength * strength);
+        const pull = strength * strength;
+        near.set(pull);
+
+        /* The drips are written as custom properties rather than as motion
+           values: five springs per button is five more subscriptions on
+           every frame, and a CSS transition on a property the compositor
+           already owns gives the same viscous lag for nothing. They are set
+           on the wrapper and inherited, so this is one style write per drip
+           on a frame the handler is already throttled to. */
+        const drips = dripsRef.current;
+        if (drips) {
+          const frac = rect.width ? (e.clientX - rect.left) / rect.width : 0.5;
+          for (let i = 0; i < DRIP_COUNT; i += 1) {
+            const center = (i + 0.5) / DRIP_COUNT;
+            const weight = Math.max(0, 1 - Math.abs(center - frac) * DRIP_FALLOFF);
+            drips.style.setProperty(`--drip-${i}`, (pull * weight).toFixed(3));
+          }
+        }
       });
     };
 
@@ -109,6 +143,17 @@ const ActionButton = ({
             className={`hero-btn__goo-blob hero-btn__goo-blob--${variant}`}
             style={{ x: gooX, y: gooY, scale: gooScale }}
           />
+          {/* inset to the pill's own box, so a drip's `top: 100%` is the
+              pill's lower edge and not the 120px field's */}
+          <span ref={dripsRef} className="hero-btn__goo-drips">
+            {Array.from({ length: DRIP_COUNT }, (_, i) => (
+              <span
+                key={i}
+                className={`hero-btn__goo-drip hero-btn__goo-drip--${variant}`}
+                style={{ left: `${((i + 0.5) / DRIP_COUNT) * 100}%` }}
+              />
+            ))}
+          </span>
         </span>
       )}
 

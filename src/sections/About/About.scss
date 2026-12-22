@@ -1,25 +1,22 @@
 .about {
+  /* One measure, not two columns of unequal weight. The body used to be a
+     1fr/1fr grid with the copy capped at 34rem on the left and the tech-logo
+     grid filling the right, which left the text in a narrow strip against a
+     wall of icons. With the icons gone the copy owns the full width, so it
+     is capped at a readable measure instead and the section reads top to
+     bottom: lead, supporting pair, numbers. */
   &__body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 4rem;
-    align-items: start;
-
-    @media (max-width: 900px) {
-      grid-template-columns: 1fr;
-      gap: 2.5rem;
-    }
-  }
-
-  &__text {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
-    max-width: 34rem;
+    gap: 2rem;
+    max-width: 72rem;
 
     p {
+      /* ~70 characters at this size — past that the eye loses the start of
+         the next line on a wide monitor */
+      max-width: 62ch;
       font-size: 1.05rem;
-      line-height: 1.55;
+      line-height: 1.65;
       color: var(--text-secondary);
     }
 
@@ -29,10 +26,36 @@
     }
   }
 
+  /* The headline fact, set a step larger so the section opens on it rather
+     than on three paragraphs of identical weight. Written as a child
+     selector, not a bare `&__lead`: it has to beat `.about__body p` above,
+     and one class alone loses to a class plus an element. */
+  &__body > &__lead {
+    max-width: 58ch;
+    font-size: clamp(1.1rem, 1rem + 0.4vw, 1.35rem);
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+
+  /* the two supporting paragraphs sit side by side on a wide screen — they
+     are close enough in length to balance, and it keeps the section from
+     running as one long ribbon down the left edge */
+  &__columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem;
+    align-items: start;
+
+    @media (max-width: 900px) {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+  }
+
   &__stats {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    margin-top: 1.5rem;
+    margin-top: 1rem;
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
 
@@ -45,8 +68,15 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    padding: 1.5rem 1rem 1.5rem 0;
+    /* the first cell runs flush to the section's left edge so the numbers
+       line up with the heading and the copy above them; the rest are inset
+       off their own divider */
+    padding: 1.6rem 1.5rem 1.6rem 1.75rem;
     border-right: 1px solid var(--border);
+
+    &:first-child {
+      padding-left: 0;
+    }
 
     &:last-child {
       border-right: none;
@@ -80,7 +110,7 @@
 
   &__stat-bar {
     display: block;
-    margin-top: 0.4rem;
+    margin-top: 0.6rem;
     width: 100%;
     height: 2px;
     background: var(--border);
@@ -95,70 +125,4 @@
     transform-origin: left;
     transform: scaleX(0);
   }
-
-  /* ---- tech grid: flat bordered cells, no glow ---- */
-  &__icons {
-    width: 100%;
-  }
-
-  &__icon-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0;
-    border-top: 1px solid var(--border);
-    border-left: 1px solid var(--border);
-
-    @media (max-width: 600px) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  &__icon-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-    padding: 1.4rem 0.5rem;
-    border-right: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    transition: background-color 0.3s ease, box-shadow 0.3s ease;
-
-    &:hover {
-      background: var(--glass-surface);
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
-      box-shadow: var(--glass-hover-shadow);
-      position: relative;
-      z-index: 1;
-    }
-
-    svg {
-      font-size: 1.6rem;
-      filter: grayscale(1);
-      opacity: 0.85;
-      transition: filter 0.3s ease, opacity 0.3s ease;
-    }
-
-    &:hover svg {
-      filter: grayscale(0);
-      opacity: 1;
-    }
-
-    span {
-      font-size: 0.66rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      text-align: center;
-    }
-  }
-}
-
-[data-theme='dark'] .about__icon-item svg {
-  filter: grayscale(1) brightness(1.6);
-}
-
-[data-theme='dark'] .about__icon-item:hover svg {
-  filter: grayscale(0);
 }

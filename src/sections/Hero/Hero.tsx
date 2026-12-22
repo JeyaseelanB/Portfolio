@@ -1,7 +1,7 @@
 /* Author: Jeyaseelan B */
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   motion,
   MotionConfig,
@@ -12,6 +12,7 @@ import {
 import { scrollToSection } from '../../lib/scroll';
 import { usePrefersReducedMotion, useIsDesktop } from '../../lib/scrollMotion';
 import HeroShardPiece, { type ShardDirection } from './HeroShardPiece';
+import { HeroAtmosphere, HeroPlateFace } from './HeroPlateLayers';
 import HeroContent from './HeroContent';
 import { getPanelGeometry } from './shardGeometry';
 import './Hero.scss';
@@ -73,6 +74,19 @@ const Hero = () => {
   const contentY = useTransform(scrollYProgress, [0, 0.72], reducedMotion ? [0, 0] : [0, -24]);
   const cueOpacity = useTransform(scrollYProgress, [0, 0.06], [1, 0]);
 
+  /* The exit the static plate takes when there is no shatter (see `shatter`
+     below). Transform and opacity only — one promoted layer sliding and
+     fading, which a phone composites without repainting anything, where the
+     shatter had it re-rasterising six clipped copies and six drop-shadows
+     every frame. */
+  const plateScale = useTransform(scrollYProgress, [0, 0.72], reducedMotion ? [1, 1] : [1, 0.9]);
+  const plateY = useTransform(scrollYProgress, [0, 0.72], reducedMotion ? [0, 0] : [0, -40]);
+  const plateOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.45, 0.72],
+    reducedMotion ? [1, 1, 1] : [1, 0.85, 0]
+  );
+
   /* ---- the faded copy has to stop being clickable ----------------------
      An opacity-0 element is still focusable and still takes clicks, so once
      the copy column has faded out the five links in there (two CTAs and
@@ -92,7 +106,59 @@ const Hero = () => {
     }
   });
 
+  /* ---- the hero has to stop costing anything once it is off screen ------
+     Everything in here is painted continuously whether or not it is in
+     view: six shard layers promoted with `will-change: transform, opacity,
+     filter`, thirty-six animated SVG dashes travelling the panel seams,
+     twelve blurred smoke spans on infinite keyframes, and six copies of the
+     portrait each carrying a three-deep `drop-shadow()` stack. None of that
+     stops when you scroll to About — it keeps compositing behind every
+     other section on the page, which is what made scrolling the rest of the
+     site feel like it was dragging.
+
+     An IntersectionObserver flips one class on the section, and the
+     stylesheet does the rest: animations paused, promotions dropped, the
+     whole shatter taken out of painting. The 60% rootMargin means it idles
+     only once the hero is well clear of the viewport, so nothing is ever
+     caught mid-fade. */
+  const [onScreen, setOnScreen] = useState(true);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || typeof IntersectionObserver === 'undefined') return undefined;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setOnScreen(entry.isIntersecting),
+      { rootMargin: '60% 0px' }
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
   const { panels } = getPanelGeometry(isDesktop);
+
+  /* The plate shatters on desktop only.
+
+     A shard is not cheap: it is a full copy of the plate face — its own
+     portrait under a three-deep `drop-shadow()` rim light, its own 30-path
+     steel SVG with six animated seam glints — behind a clip-path, under a
+     scroll-driven `drop-shadow()` of its own that has to be re-rasterised
+     on every frame of the fall. Six of those is a fair price on a desktop
+     GPU for an effect that fills the screen.
+
+     On a phone it is not. Six portraits, 180 SVG paths and six animating
+     filters on a mobile GPU is what made the break stutter and tear instead
+     of fall, and the stacked layout made it worse: the drawn seams there are
+     scoped to the portrait band, so the shards were cutting the plate along
+     lines that only exist across the top third of it. Below 901px the plate
+     leaves as one piece instead — a single layer scaling, lifting and
+     fading on the compositor, which is the same scroll gesture reading as a
+     clean exit rather than a janky one.
+
+     `perPieceLight` follows the same split: with no shards to carry it, the
+     atmosphere is painted once at container level. */
+  const shatter = !reducedMotion && isDesktop;
+  const perPieceLight = shatter;
 
   return (
     /* reducedMotion="user" makes framer drop transform animation for visitors
@@ -103,19 +169,39 @@ const Hero = () => {
        overshooting pop on the social discs still ran in full. One provider
        covers HeroContent, HeroPortrait, HeroSocials and both CTAs. */
     <MotionConfig reducedMotion="user">
-      <section id="home" ref={sectionRef} className="hero" data-theme-section="dark">
+      <section
+        id="home"
+        ref={sectionRef}
+        className={`hero${onScreen ? '' : ' hero--idle'}`}
+        data-theme-section="dark"
+      >
         <div className="hero__container">
+          {/* a flat sibling, never wrapped: a wrapper would open a stacking
+              context and cut these layers' mix-blend-mode off from the
+              backdrop they blend against */}
+          {perPieceLight ? null : <HeroAtmosphere />}
+
           <div className="hero__shatter" role="img" aria-label="Jeyaseelan B">
-            {panels.map((poly, i) => (
-              <HeroShardPiece
-                key={i}
-                poly={poly}
-                pieceId={i}
-                direction={PIECE_DIRECTIONS[i]}
-                scrollYProgress={scrollYProgress}
-                reducedMotion={reducedMotion}
-              />
-            ))}
+            {shatter ? (
+              panels.map((poly, i) => (
+                <HeroShardPiece
+                  key={i}
+                  poly={poly}
+                  pieceId={i}
+                  direction={PIECE_DIRECTIONS[i]}
+                  scrollYProgress={scrollYProgress}
+                  reducedMotion={reducedMotion}
+                  ownLight={perPieceLight}
+                />
+              ))
+            ) : (
+              <motion.div
+                className="hero__plate-static"
+                style={{ scale: plateScale, y: plateY, opacity: plateOpacity }}
+              >
+                <HeroPlateFace glass={isDesktop} />
+              </motion.div>
+            )}
           </div>
 
           <motion.span

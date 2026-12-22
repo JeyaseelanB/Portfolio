@@ -241,6 +241,24 @@ const Header = () => {
           </div>
         </nav>
 
+        {/* The resume is the one thing on this bar a visitor may want
+            without reading the site first, and on a phone it was the only
+            action locked behind the toggle — two taps and a drawer for a
+            download. This is the same anchor and the same handler as the
+            one inside the drawer, cut down to its icon so it fits the bar;
+            the labelled copy stays in the menu for anyone who opens it.
+            Hidden above 900px, where the full button is already in view. */}
+        <a
+          href={resumePdf}
+          download={RESUME_FILENAME}
+          className="header__resume-chip"
+          onClick={handleResumeDownload}
+          aria-label="Download resume (PDF)"
+          title="Download resume (PDF)"
+        >
+          <FaDownload aria-hidden="true" />
+        </a>
+
         <button
           ref={hamburgerRef}
           className={`header__hamburger${menuOpen ? ' header__hamburger--open' : ''}`}
