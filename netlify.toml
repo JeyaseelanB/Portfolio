@@ -1,0 +1,12 @@
+# Build settings for the Next.js static export.
+#
+# This file takes precedence over the Netlify UI settings, which still pointed
+# at the old create-react-app output (`build/`). `output: 'export'` in
+# next.config.js makes `next build` write the static site to `out/`.
+
+[build]
+  command = "npm run build"
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "20"
