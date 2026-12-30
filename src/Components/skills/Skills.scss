@@ -1,0 +1,1484 @@
+/* Author: Jeyaseelan B */
+
+/* ──────────────────────────────────────────────────────────────────────────
+   The five bento cards.
+
+   The section shell — its palette, the drafting grid, the heading, the
+   technology band and the twelve-column grid itself — is in
+   src/sections/Skills/Skills.scss. This file is only what sits inside a cell.
+
+   Two of the five cards carry `data-tone="dark"`, which re-resolves the whole
+   token ladder onto the section's neutral near-black. Nothing below declares
+   a dark variant of itself and nothing below hardcodes a colour the tone
+   switch does not own — the one exception is the editor's syntax palette,
+   which is a dark-only artefact and says so where it is declared.
+
+   ── what every card shares ──────────────────────────────────────────────
+   A head (index, title, note) and then its own drawing. The head is the only
+   thing the five have in common, which is deliberate: the point of a bento is
+   that each cell is drawn as the thing it holds, so there is no shared
+   "card body" here to flatten them back into five copies of one box.
+
+   ── the responsive rule for the drawings ────────────────────────────────
+   Every stage in here is sized by `aspect-ratio` against the cell it is in,
+   never by a fixed height. The cards change column span at 1024 and 768 (see
+   the grid in the section shell), so a stage with a fixed height would be
+   correct at exactly one of the three widths. Aspect ratio plus a `min-height`
+   floor is what makes the same drawing work in a 7-column cell, a 6-column
+   cell and a 320px phone without a breakpoint per card.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* ── the shared card shell ──────────────────────────────────────────────── */
+
+.sk-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.1rem, 1.8vw, 1.6rem);
+  /* min-width: 0 on a flex/grid child is what stops a wide drawing — the
+     editor's code block, the marquee of chips — from forcing the whole cell
+     wider than its column and putting a scrollbar on the document. */
+  min-width: 0;
+  padding: clamp(1.25rem, 2.2vw, 2rem);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-xl);
+  background: var(--paper-card);
+  /* Contains the drawings that bleed to the card's own edge (the orbit's
+     glow, the marquee of chips) without making this a scroll container. */
+  overflow: clip;
+  transition:
+    border-color var(--t-fast) ease,
+    background-color var(--t-fast) ease;
+
+  &:hover {
+    border-color: var(--rule-strong);
+  }
+}
+
+/* The two dark cards sit on the section's near-black rather than on paper.
+   `--paper-card` inside a dark subtree is a 4% white wash, which is right for
+   a card lifted off a dark ground but wrong for the ground itself. */
+.sk-card[data-tone='dark'] {
+  background: var(--skills-dark, #151515);
+  border-color: rgb(255 255 255 / 0.1);
+
+  &:hover {
+    border-color: rgb(255 255 255 / 0.18);
+  }
+}
+
+.sk-card__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+/* The two-digit card number. Mono, uppercase, at the same 28px chip height
+   the rest of the site's eyebrows use — this is that chip without its arrow. */
+.sk-card__index {
+  display: inline-flex;
+  align-items: center;
+  height: var(--chip-h);
+  padding: 0 var(--ctl-px);
+  border-radius: var(--r);
+  background: var(--ink-06);
+  color: var(--ink-65);
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  font-weight: 400;
+  line-height: var(--lh-mono);
+  letter-spacing: var(--tr-flat);
+}
+
+.sk-card__title {
+  font-family: var(--font-sans);
+  font-size: var(--t-h3);
+  /* 500, like every other headline in this system. */
+  font-weight: 500;
+  line-height: var(--lh-snug);
+  letter-spacing: var(--tr-head);
+  text-transform: none;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* The engineering panel is twelve columns wide and closes the section, so its
+   title carries a step more size than the four above it. */
+.sk-card__title--lg {
+  font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.25rem);
+  line-height: var(--lh-card);
+}
+
+.sk-card__note {
+  max-width: 46ch;
+  font-size: var(--t-meta);
+  line-height: var(--lh-body);
+  color: var(--ink-55);
+}
+
+/* ── shared: the technology chips under a drawing ───────────────────────── */
+
+.sk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  /* Pushes the chips to the card's foot, so two cards of different heights
+     sharing a row still line their chip rows up with each other. */
+  margin-top: auto;
+  padding: 0;
+  list-style: none;
+}
+
+/* A chip carries its technology's name AND the one-line description that goes
+   with it. The description is laid out as a second line inside the same box
+   rather than as a tooltip: a tooltip is a hover affordance, and a third of
+   the visitors here have no hover. */
+.sk-chip {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  background: var(--ink-06);
+  transition:
+    border-color var(--t-fast) ease,
+    background-color var(--t-fast) ease;
+
+  /* The icon spans both rows down the left. */
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'icon name'
+    'icon desc';
+  align-items: center;
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--rule-strong);
+    background: var(--ink-10);
+  }
+}
+
+.sk-chip__icon {
+  grid-area: icon;
+  align-self: center;
+  flex: none;
+  margin-right: 0.55rem;
+  font-size: 1.1rem;
+  color: var(--ink-45);
+  transition: color var(--t-fast) ease;
+}
+
+.sk-chip:hover .sk-chip__icon,
+.sk-chip:focus-within .sk-chip__icon {
+  /* The technology's own colour, declared per chip in the component. */
+  color: var(--accent);
+}
+
+.sk-chip__name {
+  grid-area: name;
+  font-size: var(--t-meta);
+  font-weight: 500;
+  line-height: var(--lh-meta);
+  letter-spacing: var(--tr-ui);
+  color: var(--ink);
+}
+
+.sk-chip__desc {
+  grid-area: desc;
+  /* The sentence is the useful half, and on a phone a four-across chip row
+     leaves it two words per line. Capped in ch rather than px so the measure
+     follows the type size. */
+  max-width: 34ch;
+  font-size: var(--t-mono);
+  line-height: 1.45;
+  color: var(--ink-50);
+}
+
+/* Under 400px the icon column plus two text rows is wider than a third of the
+   screen, so the chips go full width and read as a short list. */
+@media (max-width: 400px) {
+  .sk-chips {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   01 — the orbit
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.sk-card--orbit {
+  /* The accent inside this card is the one the hero uses for its own dark
+     set-piece, so the two dark panels on the page agree. */
+  --sk-orbit-wire: rgb(255 255 255 / 0.14);
+}
+
+/* The stage the six logos ride.
+
+   Square, and capped against the viewport height as well as its own width:
+   on a 1024x768 tablet a purely width-driven stage is taller than the screen
+   and the card's own chips fall off the fold. The component measures this box
+   every time it resizes (a ResizeObserver on exactly this element), so there
+   is no coordination needed between the two — the stylesheet decides how big
+   the stage is and the maths follows it. */
+.sk-orbit__stage {
+  position: relative;
+  width: 100%;
+  /* Not `aspect-ratio: 1` alone: the orbit is an ellipse, and a slightly wide
+     box is what keeps the six nodes from stacking vertically in a narrow
+     cell. */
+  aspect-ratio: 1 / 0.92;
+  max-height: 62vh;
+  margin-inline: auto;
+  /* The node tiles are absolutely positioned by the frame loop and sit half
+     outside the ellipse at the extremes; this is the room they need. */
+  isolation: isolate;
+
+  /* The accent light behind the whole stage. A radial rather than a blurred
+     box: `filter: blur()` on a 400px square is a full-size offscreen buffer
+     per frame on a card that is already animating six transforms. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 8%;
+    z-index: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(255 210 26 / 0.09), transparent 68%);
+    pointer-events: none;
+  }
+
+  @media (max-width: 480px) {
+    /* Below the width at which the component stops animating (560px), the
+       drawing is parked — so it can afford to be a little taller and give the
+       six parked nodes more room between them. */
+    aspect-ratio: 1 / 1.02;
+  }
+}
+
+.sk-orbit__wires {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sk-orbit__ring {
+  fill: none;
+  stroke: var(--sk-orbit-wire);
+  stroke-width: 1;
+}
+
+.sk-orbit__ring--inner {
+  stroke-dasharray: 2 5;
+  stroke-opacity: 0.7;
+}
+
+/* The travelling dashes. A rotation on a `<g>`, which the compositor owns —
+   animating `stroke-dashoffset` instead would be a main-thread paint per
+   frame for the same picture. The transform origin is written by the
+   component, because only it knows the measured centre. */
+.sk-orbit__spin {
+  animation: sk-orbit-spin 38s linear infinite;
+}
+
+.sk-orbit__dash {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-opacity: 0.3;
+  stroke-dasharray: 1 9;
+  stroke-linecap: round;
+}
+
+@keyframes sk-orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* A spoke from the core to one logo. Nearly invisible at rest — it is there
+   so that the active one has something to brighten out of. */
+.sk-orbit__wire {
+  stroke: var(--sk-orbit-wire);
+  stroke-width: 1;
+  stroke-opacity: 0.35;
+  transition:
+    stroke var(--t-fast) ease,
+    stroke-opacity var(--t-fast) ease;
+
+  &[data-active] {
+    stroke: var(--accent);
+    stroke-opacity: 0.85;
+  }
+}
+
+/* The disc at the centre carrying the initials. */
+.sk-orbit__core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: clamp(3.25rem, 18%, 5rem);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.sk-orbit__core-ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--rule-strong);
+  border-radius: 50%;
+  background: var(--paper-card);
+}
+
+.sk-orbit__core-mark {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: clamp(0.9rem, 1.4vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: var(--tr-head);
+  color: var(--ink);
+}
+
+/* One technology tile.
+
+   `position: absolute` with `left/top` at zero and the position written into
+   `transform` by the frame loop — so sixty frames a second is sixty transform
+   writes and no layout. The tile is square and holds only the glyph: its own
+   `offsetWidth` is what the component uses to keep the ellipse clear of the
+   stage edge, so anything that changed its width — a label laid out inside it
+   — would change the orbit's radius with it. The label is out of flow below
+   for exactly that reason. */
+.sk-orbit__node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: clamp(2.75rem, 4vw, 3.75rem);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  background: var(--paper-card);
+  color: var(--ink-65);
+  /* The frame loop owns `translate` and `scale`; the section's entrance
+     timeline owns `transform` on this same element. Both are named so the
+     compositor promotes the node once, before the first tick, rather than
+     on the first write. See the note at the write in TechnologyOrbit.tsx for
+     why the two cannot share one property. */
+  will-change: translate, scale, transform;
+  transition:
+    border-color var(--t-fast) ease,
+    color var(--t-fast) ease,
+    background-color var(--t-fast) ease;
+
+  &:hover,
+  &:focus-visible,
+  &[data-active] {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--paper-sunk);
+  }
+}
+
+.sk-orbit__node-icon {
+  font-size: clamp(1.1rem, 1.8vw, 1.5rem);
+}
+
+/* The technology's name, and the button's accessible name.
+
+   Out of flow, so it cannot widen the tile (see above), and `opacity` rather
+   than `display: none` so it never leaves the accessibility tree — this span
+   is the only text the button has, and hiding it properly would leave six
+   unlabelled controls.
+
+   It appears on the tile the pointer, the keyboard or a tap has reached.
+   Showing all six at once is what it did first, and on a 360px phone the six
+   labels overlapped each other into an unreadable smear — the full list is
+   printed under the stage instead, which is where a name belongs when it has
+   to be readable rather than merely present. */
+.sk-orbit__node-name {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  left: 50%;
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--r-sm);
+  background: var(--paper-card);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink);
+  opacity: 0;
+  transform: translate(-50%, -3px);
+  pointer-events: none;
+  transition:
+    opacity var(--t-fast) ease,
+    transform var(--t-fast) var(--ease-out-quart);
+}
+
+.sk-orbit__node:hover .sk-orbit__node-name,
+.sk-orbit__node:focus-visible .sk-orbit__node-name,
+.sk-orbit__node[data-active] .sk-orbit__node-name {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* The description of whatever is active. It holds its height whether or not
+   anything is — `min-height` on the two-line case — so the chips below it
+   never move as the pointer crosses the stage. */
+.sk-orbit__readout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-height: 3.6rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+  font-size: var(--t-meta);
+  line-height: var(--lh-body);
+  color: var(--ink-50);
+
+  strong {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  @media (max-width: 480px) {
+    /* Three lines rather than two: the same sentence has ~28 fewer characters
+       of measure here. */
+    min-height: 4.8rem;
+  }
+}
+
+/* The animation is decoration; this is the content. Present in the markup, in
+   reading order, with no script required — and the place the six names are
+   actually readable at every width. */
+.sk-orbit__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  margin-top: auto;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-orbit__list-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--t-mono);
+  letter-spacing: var(--tr-ui);
+  color: var(--ink-50);
+}
+
+.sk-orbit__list-icon {
+  flex: none;
+  font-size: 0.9rem;
+  color: var(--ink-35);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   02 — the responsive playground
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* The one accent surface in the section, and the reason the bento reads as a
+   composition rather than as a row of boxes: a dark card, a yellow card, two
+   paper cards and a dark panel closing it.
+
+   Almost nothing below is an override. The card re-declares a handful of the
+   SAME tokens the rest of the section already reads, and every rule in the
+   playground, the chips and the card head re-resolves onto them — which is
+   the same trick `[data-tone="dark"]` plays for the two dark cards, run
+   against a yellow ground instead of a near-black one.
+
+   Two of those re-declarations are the interesting ones:
+
+   `--accent` becomes the ink. A yellow highlight on a yellow ground is no
+   highlight at all, so inside this card the accent role is the near-black —
+   and because the page's shared cursor reads `--accent` off whatever is
+   under the pointer, its disc turns dark over this card for free, with
+   nothing in CustomCursor.tsx knowing this card exists.
+
+   The muted rungs of the ink ladder move up. `--ink-55` is tuned to sit at
+   4.5:1 on #fafafa; the same alpha over #ffd21a lands at 3.0:1, which is
+   under the floor for the chip descriptions and the card note. The alphas
+   here are the ones that put both back over 4.5:1 while keeping the three
+   levels of hierarchy distinct. */
+.sk-card--responsive {
+  --accent: var(--accent-ink);
+  /* `--paper-sunk` is a grey, and grey on yellow reads as dirt rather than
+     as an inset. A wash of the card's own ink reads as a recess. */
+  --paper-sunk: rgb(20 20 20 / 0.07);
+  --ink-55: rgb(20 20 20 / 0.68);
+  --ink-50: rgb(20 20 20 / 0.66);
+  --ink-45: rgb(20 20 20 / 0.6);
+  --ink-35: rgb(20 20 20 / 0.5);
+
+  /* `--skills-accent` rather than `--accent`: the line above has just
+     repointed `--accent` at the ink, and a custom property resolves against
+     the element's own declarations. `--skills-accent` was computed up on
+     `.skills` and inherits down as the literal yellow. */
+  background: var(--skills-accent);
+  border-color: rgb(20 20 20 / 0.2);
+
+  &:hover {
+    border-color: rgb(20 20 20 / 0.34);
+  }
+
+  /* The two blocks the reflow is tracked by. They were painted in the accent
+     — and the card they sit on is now that accent, so they would have
+     disappeared into it. */
+  .sk-play__block[data-block='hero'] {
+    background: rgb(20 20 20 / 0.42);
+  }
+
+  .sk-play__block[data-block='aside'] {
+    background: rgb(20 20 20 / 0.24);
+  }
+}
+
+.sk-play {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+/* The three device glyphs. The one matching the frame's current width lights
+   up — `data-stage` is written by the timeline as each step BEGINS, so the
+   glyph leads the movement rather than trailing it. */
+.sk-play__devices {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.sk-play__device {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--r);
+  color: var(--ink-35);
+  transition:
+    color var(--t-fast) ease,
+    border-color var(--t-fast) ease,
+    background-color var(--t-fast) ease;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+}
+
+.sk-play__device-label {
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  line-height: var(--lh-mono);
+  letter-spacing: var(--tr-flat);
+  text-transform: uppercase;
+}
+
+.sk-play[data-stage='desktop'] .sk-play__device[data-device='desktop'],
+.sk-play[data-stage='tablet'] .sk-play__device[data-device='tablet'],
+.sk-play[data-stage='mobile'] .sk-play__device[data-device='mobile'] {
+  border-color: var(--rule);
+  background: var(--ink-06);
+  color: var(--ink);
+}
+
+/* Under 380px the three labels do not fit on one line beside their glyphs,
+   and a wrapped row of device chips reads as a layout fault rather than as a
+   legend. The glyphs alone still say which width is running. */
+@media (max-width: 380px) {
+  .sk-play__device-label {
+    display: none;
+  }
+}
+
+/* The box the browser frame steps around inside. The frame is centred, so
+   this is what gives it room to shrink to 36% and back without the card
+   around it changing height. */
+.sk-play__frame {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  min-height: 12rem;
+  padding: 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  background: var(--paper-sunk);
+  /* The six blocks animate `left/top/width/height`, which is layout work.
+     Containing it to this box is what keeps that off the rest of the page. */
+  contain: layout paint;
+
+  @media (max-width: 480px) {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* The frame itself. Its width is the thing the timeline steps — 100%, 64%,
+   36% — and because it is centred the shrink reads as a device getting
+   narrower rather than as a panel sliding left. */
+.sk-play__screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-md);
+  background: var(--paper-card);
+  overflow: hidden;
+  will-change: width;
+}
+
+.sk-play__chrome {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: 16px;
+  padding-inline: 7px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--ink-06);
+
+  i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--ink-15);
+  }
+}
+
+.sk-play__canvas {
+  position: relative;
+  flex: 1;
+  margin: 6px;
+}
+
+/* One of the six rectangles standing in for a page. Positioned and sized in
+   percentages of the canvas, which is what lets the same six numbers describe
+   the layout at any frame width. */
+.sk-play__block {
+  position: absolute;
+  border-radius: 3px;
+  background: var(--ink-10);
+
+  /* The hero block and the first card take the accent, so the reflow has
+     something to track by eye through all three widths. */
+  &[data-block='hero'] {
+    background: rgb(255 210 26 / 0.45);
+  }
+
+  &[data-block='aside'] {
+    background: var(--ink-15);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   03 — the state flow diagram
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.sk-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+/* One viewBox for the whole drawing, so the nodes and the connectors between
+   them scale as a single object and cannot drift apart at any width — which
+   is the entire reason this is SVG rather than HTML boxes over an SVG of
+   lines. See the note at the top of StateFlowDiagram.tsx. */
+.sk-flow__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* The viewBox is 340x266; this stops it growing past the point where the
+     10px labels inside it become comically large in a twelve-column cell. */
+  max-width: 30rem;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+.sk-flow__wire {
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+  transition:
+    stroke var(--t-fast) ease,
+    stroke-width var(--t-fast) ease;
+
+  &[data-active] {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+}
+
+/* The tap area behind a node. `transparent` rather than `none`: a fill of
+   `none` is not hit-tested, which would make this rect decorative in the one
+   way that matters. See the note at the markup in StateFlowDiagram.tsx for
+   the arithmetic behind its size. */
+.sk-flow__hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.sk-flow__arrow {
+  fill: var(--ink-35);
+}
+
+.sk-flow__or {
+  rect {
+    fill: var(--paper-card);
+    stroke: var(--rule);
+    stroke-width: 1;
+  }
+
+  text {
+    fill: var(--ink-50);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* A node. The `<g>` is the control — it carries tabindex and role — so the
+   focus ring has to be drawn on it rather than on the rect inside, and SVG
+   does not take `outline` reliably across engines. The box's own stroke
+   doubles as the ring. */
+.sk-flow__node {
+  cursor: pointer;
+
+  .sk-flow__box {
+    fill: var(--paper-card);
+    stroke: var(--rule-strong);
+    stroke-width: 1;
+    transition:
+      fill var(--t-fast) ease,
+      stroke var(--t-fast) ease;
+  }
+
+  &:hover .sk-flow__box,
+  &[data-active] .sk-flow__box {
+    stroke: var(--accent);
+    fill: var(--paper-sunk);
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    .sk-flow__box {
+      stroke: var(--accent);
+      stroke-width: 2.5;
+    }
+  }
+}
+
+.sk-flow__label {
+  fill: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.sk-flow__caption {
+  fill: var(--ink-50);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.02em;
+}
+
+.sk-flow__packet {
+  fill: var(--accent);
+}
+
+.sk-flow__packet--pulse {
+  fill: var(--ink);
+}
+
+.sk-flow__readout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  /* Four lines at the narrowest cell this card ever occupies. The height is
+     held so the chips below never move as the pointer crosses the diagram. */
+  min-height: 5.4rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+  font-size: var(--t-meta);
+  line-height: var(--lh-body);
+  color: var(--ink-50);
+
+  strong {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  @media (max-width: 1023px) and (min-width: 768px) {
+    /* Paired with the playground in a six-column cell — the narrowest this
+       card is ever drawn, and where its longest explanation runs six lines. */
+    min-height: 7.5rem;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   04 — the development toolkit
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Six rows. Not three columns of near-square tiles: this card shares its
+   bento row with the state diagram, a CSS grid stretches both cells to the
+   taller of the two, and the diagram card runs to roughly 900px — so a 3x2
+   grid handed each tile half of that and every logo ended up adrift in a
+   218x324 box (310x500 on a 1920 screen).
+
+   Six rows divide the same spare height six ways instead of two. The floor
+   is 4.75rem, which is the plate plus its padding, and whatever the partner
+   card's height leaves over is spread thinly enough that no row reads as
+   hollow at any width. A row is also wide enough to print the description,
+   which is why it is printed rather than folded behind a hover. */
+.sk-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(4.75rem, 1fr);
+  gap: 0.6rem;
+  /* Fill the card. The partner diagram decides this card's height; `flex: 1`
+     is what hands that height to the rows rather than leaving it as a void
+     underneath them. */
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  /* Full width on a tablet and a phone, so there is no taller partner to
+     match and no spare height to spend — the rows take their own height and
+     pair up while there is room for two readable columns. */
+  @media (max-width: 1023px) {
+    grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
+    grid-auto-rows: auto;
+    flex: 0 0 auto;
+  }
+}
+
+.sk-tool {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 1.2vw, 1.1rem);
+  min-width: 0;
+  padding: 0.7rem clamp(0.75rem, 1.2vw, 1rem);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  background: var(--ink-06);
+  transition:
+    border-color var(--t-fast) ease,
+    background-color var(--t-fast) ease;
+
+  &:hover {
+    /* `--skills-accent`, deliberately, and NOT `--accent`. Each row
+       re-declares `--accent` as its own brand colour — that is what paints
+       the logo and what the page's shared cursor picks up — so a border on
+       `--accent` would come out GitHub near-black on one row and Figma
+       orange on the next, and six different outlines read as six unrelated
+       components rather than one list.
+
+       `--skills-accent` was computed up on the section root and inherits
+       down as the literal yellow, which a local `--accent` cannot disturb.
+       So: the logo takes the technology's colour, the outline stays the
+       section's. */
+    border-color: var(--skills-accent);
+    background: var(--ink-10);
+  }
+}
+
+/* The logo plate. Square and bordered so the six marks sit on one optical
+   baseline no matter how differently they are drawn — GitHub's cat is a
+   solid blob, Figma's is four thin lobes, and without a plate under them the
+   column of logos looks mis-set. */
+.sk-tool__plate {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(2.9rem, 3.6vw, 3.6rem);
+  aspect-ratio: 1;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  background: var(--paper-card);
+  transition:
+    border-color var(--t-fast) ease,
+    background-color var(--t-fast) ease;
+}
+
+.sk-tool:hover .sk-tool__plate {
+  border-color: var(--rule-strong);
+  background: var(--paper);
+}
+
+/* The inner mark carries `data-magnetic-text`, so it trails the plate's own
+   pull by a few pixels rather than moving with it as one rigid block. */
+.sk-tool__mark {
+  display: grid;
+  place-items: center;
+}
+
+.sk-tool__icon {
+  font-size: clamp(1.35rem, 1.9vw, 1.8rem);
+  color: var(--ink-45);
+  transition: color var(--t-fast) ease;
+}
+
+.sk-tool:hover .sk-tool__icon {
+  /* The technology's own colour, declared per row in the component — the
+     same token the shared cursor reads, so the two cannot disagree. */
+  color: var(--accent);
+}
+
+.sk-tool__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.sk-tool__name {
+  font-size: var(--t-body);
+  font-weight: 500;
+  line-height: var(--lh-meta);
+  letter-spacing: var(--tr-ui);
+  color: var(--ink);
+  /* "Postman" and "GitLab" fit; a longer name added later wraps rather than
+     pushing the description out of the row. */
+  overflow-wrap: anywhere;
+}
+
+.sk-tool__desc {
+  font-size: var(--t-meta);
+  line-height: var(--lh-body);
+  color: var(--ink-50);
+  /* Two lines at the narrowest this row is ever drawn, and one on a desktop.
+     Unset rather than clamped: every sentence in the data fits, and a clamp
+     here would silently eat the end of a longer one added later. */
+  text-wrap: pretty;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   05 — the engineering panel
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.sk-card--engineering {
+  gap: clamp(1.5rem, 2.5vw, 2.5rem);
+}
+
+/* The intro and the editor side by side. The editor is the wider of the two
+   because its content has a natural width — a monospaced block of a known
+   character count — where the paragraph beside it can take any measure. */
+.sk-eng__top {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: center;
+
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+.sk-eng__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+/* The five drawings. Same `auto-fit` rule as the toolkit, at a wider floor —
+   each item is an illustration over a heading over a sentence, and below
+   about 13rem the sentence is three words a line. */
+.sk-eng__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  margin: 0;
+  padding: 0;
+  padding-top: clamp(1.25rem, 2.5vw, 2rem);
+  border-top: 1px solid var(--rule);
+  list-style: none;
+}
+
+.sk-eng__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 1rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  background: var(--paper-card);
+  transition:
+    border-color var(--t-fast) ease,
+    background-color var(--t-fast) ease;
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--accent);
+    background: var(--paper-sunk);
+  }
+}
+
+.sk-eng__art {
+  display: block;
+  width: 100%;
+  max-width: 5.5rem;
+  color: var(--ink-45);
+  transition: color var(--t-fast) ease;
+}
+
+.sk-eng__item:hover .sk-eng__art {
+  color: var(--accent);
+}
+
+.sk-eng__name {
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  font-weight: 500;
+  line-height: var(--lh-snug);
+  letter-spacing: var(--tr-ui);
+  color: var(--ink);
+}
+
+.sk-eng__desc {
+  font-size: var(--t-mono);
+  line-height: 1.5;
+  color: var(--ink-50);
+}
+
+/* ── the five drawings ──────────────────────────────────────────────────── */
+
+.sk-art {
+  display: block;
+  width: 100%;
+  height: auto;
+
+  /* Every one of the five is built from these three primitives, so the set
+     reads as one hand rather than as five unrelated graphics. */
+  .sk-art__box,
+  .sk-art__node,
+  .sk-art__lock-body,
+  .sk-art__disc,
+  .sk-art__drum,
+  .sk-art__shield,
+  .sk-art__shackle {
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sk-art__detail,
+  .sk-art__lane,
+  .sk-art__link,
+  .sk-art__row,
+  .sk-art__ticks,
+  .sk-art__track,
+  .sk-art__arc,
+  .sk-art__needle path {
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+  }
+
+  .sk-art__detail,
+  .sk-art__ticks,
+  .sk-art__row {
+    opacity: 0.5;
+  }
+
+  .sk-art__lane,
+  .sk-art__track {
+    opacity: 0.35;
+    stroke-dasharray: 2 3;
+  }
+
+  .sk-art__packet,
+  .sk-art__pivot,
+  .sk-art__keyhole {
+    fill: currentColor;
+    stroke: none;
+  }
+}
+
+/* Everything below runs only while the panel is on screen and the tab is in
+   front — `data-live` is set by the shared visibility hook, and is never set
+   under reduced motion. Parked, the drawings are simply their own finished
+   state, which is why none of these keyframes starts from an invisible one. */
+.sk-eng__grid .sk-art__packet,
+.sk-eng__grid .sk-art__arc,
+.sk-eng__grid .sk-art__needle,
+.sk-eng__grid .sk-art__node,
+.sk-eng__grid .sk-art__row,
+.sk-eng__grid .sk-art__shackle {
+  animation-play-state: paused;
+}
+
+.sk-eng__grid[data-live] {
+  .sk-art__packet,
+  .sk-art__arc,
+  .sk-art__needle,
+  .sk-art__node,
+  .sk-art__row,
+  .sk-art__shackle {
+    animation-play-state: running;
+  }
+}
+
+/* A request going out and a response coming back. */
+.sk-art__packet--out {
+  animation: sk-art-out 2.6s var(--ease-out-quart) infinite;
+}
+
+.sk-art__packet--back {
+  animation: sk-art-back 2.6s var(--ease-out-quart) infinite 1.3s;
+}
+
+@keyframes sk-art-out {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  15%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(32px);
+    opacity: 0;
+  }
+}
+
+@keyframes sk-art-back {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  15%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-32px);
+    opacity: 0;
+  }
+}
+
+/* The lock closing: the shackle drops the last 3 units into the body. */
+.sk-art__shackle {
+  transform-origin: 36px 23.5px;
+  animation: sk-art-lock 3.4s var(--ease-out-quart) infinite;
+}
+
+@keyframes sk-art-lock {
+  0%,
+  40% {
+    transform: translateY(-2.5px);
+  }
+  55%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* The gauge sweeping. No scale and no figure on it, deliberately — see the
+   note at the top of EngineeringSkills.tsx. */
+.sk-art__arc {
+  stroke: var(--accent);
+  opacity: 1;
+  stroke-dasharray: 69;
+  stroke-dashoffset: 69;
+  animation: sk-art-sweep 3.2s var(--ease-out-quart) infinite;
+}
+
+.sk-art__needle {
+  transform-origin: 36px 36px;
+  animation: sk-art-needle 3.2s var(--ease-out-quart) infinite;
+}
+
+@keyframes sk-art-sweep {
+  0% {
+    stroke-dashoffset: 69;
+  }
+  55%,
+  100% {
+    stroke-dashoffset: 17;
+  }
+}
+
+@keyframes sk-art-needle {
+  0% {
+    transform: rotate(-38deg);
+  }
+  55%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+/* Four components wiring themselves together, one after another. */
+.sk-art__node {
+  fill: var(--paper-card);
+  animation: sk-art-node 3.6s var(--ease-out-quart) infinite;
+
+  &[data-i='1'] {
+    animation-delay: 0.25s;
+  }
+
+  &[data-i='2'] {
+    animation-delay: 0.5s;
+  }
+
+  &[data-i='3'] {
+    animation-delay: 0.75s;
+  }
+}
+
+@keyframes sk-art-node {
+  0%,
+  60%,
+  100% {
+    stroke-opacity: 0.55;
+  }
+  20%,
+  40% {
+    stroke-opacity: 1;
+  }
+}
+
+/* Three rows of a table being read, top to bottom. */
+.sk-art__row {
+  animation: sk-art-row 3s linear infinite;
+
+  &[data-i='1'] {
+    animation-delay: 0.3s;
+  }
+
+  &[data-i='2'] {
+    animation-delay: 0.6s;
+  }
+}
+
+@keyframes sk-art-row {
+  0%,
+  70%,
+  100% {
+    opacity: 0.35;
+  }
+  20%,
+  45% {
+    opacity: 1;
+  }
+}
+
+/* ── the code editor ────────────────────────────────────────────────────── */
+
+/* The one place in this file a palette is written out rather than taken from
+   the token ladder. Syntax colour is not a role in this design system — there
+   is no "keyword" token and there should not be one — and the editor is only
+   ever drawn inside the dark panel, so these are fixed rather than tone-aware
+   on purpose. */
+.sk-editor {
+  --tk-bg: #0e0e0e;
+  --tk-kw: #c792ea;
+  --tk-name: #82aaff;
+  --tk-prop: #f5f5f5;
+  --tk-str: #ffd21a;
+  --tk-punc: #8b8b8b;
+  --tk-op: #89ddff;
+
+  min-width: 0;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: var(--r-lg);
+  background: var(--tk-bg);
+  overflow: hidden;
+}
+
+.sk-editor__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.03);
+}
+
+.sk-editor__dots {
+  display: inline-flex;
+  gap: 5px;
+
+  i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.2);
+  }
+}
+
+.sk-editor__file {
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  letter-spacing: var(--tr-flat);
+  color: rgb(255 255 255 / 0.5);
+}
+
+/* The one scroll container in the section, and it is deliberate: a monospaced
+   block has a hard minimum width, and the alternative to scrolling it is
+   either shrinking the type past legibility or letting it push the card wider
+   than its column — which is a horizontal scrollbar on the whole document
+   rather than on the one box that needs it.
+
+   `overscroll-behavior-x: contain` is what stops a swipe that reaches the end
+   of this box from turning into a back-navigation gesture on iOS. */
+.sk-editor__body {
+  padding: 0.85rem 0.75rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Positioned, because the caret is absolute inside it and the component
+   measures `offsetLeft`/`offsetTop` against it. The lines themselves must
+   stay static for those numbers to mean anything. */
+.sk-editor__code {
+  position: relative;
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  font-family: var(--font-mono);
+  /* Small, and not clamped below 11px: this is monospaced code, and the
+     character grid is what makes the stepped clip land on glyph boundaries. */
+  font-size: clamp(0.6875rem, 0.62rem + 0.2vw, 0.8125rem);
+  line-height: 1.7;
+}
+
+.sk-editor__line {
+  display: flex;
+  gap: 0.75rem;
+  white-space: pre;
+}
+
+.sk-editor__num {
+  flex: none;
+  width: 1ch;
+  text-align: right;
+  color: rgb(255 255 255 / 0.25);
+  user-select: none;
+}
+
+/* The typing effect. The finished, highlighted code is in the DOM from the
+   first paint and this clip travels across it — GSAP tweens `--type` from 100
+   to 0 on a `steps(n)` ease, so the edge lands on character boundaries and it
+   reads as typing rather than as a wipe.
+
+   The fallback of 0 is what makes the complete line visible when nothing ever
+   tweens it: reduced motion, a failed script, or a browser that cannot
+   interpolate the property. Nothing here is ever hidden with no way back. */
+.sk-editor__text {
+  display: inline-block;
+  clip-path: inset(0 calc(var(--type, 0) * 1%) 0 0);
+}
+
+.sk-editor__caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 1.15em;
+  margin-top: 0.25em;
+  background: var(--tk-str);
+}
+
+.sk-tk--kw {
+  color: var(--tk-kw);
+}
+
+.sk-tk--name {
+  color: var(--tk-name);
+}
+
+.sk-tk--prop {
+  color: var(--tk-prop);
+}
+
+.sk-tk--str {
+  color: var(--tk-str);
+}
+
+.sk-tk--punc {
+  color: var(--tk-punc);
+}
+
+.sk-tk--op {
+  color: var(--tk-op);
+}
+
+.sk-tk--plain {
+  color: rgb(255 255 255 / 0.75);
+}
+
+/* ── reduced motion ─────────────────────────────────────────────────────── */
+
+/* Only the CSS loops live here. Everything driven from TypeScript is already
+   gated — `useSkillsEntrance` builds its from-states inside a
+   `no-preference` matchMedia block, and `useActiveWhenVisible` returns false
+   under this query, which parks the orbit, the playground and the packets.
+
+   Each of these renders its own finished state rather than merely stopping:
+   the gauge sits swept, the lock sits closed, the rows sit read. */
+@media (prefers-reduced-motion: reduce) {
+  .sk-orbit__spin,
+  .sk-art__packet,
+  .sk-art__shackle,
+  .sk-art__node,
+  .sk-art__row {
+    animation: none;
+  }
+
+  .sk-art__arc,
+  .sk-art__needle {
+    animation: none;
+  }
+
+  .sk-art__arc {
+    stroke-dashoffset: 17;
+  }
+
+  .sk-art__needle {
+    transform: rotate(0deg);
+  }
+
+  .sk-art__packet {
+    opacity: 1;
+  }
+}

@@ -4,21 +4,26 @@
     margin-bottom: 3.5rem;
   }
 
+  /* Sentence case at headline weight, with one italic serif word carried in
+     from the `*...*` markers in the `text` prop. The old treatment — 700
+     uppercase on a display face — was the previous design's voice. */
   &__headline {
-    font-family: var(--font-heading);
-    font-size: clamp(1.75rem, 5vw, 3.25rem);
-    font-weight: 700;
-    line-height: 1.05;
-    text-transform: uppercase;
-    letter-spacing: -0.02em;
-    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--t-h2);
+    font-weight: 500;
+    line-height: var(--lh-flat);
+    letter-spacing: var(--tr-head);
+    text-transform: none;
+    color: var(--ink);
     margin-bottom: 0.9rem;
   }
 
   &__subtext {
-    font-size: 1.05rem;
-    line-height: 1.55;
-    color: var(--text-secondary);
+    font-size: var(--t-lead);
+    line-height: var(--lh-lead);
+    letter-spacing: var(--tr-ui);
+    /* body copy is 65% ink, never full strength — see the ink ladder */
+    color: var(--ink-65);
   }
 
   &__body {
@@ -33,134 +38,152 @@
     }
   }
 
-  /* ---- contact channels as hairline rows ---- */
+  /* ---- contact channels as lifted cards ---- */
   &__cards {
     display: flex;
     flex-direction: column;
-    border-top: 1px solid var(--border-strong);
+    gap: 0.75rem;
   }
 
+  /* White on #fafafa is a very quiet lift, so the card keeps a hairline to
+     hold its edge; the hairline is the only thing hover changes besides the
+     arrow. The old row grew glass, a glow and 0.85rem of padding on hover,
+     which moved the text under the cursor. */
   &__card {
     display: flex;
     align-items: center;
     gap: 1rem;
-    padding: 1.35rem 0.25rem;
-    border-bottom: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-    transition: background-color 0.3s ease, padding-left 0.3s ease,
-      box-shadow 0.3s ease, backdrop-filter 0.3s ease;
+    padding: 1.1rem 1rem;
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-md);
+    transition: border-color var(--t-fast) ease, transform var(--t-fast) var(--ease-out-quart);
 
+    /* the lift came from a `whileHover` on a motion component; it is CSS now
+       so the card can go back to being a plain anchor */
     &:hover {
-      background: var(--glass-surface);
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
-      box-shadow: var(--glass-hover-shadow);
-      padding-left: 0.85rem;
+      transform: translateY(-2px);
+      border-color: var(--rule-strong);
     }
   }
 
   &__card-icon {
-    font-size: 1.05rem;
-    color: var(--accent) !important;
+    display: inline-flex;
+    font-size: 1rem;
+    /* the channels used to carry their brand colours — the system is
+       monochrome, so every icon sits at one alpha of ink */
+    color: var(--ink-45);
     flex-shrink: 0;
   }
 
   &__card-info {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.35rem;
     min-width: 0;
   }
 
-  &__card-label {
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: var(--text-muted);
-  }
+  /* `.micro-label` in the markup carries the label's type; nothing is
+     redeclared here so the two cannot drift apart. */
 
   &__card-value {
-    font-size: 0.95rem;
-    color: var(--text-primary);
+    font-size: var(--t-body);
+    line-height: var(--lh-body);
+    letter-spacing: var(--tr-ui);
+    color: var(--ink);
     word-break: break-word;
   }
 
+  /* every channel leaves the page, so these are diagonal arrows, and a
+     diagonal arrow nudges up and out rather than along */
   &__card-arrow {
+    display: inline-flex;
+    flex: none;
     margin-left: auto;
-    font-size: 1.1rem;
-    color: var(--text-muted);
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
+    color: var(--ink-45);
+    transition: transform var(--t-fast) var(--ease-out-quart), color var(--t-fast) ease;
   }
 
   &__card:hover &__card-arrow {
-    transform: translateX(5px);
-    color: var(--text-primary);
+    transform: translate(2px, -2px);
+    color: var(--ink);
   }
 
   /* ---- form ---- */
+  /* A plain white card: no border, no glass, no shadow. The fields are
+     separated by hairlines instead of being boxed individually, so the stack
+     reads as one surface rather than four. */
   &__form {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
-    padding: 2rem;
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius);
-    background: var(--glass-surface);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    box-shadow: var(--glass-shadow);
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
-
-    &:focus-within {
-      border-color: var(--glass-hover-border);
-      box-shadow: var(--glass-hover-shadow);
-    }
+    padding: 24px;
+    border: none;
+    border-radius: var(--r-xl);
+    background: var(--paper-card);
 
     @media (max-width: 480px) {
-      padding: 1.35rem;
+      padding: 1.25rem;
     }
   }
 
   &__form-title {
-    font-family: var(--font-heading);
-    font-size: 1.05rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--t-lead);
+    font-weight: 500;
+    line-height: var(--lh-snug);
+    letter-spacing: var(--tr-head);
+    text-transform: none;
+    color: var(--ink);
   }
 
   &__field {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    transition: border-color var(--t-fast) ease;
 
+    /* the focus cue moved from the input's own underline to the field's
+       hairline — the input has no border of its own any more, and dropping
+       the cue entirely would leave a keyboard user with nothing */
+    &:focus-within {
+      border-bottom-color: var(--ink);
+    }
+
+    /* Fragment Mono, uppercase, at zero tracking: form labels are one of the
+       two places the mono face belongs. */
     label {
-      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      font-size: var(--t-mono);
+      font-weight: 400;
+      line-height: var(--lh-mono);
+      letter-spacing: var(--tr-flat);
       text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: var(--text-muted);
+      color: var(--ink-50);
     }
 
     input,
     textarea {
       width: 100%;
-      padding: 0.85rem 0;
+      padding: 0;
       background: transparent;
       border: none;
-      border-bottom: 1px solid var(--border-strong);
-      color: var(--text-primary);
-      font-family: var(--font-body);
-      font-size: 0.95rem;
-      transition: border-color 0.3s ease;
+      border-radius: 0;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: var(--t-lead);
+      line-height: var(--lh-snug);
+      letter-spacing: var(--tr-ui);
 
       &::placeholder {
-        color: var(--text-muted);
+        color: var(--ink-35);
       }
 
       &:focus {
         outline: none;
-        border-bottom-color: var(--accent);
       }
     }
 
@@ -168,35 +191,114 @@
       resize: vertical;
       min-height: 7rem;
     }
+
+    /* ── the form under a thumb ────────────────────────────────────────
+       Two separate problems, both only on a touch device, both fixed by
+       the same block — and neither of them touches the pointer layout,
+       which is the one this card was drawn for.
+
+       1. The input had `padding: 0` and no height of its own, so its box
+          was exactly one line of 14px type: measured at 248x15 on every
+          phone width. A 15px-tall tap target under a finger is a miss
+          most of the time, and the hairline it sits on gives no clue
+          that the thing to aim at is that thin.
+
+       2. iOS Safari zooms the whole page in when a focused field's text
+          is under 16px, and then leaves it zoomed — which is where the
+          "mobile keyboard breaks the layout" symptom actually comes
+          from. The documented fix is a 16px field, NOT
+          `maximum-scale=1`: that one works by taking pinch-zoom away
+          from everybody, which is a real accessibility cost and is
+          explicitly off the table here.
+
+       16px is `1rem`, written as the literal so a reader can see why it
+       is that number and not one step of the type ladder. The label
+       above it is untouched, so the field reads the same; what changes
+       is the height of the box and the size of the text inside it.
+
+       ── `any-pointer`, not `pointer` ──────────────────────────────────
+       `pointer: coarse` asks about the PRIMARY input device, which on a
+       touchscreen laptop or a Surface is the trackpad — so a machine with
+       a screen you can touch matched none of this and kept the 18px
+       field. `any-pointer: coarse` asks whether ANY attached device is a
+       finger, which is the question that decides whether a finger will
+       ever be aimed at this box.
+
+       It is the one place on the site that query is used, and the
+       asymmetry with the global touch floor in main.scss is deliberate.
+       That block raises the whole 30px control ladder, and 30px is the
+       desktop design — growing every button on a hybrid machine would be
+       exactly the "do not move the desktop design" the brief rules out.
+       A text input at 18px is a different case: that is under WCAG
+       2.5.8's 24px floor for ANY pointer, so it is not a design decision
+       being overridden, it is a defect being fixed wherever a thumb can
+       reach it. */
+    @media (pointer: coarse), (any-pointer: coarse) {
+      input,
+      textarea {
+        min-height: 44px;
+        font-size: 16px;
+      }
+
+      textarea {
+        min-height: 8rem;
+      }
+    }
+  }
+
+  /* shape, fill and the arrow nudge all come from `.btn` — the only thing
+     this section decides is where the button sits and how it reads once it
+     is busy */
+  /* The live region that announces the mail handover.
+
+     It stays in the DOM whether or not it has anything to say — a live region
+     that is added to the page at the moment it gains content is a live region
+     several screen readers never announce, because they only watch nodes that
+     were already there — which also rules out `:empty { display: none }`, the
+     same trap one step further on.
+
+     Empty it collapses on its own: a block box with no content generates no
+     line box, so with the margin zeroed it occupies no height and shifts
+     nothing when it fills. */
+  &__status {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--t-mono);
+    font-weight: 400;
+    line-height: var(--lh-mono);
+    letter-spacing: var(--tr-flat);
+    color: var(--ink-50);
   }
 
   &__submit {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5em;
-    padding: 1em 2em;
-    border-radius: 2em;
-    background: var(--accent);
-    color: #e2e1e1;
-    font-family: var(--font-body);
-    font-size: 0.78rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    border: 1px solid var(--accent);
-    transition: var(--transition);
     align-self: flex-start;
 
-    &:hover:not(:disabled) {
-      background: var(--text-primary);
-      border-color: var(--text-primary);
-      color: var(--bg);
-    }
-
-    &:disabled {
+    &:disabled,
+    &:disabled:hover {
       opacity: 0.6;
       cursor: not-allowed;
     }
   }
+}
+
+/* The two actions under the intro copy. */
+.contact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* The elbow arrow points right and the house hover nudges it right, which is
+   the wrong direction for a control that travels up. Rotating it a quarter
+   turn re-points the glyph, and the override below converts the shared nudge
+   into a lift — without it the arrow would slide sideways while the page
+   scrolled up. The rotation lives on the element rather than in the icon so
+   `ElbowArrow` keeps one geometry for the whole site. */
+.contact__top-arrow {
+  transform: rotate(-90deg);
+}
+
+.contact__top:hover .contact__top-arrow {
+  transform: rotate(-90deg) translateX(3px);
 }

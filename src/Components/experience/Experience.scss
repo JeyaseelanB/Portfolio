@@ -1,0 +1,981 @@
+/* Author: Jeyaseelan B */
+
+/* ──────────────────────────────────────────────────────────────────────────
+   The parts of the Experience section.
+
+   Everything here lives inside `.experience__slab[data-tone="dark"]`, so the
+   whole token ladder has already re-resolved onto the brief's charcoal: --ink
+   is #FAFAFA, --rule is the #2C2C2C hairline, --paper-card is the #191919
+   surface. Nothing below declares a dark variant of itself, and nothing below
+   hardcodes a colour that the section's palette block does not own.
+
+   The accent appears in four places and nowhere else: the rule under the
+   heading, the duration figure, the lit half of the rail, and whatever the
+   pointer is currently touching.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* ── THE MASK ──────────────────────────────────────────────────────────────
+   A line that slides up out of a hard edge. The outer box clips; the inner
+   box is what the timeline moves. `padding-bottom` on the outer box is not
+   decoration — descenders and the italic serif's overshoot both sit below the
+   baseline, and a mask trimmed to the line box shears them off. */
+.xp-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.xp-mask__inner {
+  display: block;
+}
+
+/* ── THE HEADING ───────────────────────────────────────────────────────── */
+
+.xp-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.xp-head__eyebrow {
+  position: relative;
+  z-index: 1;
+}
+
+.xp-head__title {
+  position: relative;
+  z-index: 1;
+  max-width: 18ch;
+  font-family: var(--font-sans);
+  font-size: var(--xp-display);
+  /* 600 is the weight this system reserves for its two giant wordmarks and
+     its uppercase micro-labels. At this size it is the second of those cases:
+     500 at 100px reads as under-set beside the italic serif it sits with. */
+  font-weight: 600;
+  line-height: 0.92;
+  letter-spacing: var(--tr-display);
+  color: var(--ink);
+  text-wrap: balance;
+
+  .accent-word {
+    /* The serif's cap height runs smaller than Inter Tight's at the same
+       nominal size, so it is nudged up to sit on the same optical line. */
+    font-size: 1.04em;
+    letter-spacing: -0.02em;
+  }
+}
+
+.xp-head__rule {
+  width: min(100%, 34rem);
+  height: 2px;
+  background: linear-gradient(to right, var(--xp-accent), rgb(255 210 26 / 0));
+  transform-origin: left center;
+}
+
+/* The poster arrow. Behind the heading rather than beside it: at 1440px the
+   heading's longest line stops well short of the right edge and this fills
+   the hole, and at phone widths it is clipped by the slab and reads as a
+   corner mark instead of being hidden entirely. */
+.xp-head__arrow {
+  position: absolute;
+  z-index: 0;
+  top: -1.5rem;
+  right: -2rem;
+  width: clamp(7rem, 16vw, 13rem);
+  height: auto;
+  color: var(--ink-10);
+  pointer-events: none;
+
+  @media (max-width: 767px) {
+    top: -0.75rem;
+    right: -1.25rem;
+    width: 5.5rem;
+  }
+
+  /* Below 480px there is no room for it that is not already occupied by the
+     eyebrow or the headline, and a watermark behind both is clutter rather
+     than decoration. */
+  @media (max-width: 479px) {
+    display: none;
+  }
+}
+
+/* ── THE STATISTICS ────────────────────────────────────────────────────── */
+
+.xp-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 3rem);
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  padding-top: clamp(1.75rem, 3vw, 2.5rem);
+  border-top: 1px solid var(--rule);
+
+  /* Three columns hold down to 480px because the figures are short — `02`,
+     `2024`, and a four-part duration that wraps to two lines of its own. At
+     the very bottom the duration gets the full width and the other two share
+     the row under it. */
+  @media (max-width: 479px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    .xp-stat--accent {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.xp-stat {
+  display: flex;
+  /* The pair is written dt-then-dd, as the spec requires, and reversed here
+     so the figure leads. Source order stays correct for assistive tech. */
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.xp-stat__value {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 0.35em;
+  font-family: var(--font-sans);
+  font-size: var(--xp-stat-size);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: var(--tr-display);
+  color: var(--ink);
+
+}
+
+/* The duration's four runs, held on one baseline. Scoped to its own class
+   rather than `.xp-stat__value > span`, which would also catch the
+   visually-hidden label and the masked year beside it. */
+.xp-stat__group {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 0.3em;
+}
+
+.xp-stat__num {
+  /* `tabular-nums` is what stops the whole row jittering sideways while a
+     counter runs: proportional digits are different widths, so every frame
+     of 0 -> 10 would re-lay-out the label beside it. */
+  font-variant-numeric: tabular-nums;
+}
+
+.xp-stat__unit {
+  font-size: 0.32em;
+  font-weight: 500;
+  letter-spacing: var(--tr-flat);
+  text-transform: uppercase;
+  color: var(--ink-50);
+}
+
+.xp-stat__label {
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  line-height: var(--lh-mono);
+  letter-spacing: var(--tr-flat);
+  text-transform: uppercase;
+  color: var(--xp-muted);
+}
+
+.xp-stat--accent {
+  .xp-stat__value {
+    color: var(--xp-accent);
+  }
+
+  .xp-stat__unit {
+    color: rgb(255 210 26 / 0.55);
+  }
+}
+
+/* ── THE RAIL ──────────────────────────────────────────────────────────── */
+
+.xp-timeline {
+  position: relative;
+  margin-top: clamp(3rem, 6vw, 5.5rem);
+}
+
+.xp-timeline__rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--xp-rail) / 2);
+  width: 1px;
+  transform: translateX(-50%);
+  /* Faded at both ends, so the line arrives and leaves rather than starting
+     dead above the first dot and stopping dead below the last. */
+  mask-image: linear-gradient(to bottom, transparent, #000 2.5rem, #000 calc(100% - 5rem), transparent);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 2.5rem,
+    #000 calc(100% - 5rem),
+    transparent
+  );
+}
+
+.xp-timeline__track {
+  position: absolute;
+  inset: 0;
+  background: var(--rule);
+}
+
+/* Scrubbed by `useTimelineProgress`. It rests at full height so that with no
+   JavaScript, or under reduced motion, the rail is a finished graphic rather
+   than an empty groove. */
+.xp-timeline__fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--xp-accent), rgb(255 210 26 / 0.35));
+  transform-origin: top center;
+}
+
+.xp-timeline__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.xp-timeline__item {
+  display: grid;
+  grid-template-columns: var(--xp-rail) minmax(0, 1fr);
+  gap: 0 clamp(0.75rem, 2vw, 2rem);
+
+  + .xp-timeline__item {
+    margin-top: clamp(2.5rem, 5vw, 5rem);
+  }
+}
+
+/* ── THE MILESTONE ─────────────────────────────────────────────────────── */
+
+.xp-milestone {
+  position: relative;
+  grid-column: 1;
+  justify-self: center;
+  align-self: start;
+  /* Lines the dot up with the panel's index chip rather than with the panel's
+     top edge, which is a rem of padding above it. */
+  margin-top: clamp(1.4rem, 2.5vw, 2.4rem);
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.xp-milestone__halo {
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 210 26 / 0.22), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.xp-milestone__ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--rule-strong);
+  border-radius: 50%;
+  /* Painted, not transparent: the rail line runs underneath and would
+     otherwise bisect the dot. */
+  background: var(--xp-bg);
+  transition: border-color 0.5s ease, transform 0.5s var(--ease-out-quint);
+}
+
+.xp-milestone__dot {
+  position: relative;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--ink-35);
+  transition: background-color 0.5s ease, transform 0.5s var(--ease-out-quint);
+}
+
+.xp-milestone__index {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  line-height: 1;
+  letter-spacing: var(--tr-flat);
+  color: var(--ink-35);
+  transition: color 0.5s ease;
+}
+
+/* Lit by `useTimelineProgress` as the dot reaches the fold. Additive — the
+   unlit dot is already a finished graphic, so nothing is missing if this
+   never arrives. */
+.xp-milestone[data-active] {
+  .xp-milestone__halo {
+    opacity: 1;
+  }
+
+  .xp-milestone__ring {
+    border-color: var(--xp-accent);
+    transform: scale(1.12);
+  }
+
+  .xp-milestone__dot {
+    background: var(--xp-accent);
+    transform: scale(1.15);
+  }
+
+  .xp-milestone__index {
+    color: var(--ink-65);
+  }
+}
+
+/* The running role keeps a slow breath on its halo. One element, one
+   compositor-only property, and it stops the moment the section leaves the
+   viewport because the whole slab is off-screen. */
+.xp-milestone[data-current][data-active] .xp-milestone__halo {
+  animation: xp-pulse 2.6s var(--ease-out-quart) infinite;
+}
+
+@keyframes xp-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* ── THE COMPANY PANEL ─────────────────────────────────────────────────── */
+
+.xp-panel {
+  position: relative;
+  grid-column: 2;
+  padding: clamp(1.4rem, 3vw, 2.75rem);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  background: var(--paper-card);
+  overflow: clip;
+  transition: border-color var(--t-fast) ease, background-color var(--t-fast) ease;
+
+  /* The accent underline, drawn on the panel's own bottom edge rather than as
+     a border — a border cannot be scaled, and this has to wipe in. */
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--xp-accent), rgb(255 210 26 / 0));
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--t-mid) var(--ease-out-quint);
+  }
+
+  &:hover {
+    border-color: rgb(255 210 26 / 0.35);
+    background: var(--paper-sunk);
+
+    &::after {
+      transform: scaleX(1);
+    }
+  }
+}
+
+/* The oversized outlined number. Outlined rather than filled: a solid 160px
+   glyph behind body copy is a contrast problem however low its alpha, and the
+   stroke gives the same weight with none of the fill. */
+.xp-panel__ghost {
+  position: absolute;
+  top: -0.18em;
+  right: 0.06em;
+  z-index: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(7rem, 16vw, 15rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: var(--tr-display);
+  color: transparent;
+  -webkit-text-stroke: 1px var(--rule);
+  pointer-events: none;
+  user-select: none;
+  /* `translate`, not `transform`. This element carries `data-xp-drift`, so the
+     pointer layer owns its inline `transform` from the first frame the cursor
+     is in the section — a hover rule on the same property would be overwritten
+     by the next frame and never read. The independent `translate` property
+     composes with it instead of fighting it, which is the whole reason it
+     exists. The same applies to the technology labels below. */
+  transition: translate var(--t-slow) var(--ease-out-quint);
+}
+
+/* The hover spotlight: a wash anchored to the panel's leading edge. Not
+   cursor-tracked — that is the section's single shared subscription's job,
+   and a second one per panel is exactly what the brief rules out. */
+.xp-panel__spot {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    60% 120% at 0% 0%,
+    rgb(255 210 26 / 0.08),
+    transparent 70%
+  );
+  transition: opacity var(--t-mid) ease;
+}
+
+.xp-panel:hover .xp-panel__spot {
+  opacity: 1;
+}
+
+.xp-panel__glyph {
+  position: absolute;
+  z-index: 0;
+  right: clamp(1rem, 3vw, 2.5rem);
+  bottom: clamp(1rem, 3vw, 2.25rem);
+  width: clamp(6rem, 11vw, 10rem);
+  height: auto;
+  color: var(--ink-10);
+  pointer-events: none;
+
+  /* The brief asks for the decorative layer to thin out below the desktop
+     breakpoints, and this is the element that would otherwise end up directly
+     behind the responsibility list on a tablet. */
+  @media (max-width: 1023px) {
+    display: none;
+  }
+}
+
+.xp-panel__body {
+  position: relative;
+  z-index: 1;
+}
+
+.xp-panel__top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin-bottom: clamp(0.75rem, 1.5vw, 1.1rem);
+}
+
+.xp-panel__index {
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  line-height: var(--lh-mono);
+  letter-spacing: var(--tr-flat);
+  color: var(--ink-50);
+}
+
+.xp-panel__now {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  height: var(--chip-h);
+  padding: 0 0.7rem;
+  border: 1px solid rgb(255 210 26 / 0.35);
+  border-radius: var(--r);
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  line-height: var(--lh-mono);
+  letter-spacing: var(--tr-flat);
+  text-transform: uppercase;
+  color: var(--xp-accent);
+}
+
+.xp-panel__pulse {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--xp-accent);
+  animation: xp-dot 2s ease-in-out infinite;
+}
+
+@keyframes xp-dot {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgb(255 210 26 / 0.45);
+  }
+
+  70% {
+    opacity: 0.55;
+    box-shadow: 0 0 0 0.45rem rgb(255 210 26 / 0);
+  }
+}
+
+.xp-panel__company {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  /* The brief's "large company names". This is the section's third type
+     scale, sitting between the statistics and body copy. */
+  font-size: clamp(1.6rem, 0.9rem + 2.6vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: var(--tr-head);
+  color: var(--ink);
+}
+
+.xp-panel__company-text {
+  transition: transform var(--t-mid) var(--ease-out-quint);
+}
+
+.xp-panel__arrow {
+  flex: none;
+  color: var(--ink-35);
+  opacity: 0;
+  transform: translate(-6px, 6px);
+  transition: opacity var(--t-mid) ease, transform var(--t-mid) var(--ease-out-quint),
+    color var(--t-fast) ease;
+}
+
+.xp-panel:hover {
+  .xp-panel__company-text {
+    transform: translateX(8px);
+  }
+
+  .xp-panel__arrow {
+    opacity: 1;
+    color: var(--xp-accent);
+    transform: translate(0, 0);
+  }
+
+  .xp-panel__ghost {
+    translate: -14px 8px;
+  }
+}
+
+.xp-panel__role {
+  margin-top: 0.5rem;
+  font-size: var(--t-lead);
+  line-height: var(--lh-lead);
+  letter-spacing: var(--tr-ui);
+  color: var(--ink-75);
+}
+
+.xp-panel__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  list-style: none;
+  margin-top: clamp(1rem, 2vw, 1.4rem);
+  padding-top: clamp(1rem, 2vw, 1.4rem);
+  border-top: 1px solid var(--rule);
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    font-family: var(--font-mono);
+    font-size: var(--t-mono);
+    line-height: var(--lh-mono);
+    letter-spacing: var(--tr-flat);
+    color: var(--ink-65);
+  }
+
+  svg {
+    flex: none;
+    width: 0.95rem;
+    height: 0.95rem;
+    color: var(--ink-35);
+  }
+}
+
+/* ── THE TECHNOLOGY LABELS ─────────────────────────────────────────────── */
+
+.xp-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin-top: clamp(1.1rem, 2vw, 1.6rem);
+}
+
+.xp-tech__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  height: var(--ctl-h);
+  padding: 0 0.7rem;
+  /* Outlined, never filled. A dozen coloured badges per panel is the fastest
+     way to make an editorial layout look like a CV template. */
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  line-height: var(--lh-mono);
+  letter-spacing: var(--tr-flat);
+  color: var(--ink-65);
+  white-space: nowrap;
+  transition: border-color var(--t-fast) ease, color var(--t-fast) ease,
+    translate var(--t-fast) var(--ease-out-quint);
+
+  &:hover {
+    border-color: var(--xp-accent);
+    color: var(--ink);
+    translate: 0 -3px;
+  }
+}
+
+.xp-tech__icon {
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  color: var(--ink-45);
+  transition: color var(--t-fast) ease;
+}
+
+.xp-tech__item:hover .xp-tech__icon {
+  color: var(--xp-accent);
+}
+
+/* ── THE RESPONSIBILITIES ──────────────────────────────────────────────── */
+
+.xp-panel__points {
+  list-style: none;
+  display: grid;
+  /* No `gap`: a collapsed row still contributes its share of a grid gap, so
+     the spacing has to live inside each row where the clip can take it. */
+  gap: 0;
+  margin-top: clamp(1.25rem, 2.5vw, 1.75rem);
+  max-width: 62ch;
+}
+
+.xp-panel__point {
+  display: grid;
+  grid-template-rows: 1fr;
+
+  > span {
+    display: block;
+    overflow: hidden;
+    position: relative;
+    padding-left: 1.15em;
+    font-size: var(--t-body);
+    line-height: var(--lh-body);
+    letter-spacing: var(--tr-ui);
+    color: var(--ink-65);
+  }
+
+  /* The gap under each row is a spacer block INSIDE the clipped box, not
+     padding on it. Padding lives outside the content box and survives the
+     `0fr` clip, so as `padding-bottom` this left every collapsed row 11px
+     tall — four of them put 44px of dead space under the preview, exactly
+     the "unnecessary empty space" the brief asks to be rid of. */
+  > span::after {
+    content: '';
+    display: block;
+    height: 0.7rem;
+  }
+
+  /* A hairline tick rather than a bullet, matching every other list on the
+     site. Yellow, because this is the one list in the section that has a
+     reason to be marked. */
+  > span::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.68em;
+    width: 0.55em;
+    height: 1px;
+    background: var(--ink-35);
+  }
+
+  /* Everything past the preview. `0fr -> 1fr` rather than a measured height:
+     measured heights are what produce the jump at the end of an accordion,
+     and they are wrong the moment a line rewraps at a different width. */
+  &[data-extra] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows var(--t-mid) var(--ease-out-quint),
+      opacity var(--t-fast) ease;
+  }
+}
+
+.xp-panel--open .xp-panel__point[data-extra] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  /* The staggered reveal, as a per-row delay. `--i` is the row's position
+     among the hidden ones, set in the markup. */
+  transition-delay: calc(var(--i, 0) * 55ms);
+
+  > span::before {
+    background: var(--xp-accent);
+  }
+}
+
+/* ── THE EXPLORE ACTION ────────────────────────────────────────────────── */
+
+.xp-panel__explore-wrap {
+  margin-top: clamp(1.1rem, 2vw, 1.5rem);
+}
+
+.xp-panel__explore {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: var(--t-btn);
+  font-weight: 500;
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tr-ui);
+  color: var(--ink);
+  transition: color var(--t-fast) ease;
+
+  > span:first-child {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45em;
+  }
+
+  &:hover {
+    color: var(--xp-accent);
+  }
+}
+
+.xp-panel__count {
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  letter-spacing: var(--tr-flat);
+  color: var(--ink-45);
+}
+
+.xp-panel__explore-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--chip-h);
+  height: var(--chip-h);
+  flex: none;
+  border-radius: var(--r);
+  background: var(--ink-06);
+  color: var(--ink);
+  transition: background-color var(--t-fast) ease, color var(--t-fast) ease;
+}
+
+.xp-panel__explore:hover .xp-panel__explore-icon {
+  background: var(--ink-10);
+}
+
+/* Open is the one state that inverts, matching `.btn--primary` and the toggle
+   the old accordion row used.
+
+   The rotation is on the GLYPH, not on the box. Rotating the box turns the
+   section's one square control into a diamond — a shape this system does not
+   have anywhere — while rotating the plus inside it turns it into a cross,
+   which is what the gesture was always meant to say. */
+.xp-panel--open .xp-panel__explore-icon {
+  background: var(--xp-accent);
+  color: var(--accent-ink);
+}
+
+.xp-panel__explore-icon svg {
+  transition: transform var(--t-mid) var(--ease-out-quint);
+}
+
+.xp-panel--open .xp-panel__explore-icon svg {
+  transform: rotate(135deg);
+}
+
+/* ── THE CLOSING BLOCK ─────────────────────────────────────────────────── */
+
+.xp-closing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  margin-top: clamp(3rem, 6vw, 5.5rem);
+  padding-top: clamp(2rem, 4vw, 3rem);
+  border-top: 1px solid var(--rule);
+
+  @media (max-width: 767px) {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.xp-closing__title {
+  font-family: var(--font-sans);
+  font-size: clamp(1.75rem, 1rem + 2.6vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: var(--tr-head);
+  color: var(--ink);
+}
+
+.xp-closing__sub {
+  margin-top: 0.85rem;
+  max-width: 44ch;
+  font-size: var(--t-lead);
+  line-height: var(--lh-lead);
+  color: var(--ink-65);
+}
+
+.xp-closing__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: clamp(1.5rem, 3vw, 2rem);
+}
+
+.xp-closing__download-icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  transition: transform var(--t-mid) var(--ease-out-quint);
+}
+
+.xp-closing__resume:hover .xp-closing__download-icon {
+  transform: translateY(2px);
+}
+
+/* The arrow into Contact. A real link, sized as a graphic. */
+.xp-closing__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(4.5rem, 9vw, 7.5rem);
+  aspect-ratio: 1;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  color: var(--ink-50);
+  transition: color var(--t-fast) ease, border-color var(--t-fast) ease,
+    background-color var(--t-fast) ease;
+
+  svg {
+    width: 45%;
+    height: 45%;
+    transition: transform var(--t-mid) var(--ease-out-quint);
+  }
+
+  &:hover {
+    color: var(--accent-ink);
+    border-color: var(--xp-accent);
+    background: var(--xp-accent);
+
+    svg {
+      transform: translate(3px, 3px);
+    }
+  }
+
+  @media (max-width: 767px) {
+    width: 4rem;
+  }
+}
+
+/* ── RESPONSIVE COMPOSITION ────────────────────────────────────────────── */
+
+/* The asymmetry the brief asks for on large desktops, and the one place it is
+   safe to introduce: the rail stays exactly where it is, and only the panels
+   move. Every even panel is indented and its decorative layer mirrors, so the
+   two roles read as a composition rather than as two copies of one row. */
+@media (min-width: 1280px) {
+  .xp-timeline__item:nth-child(even) .xp-panel {
+    margin-left: 7%;
+  }
+
+  /* Only the ghost number mirrors. The glyph deliberately does not: it is
+     anchored to the panel's bottom corner, and on the left that is where the
+     Explore control sits — a decorative drawing laid over the one clickable
+     thing in the panel. */
+  .xp-timeline__item:nth-child(even) .xp-panel__ghost {
+    right: auto;
+    left: 0.06em;
+  }
+
+  .xp-timeline__item:nth-child(even) .xp-panel__spot {
+    background: radial-gradient(60% 120% at 100% 0%, rgb(255 210 26 / 0.08), transparent 70%);
+  }
+
+  .xp-timeline__item:nth-child(even) .xp-panel:hover .xp-panel__ghost {
+    translate: 14px 8px;
+  }
+}
+
+@media (max-width: 767px) {
+  /* The rail moves to the page's left edge and the panel loses its box: at
+     375px a bordered card inside a rail column leaves about 280px of text
+     column, and the border is costing more than it gives. */
+  .xp-panel {
+    padding: 0 0 1.5rem;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+
+    &:hover {
+      background: transparent;
+      border: none;
+    }
+  }
+
+  .xp-panel__ghost {
+    top: -0.3em;
+    right: -0.1em;
+    font-size: 6.5rem;
+  }
+
+  .xp-panel__company-text,
+  .xp-panel__ghost {
+    /* Hover states are unreachable on a touch device, and a transform left
+       half-applied by a tap that registered as a hover is the usual way they
+       get stuck. */
+    transition: none;
+  }
+
+  .xp-panel:hover .xp-panel__company-text {
+    transform: none;
+  }
+
+  .xp-panel__arrow {
+    display: none;
+  }
+}
+
+/* ── REDUCED MOTION ────────────────────────────────────────────────────── */
+
+/* The GSAP layer already stands down under this query — `matchMedia` simply
+   never matches, so the markup renders at rest. What is left is the CSS: two
+   infinite loops, and the transitions on the disclosure. The disclosure keeps
+   working, it just arrives instantly. */
+@media (prefers-reduced-motion: reduce) {
+  .xp-milestone[data-current][data-active] .xp-milestone__halo,
+  .xp-panel__pulse {
+    animation: none;
+  }
+
+  .xp-panel__point[data-extra],
+  .xp-panel--open .xp-panel__point[data-extra],
+  .xp-panel__company-text,
+  .xp-panel__ghost,
+  .xp-panel__arrow,
+  .xp-tech__item,
+  .xp-panel__explore-icon svg,
+  .xp-closing__arrow svg {
+    transition-duration: 0.01ms;
+    transition-delay: 0s;
+  }
+}
+
+/* ── the touch floor ───────────────────────────────────────────────────────
+   The control that expands a company's responsibilities. It is a text button
+   with no box of its own — 28px tall on a phone — and it is the one thing in
+   this section that has to be pressed for the rest of it to be readable. The
+   label and the arrow keep their size; the row gets the area. See the note at
+   the touch floor in main.scss for why this is a pointer query and not a
+   width, and why it is in this file rather than that one. */
+@media (pointer: coarse) {
+  .xp-panel__explore {
+    min-height: 44px;
+  }
+}

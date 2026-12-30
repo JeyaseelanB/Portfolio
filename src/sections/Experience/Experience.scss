@@ -1,53 +1,207 @@
+/* Author: Jeyaseelan B */
+
+/* ──────────────────────────────────────────────────────────────────────────
+   The Experience slab.
+
+   The brief names six colours for this section. Rather than stand a second
+   palette up beside the one the site already has, they are declared here as
+   the section's tokens and the page's dark set-piece token is re-pointed at
+   them — which is all it takes, because the two systems very nearly agree
+   already:
+
+     --experience-accent  #FFD21A  is the site's --accent, exactly.
+     --experience-border  #2C2C2C  is the tone ladder's --rule (white at 12%)
+                                   composited over #111111, to within a shade.
+     --experience-surface #191919  is --paper-card (white at 4%) over #111111,
+                                   likewise.
+
+   So the only real change the brief asks for is the ground: the page's dark
+   slab is a warm red-black (#100607) and this section wants a neutral
+   charcoal. Setting `--dark-slab` is the whole of it, and every token in the
+   `[data-tone="dark"]` ladder — ink, rules, chips, the header's inversion —
+   re-resolves onto the new ground with nothing else to keep in sync.
+   ────────────────────────────────────────────────────────────────────────── */
+
 .experience {
-  /* full-bleed inverted block, like the reference's services section */
-  background: var(--accent);
-  color: #e2e1e1;
-  padding: 4.5rem 0 7rem;
+  /* The brief's palette, under its own names so a reader can find them. */
+  --xp-bg: #111111;
+  --xp-text: #fafafa;
+  --xp-accent: var(--accent);
+  --xp-muted: #999999;
+  --xp-border: #2c2c2c;
+  --xp-surface: #191919;
 
-  --exp-fg: #e2e1e1;
-  --exp-dim: rgba(226, 225, 225, 0.72);
-  --exp-muted: rgba(226, 225, 225, 0.45);
-  --exp-border: rgba(226, 225, 225, 0.35);
-  --exp-hover: rgba(226, 225, 225, 0.06);
-  --exp-accent: #e2e1e1;
-  --exp-bg: var(--accent);
+  /* Re-point the page's dark set-piece at the neutral charcoal. */
+  --dark-slab: var(--xp-bg);
 
-  @media (max-width: 768px) {
-    padding: 4.5rem 0;
-  }
+  /* The colour of the page BELOW this section, which the exit band fades
+     into. It can be read here because `data-tone="dark"` is on the inner
+     slab — at this level `--paper` is still the light page token. */
+  --xp-exit: var(--paper);
 
-  .section-label,
-  .section-label::before,
-  .section-label::after {
-    color: #e2e1e1;
-    opacity: 0.75;
-  }
+  /* Width of the timeline's rail column. Every milestone centres in it and
+     the rail line sits down its middle, so one number moves both. */
+  --xp-rail: clamp(2.25rem, 6vw, 4.5rem);
 
-  .section-title {
-    color: #e2e1e1;
-  }
+  /* The two oversized type scales. Both land on a readable line at 320px and
+     a poster line at 1440px; above that they stop growing, because a headline
+     that keeps scaling on a 2560px monitor stops being a headline. */
+  --xp-display: clamp(2.25rem, 1.1rem + 5.6vw, 6.25rem);
+  --xp-stat-size: clamp(2.5rem, 1.4rem + 4.8vw, 5rem);
 
-  /* heading pins while the rows scroll past, echoing the reference's
-     sticky services block */
-  &__header {
-    position: sticky;
-    top: 5.5rem;
-    z-index: 2;
-    border-bottom-color: rgba(226, 225, 225, 0.35);
-    background: transparent;
+  position: relative;
+  /* Its own stacking context, so the decorative layer below can never climb
+     over the header or the page grain. */
+  isolation: isolate;
+}
 
-    @media (max-width: 768px) {
-      position: static;
-    }
-  }
+.experience__slab {
+  position: relative;
+  background: var(--xp-bg);
+  color: var(--ink);
+  padding: clamp(3.5rem, 7vw, 7rem) 0 clamp(3rem, 5vw, 5rem);
 
-  &__grid {
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid rgba(226, 225, 225, 0.35);
+  /* `clip`, not `hidden`. Both contain the oversized numbers and the orbits,
+     but `hidden` also makes this a scroll container for every `position:
+     sticky` descendant — the bug that silently broke the Projects rail when
+     it was set on `body`. */
+  overflow: clip;
+
+  /* The dark ladder's --ink is pure white; the brief asks for #FAFAFA. One
+     override, rather than a second colour system. */
+  --ink: var(--xp-text);
+}
+
+/* ── THE GRAIN ─────────────────────────────────────────────────────────────
+   The page's own grain (`.app::after`) is `mix-blend-mode: multiply`, which
+   is correct over a light page and all but invisible over #111111 — multiply
+   can only darken, and there is nothing left to darken. This is the same
+   rasterised noise tile composited the other way, so the charcoal reads as a
+   surface rather than as flat screen black. */
+.experience__slab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+/* ── THE DECORATIVE LAYER ──────────────────────────────────────────────────
+   One absolutely positioned, pointer-inert box holding everything graphical
+   that is not content: a thin column grid, two orbital rules and the
+   cursor-following wash. Nothing in here is a component and nothing in here
+   re-renders — the orbits are moved by the section's single pointer
+   subscription and the wash by two custom properties it writes. */
+.experience__deco {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: clip;
+}
+
+.experience__grid-lines {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--rule) 0 1px,
+    transparent 1px,
+    transparent 12.5%
+  );
+  opacity: 0.45;
+  /* Faded at both ends so the columns read as a watermark rather than as a
+     table the content is supposed to line up with. */
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 62%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 62%, transparent);
+
+  @media (max-width: 767px) {
+    /* Four columns instead of eight. The stops are percentages of the
+       background box, so doubling the box doubles the column width; at phone
+       widths the eight-column version is a 40px stripe pattern sitting
+       directly behind body copy. */
+    background-size: 200% 100%;
   }
 }
 
-[data-theme='dark'] .experience {
-  background: var(--accent-deep);
+.experience__orbit {
+  position: absolute;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  opacity: 0.6;
+
+  &--a {
+    width: clamp(18rem, 30vw, 34rem);
+    aspect-ratio: 1;
+    top: 6%;
+    right: -9rem;
+  }
+
+  &--b {
+    width: clamp(12rem, 22vw, 24rem);
+    aspect-ratio: 1;
+    bottom: 16%;
+    left: -7rem;
+  }
+
+  /* The brief asks for fewer decorative elements on a tablet and none of this
+     movement on a phone; the orbits are the first thing to go. */
+  @media (max-width: 1023px) {
+    &--b {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    display: none;
+  }
+}
+
+/* The cursor-following spotlight. `--xp-mx` / `--xp-my` are written by
+   `useExperiencePointer` in px relative to the section, and `--xp-on` is the
+   same hook's near/far latch — so this whole effect costs two custom property
+   writes per frame and no React work at all. It is unset until the pointer
+   arrives, which is what the fallbacks are for. */
+.experience__spotlight {
+  position: absolute;
+  inset: 0;
+  opacity: var(--xp-on, 0);
+  transition: opacity 0.6s ease;
+  background: radial-gradient(
+    420px circle at var(--xp-mx, 50%) var(--xp-my, 50%),
+    rgb(255 210 26 / 0.07),
+    transparent 68%
+  );
+}
+
+.experience__inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── THE HAND-OFF ─────────────────────────────────────────────────────────
+   Contact is a light section and this is a dark one, and the brief asks for
+   the seam between them to disappear. A band of pure gradient does it.
+
+   It sits OUTSIDE the `data-tone="dark"` slab deliberately. The header picks
+   its own colour by hit-testing whatever is under it and inverting inside a
+   dark subtree; with this band inside the slab the bar would paint itself
+   white while sitting on a nearly white gradient, and vanish. */
+.experience__exit {
+  height: clamp(3rem, 6vw, 5rem);
+  background: linear-gradient(to bottom, var(--xp-bg), var(--xp-exit));
+}
+
+/* The noise tile is texture, not motion, so reduced motion has no opinion
+   about it — but a forced-colours mode exists precisely to remove overlays
+   compositing against a reader's chosen background. */
+@media (forced-colors: active) {
+  .experience__slab::before,
+  .experience__deco {
+    display: none;
+  }
 }

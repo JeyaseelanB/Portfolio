@@ -1,245 +1,322 @@
 /* Author: Jeyaseelan B */
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import {
-  motion,
-  MotionConfig,
-  useMotionValueEvent,
-  useScroll,
-  useTransform,
-} from 'framer-motion';
+import { Fragment, useRef, type ReactNode } from 'react';
+import Link from 'next/link';
+import { LuArrowDownToLine, LuArrowUpRight } from 'react-icons/lu';
+import HeroBackdrop from './HeroBackdrop';
+import HeroPortrait from './HeroPortrait';
+import HeroMarquee from './HeroMarquee';
+import { useHeroEntrance } from './useHeroEntrance';
+import { useHeroScrollTransition } from './useHeroScrollTransition';
+import MagneticButton from '../../Components/animations/MagneticButton';
+import CursorSpotlight from '../../Components/animations/CursorSpotlight';
+import { useSectionNav } from '../../lib/sectionNav';
+import { downloadResume } from '../../lib/resume';
 import { scrollToSection } from '../../lib/scroll';
-import { usePrefersReducedMotion, useIsDesktop } from '../../lib/scrollMotion';
-import HeroShardPiece, { type ShardDirection } from './HeroShardPiece';
-import { HeroAtmosphere, HeroPlateFace } from './HeroPlateLayers';
-import HeroContent from './HeroContent';
-import { getPanelGeometry } from './shardGeometry';
+import {
+  AVAILABILITY_LABEL,
+  HERO,
+  HERO_HEADLINE,
+  HERO_HEADLINE_TEXT,
+  HERO_STATS,
+  OPEN_TO_OPPORTUNITIES,
+  RESUME_FILENAME,
+  RESUME_PATH,
+  SOCIAL_LINKS,
+} from '../../data/portfolio';
 import './Hero.scss';
 
-// one outward drift/tumble per steel panel, aimed roughly away from the
-// card's centre so each plate falls off in the direction it already sits —
-// tumbling on all three axes rather than swinging on a hinge, so it reads as
-// a solid piece of debris, not a flat cutout sliding sideways
-const PIECE_DIRECTIONS: ShardDirection[] = [
-  { x: -170, y: -70, rotateZ: -18, rotateX: 16, rotateY: -22 }, // upper-left
-  { x: -20, y: -185, rotateZ: 11, rotateX: -22, rotateY: 14 }, // central wedge
-  { x: 185, y: -110, rotateZ: 21, rotateX: 18, rotateY: 26 }, // right panel
-  { x: -150, y: 135, rotateZ: -22, rotateX: -16, rotateY: -18 }, // lower-left
-  { x: -10, y: 190, rotateZ: 9, rotateX: 22, rotateY: 10 }, // lower-centre
-  { x: 175, y: 150, rotateZ: -13, rotateX: -19, rotateY: 20 }, // lower-right
-];
+/** Where the scroll cue goes, and where "Explore My Work" goes. */
+const NEXT_SECTION = 'about';
+const WORK_SECTION = 'work';
 
 /**
- * The cinematic hero plate: a rounded landscape card of six machined steel
- * panels laid over the portrait and the smoke, with the copy column sitting
- * on top of the whole thing.
+ * The three technologies lifted out of the description.
  *
- * Two clocks run here. On load the copy writes itself in — eyebrow and role
- * wiping left to right, the name hinging up letter by letter, CTAs and
- * socials staggering in behind it — while the panel borders carry a glint
- * travelling endlessly along each seam. On scroll the plate comes apart:
- * every panel is its own clipped copy of the full visual stack, so at rest
- * they reconstruct the card exactly and on the way out they tumble off along
- * the seams already drawn on the steel.
+ * A list rather than three `<strong>` tags typed into the JSX, because the
+ * sentence itself lives in src/data/portfolio and having half of it there and
+ * half of it here is how the two end up saying different things. Longest
+ * first: "React.js" is not a prefix of anything here, but the rule costs
+ * nothing and makes the split order-independent.
+ */
+const EMPHASIS = ['TypeScript', 'React.js', 'Next.js'];
+
+/**
+ * Splits `text` on `terms` and wraps each hit in `<strong>`.
+ *
+ * The regular expression is built from the terms rather than written out, and
+ * every term is escaped before it goes in — ".js" would otherwise match any
+ * character followed by "js", which happens to be harmless for these three
+ * and would not be for the next one somebody adds.
+ */
+const emphasize = (text: string, terms: string[]): ReactNode[] => {
+  const escaped = terms.map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const pattern = new RegExp(`(${escaped.join('|')})`, 'g');
+  return text.split(pattern).map((part, index) =>
+    terms.includes(part) ? (
+      <strong key={`${part}-${index}`}>{part}</strong>
+    ) : (
+      <Fragment key={`t-${index}`}>{part}</Fragment>
+    )
+  );
+};
+
+/**
+ * The hero.
+ *
+ * A dark, asymmetric editorial spread: the copy column on the left under a
+ * three-line typographic headline, the portrait on the right standing in an
+ * orbital stage, and a band of hard facts across the foot. The whole first
+ * screen assembles itself once on load and then hands over to the page below
+ * on a scrubbed scroll.
+ *
+ * ── the files, and what each of them owns ───────────────────────────────
+ *   Hero.tsx                   this file: the markup, and nothing else
+ *   Hero.scss                  the palette, the grid and every control in it
+ *   HeroBackdrop.tsx/.scss     grid, arcs, outlined word, particles, lighting
+ *   HeroPortrait.tsx/.scss     the cutout, the disc, the rings, the band
+ *   HeroMarquee.tsx/.scss      the technology band
+ *   useHeroEntrance.ts         the opening timeline
+ *   entrance.scss              its from-state — imported by the hook, not here
+ *   useHeroScrollTransition.ts the exit
+ *
+ * ── four things in here are load-bearing ────────────────────────────────
+ *
+ *  1. `data-hero-phase` is never rendered by React. The entrance hook writes
+ *     it straight to the DOM, because a re-render mid-flight that reset it
+ *     would throw the running timeline back to its from-state.
+ *
+ *  2. `data-hero` is a space-separated TOKEN LIST, matched with `~=` by both
+ *     the hook and entrance.scss. `data-hero="rise cta"` means "arrives from
+ *     below" and "on the CTA beat" — one attribute, so the from-state and the
+ *     timing cannot disagree about which element is which.
+ *
+ *  3. Nothing here uses `data-reveal`. That system's observer fires on its
+ *     first callback for anything above the fold, which would have the
+ *     stylesheet revealing the hero while the timeline was still animating
+ *     it.
+ *
+ *  4. `data-tone="dark"` is what makes the navigation invert. Header.tsx
+ *     hit-tests the page under the bar and adopts the attribute it finds; no
+ *     part of this file talks to the header directly.
+ *
+ * The interactive layer — the portrait's drift, the magnetic buttons, the
+ * scroll-linked exit — is held off behind `interactive` until the entrance
+ * has finished and cleared its inline styles. Two systems writing transforms
+ * to one element is how a hero lands somewhere nobody chose.
  */
 const Hero = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const reducedMotion = usePrefersReducedMotion();
-  const isDesktop = useIsDesktop(901);
+  const heroRef = useRef<HTMLElement>(null);
+  const { hrefFor, onNavClick } = useSectionNav();
 
-  // the card is deliberately still under the cursor — the portrait and the
-  // atmosphere behind it used to counter-move on a spring-smoothed pointer,
-  // which read as the subject drifting away from the frame on hover. Scroll
-  // drives the panel shatter; the mouse drives nothing.
+  const phase = useHeroEntrance({ scope: heroRef });
+  const interactive = phase === 'done';
 
-  /* Shatter progress is measured against the *hero section*, not the card.
-     Tracking the card and ending at its centre ('center start') finished the
-     whole effect by scrollY 538 of a 1030px-tall hero, so the last ~490px of
-     the section was guaranteed to be empty: measured at scrollY 700 every
-     hero layer was already at opacity 0 and there was a 307px void between
-     the header and the About label below. Running 0->1 across the section's
-     own exit keeps something painted for as long as the hero still owns the
-     screen. The pieces are above the viewport top well before progress ends,
-     so nothing lingers behind the fixed glass navbar either. */
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  });
-  const contentOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.45, 0.72],
-    reducedMotion ? [1, 1, 1] : [1, 1, 0]
-  );
-  const contentY = useTransform(scrollYProgress, [0, 0.72], reducedMotion ? [0, 0] : [0, -24]);
-  const cueOpacity = useTransform(scrollYProgress, [0, 0.06], [1, 0]);
-
-  /* The exit the static plate takes when there is no shatter (see `shatter`
-     below). Transform and opacity only — one promoted layer sliding and
-     fading, which a phone composites without repainting anything, where the
-     shatter had it re-rasterising six clipped copies and six drop-shadows
-     every frame. */
-  const plateScale = useTransform(scrollYProgress, [0, 0.72], reducedMotion ? [1, 1] : [1, 0.9]);
-  const plateY = useTransform(scrollYProgress, [0, 0.72], reducedMotion ? [0, 0] : [0, -40]);
-  const plateOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.45, 0.72],
-    reducedMotion ? [1, 1, 1] : [1, 0.85, 0]
-  );
-
-  /* ---- the faded copy has to stop being clickable ----------------------
-     An opacity-0 element is still focusable and still takes clicks, so once
-     the copy column has faded out the five links in there (two CTAs and
-     three socials) would be a band of invisible hit targets over the section
-     below, and a keyboard user tabbing through them would get focus rings
-     they cannot see. `inert` takes the subtree out of the tab order and out
-     of hit testing in one attribute; pointerEvents is belt and braces for
-     browsers without it. */
-  const [copyLive, setCopyLive] = useState(true);
-  const copyLiveRef = useRef(true);
-
-  useMotionValueEvent(contentOpacity, 'change', (value) => {
-    const next = value > 0.05;
-    if (next !== copyLiveRef.current) {
-      copyLiveRef.current = next;
-      setCopyLive(next);
-    }
-  });
-
-  /* ---- the hero has to stop costing anything once it is off screen ------
-     Everything in here is painted continuously whether or not it is in
-     view: six shard layers promoted with `will-change: transform, opacity,
-     filter`, thirty-six animated SVG dashes travelling the panel seams,
-     twelve blurred smoke spans on infinite keyframes, and six copies of the
-     portrait each carrying a three-deep `drop-shadow()` stack. None of that
-     stops when you scroll to About — it keeps compositing behind every
-     other section on the page, which is what made scrolling the rest of the
-     site feel like it was dragging.
-
-     An IntersectionObserver flips one class on the section, and the
-     stylesheet does the rest: animations paused, promotions dropped, the
-     whole shatter taken out of painting. The 60% rootMargin means it idles
-     only once the hero is well clear of the viewport, so nothing is ever
-     caught mid-fade. */
-  const [onScreen, setOnScreen] = useState(true);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section || typeof IntersectionObserver === 'undefined') return undefined;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => setOnScreen(entry.isIntersecting),
-      { rootMargin: '60% 0px' }
-    );
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, []);
-
-  const { panels } = getPanelGeometry(isDesktop);
-
-  /* The plate shatters on desktop only.
-
-     A shard is not cheap: it is a full copy of the plate face — its own
-     portrait under a three-deep `drop-shadow()` rim light, its own 30-path
-     steel SVG with six animated seam glints — behind a clip-path, under a
-     scroll-driven `drop-shadow()` of its own that has to be re-rasterised
-     on every frame of the fall. Six of those is a fair price on a desktop
-     GPU for an effect that fills the screen.
-
-     On a phone it is not. Six portraits, 180 SVG paths and six animating
-     filters on a mobile GPU is what made the break stutter and tear instead
-     of fall, and the stacked layout made it worse: the drawn seams there are
-     scoped to the portrait band, so the shards were cutting the plate along
-     lines that only exist across the top third of it. Below 901px the plate
-     leaves as one piece instead — a single layer scaling, lifting and
-     fading on the compositor, which is the same scroll gesture reading as a
-     clean exit rather than a janky one.
-
-     `perPieceLight` follows the same split: with no shards to carry it, the
-     atmosphere is painted once at container level. */
-  const shatter = !reducedMotion && isDesktop;
-  const perPieceLight = shatter;
+  useHeroScrollTransition({ scope: heroRef, enabled: interactive });
 
   return (
-    /* reducedMotion="user" makes framer drop transform animation for visitors
-       who have asked for less of it, keeping opacity. Everything CSS-driven
-       in this section is already gated behind a media query and every scroll
-       transform behind usePrefersReducedMotion — but the entrance animations
-       were not, so the twelve-letter 3D hinge on the name and the
-       overshooting pop on the social discs still ran in full. One provider
-       covers HeroContent, HeroPortrait, HeroSocials and both CTAs. */
-    <MotionConfig reducedMotion="user">
-      <section
-        id="home"
-        ref={sectionRef}
-        className={`hero${onScreen ? '' : ' hero--idle'}`}
-        data-theme-section="dark"
-      >
-        <div className="hero__container">
-          {/* a flat sibling, never wrapped: a wrapper would open a stacking
-              context and cut these layers' mix-blend-mode off from the
-              backdrop they blend against */}
-          {perPieceLight ? null : <HeroAtmosphere />}
+    <section id="home" ref={heroRef} className="hero" data-tone="dark">
+      <HeroBackdrop />
 
-          <div className="hero__shatter" role="img" aria-label="Jeyaseelan B">
-            {shatter ? (
-              panels.map((poly, i) => (
-                <HeroShardPiece
-                  key={i}
-                  poly={poly}
-                  pieceId={i}
-                  direction={PIECE_DIRECTIONS[i]}
-                  scrollYProgress={scrollYProgress}
-                  reducedMotion={reducedMotion}
-                  ownLight={perPieceLight}
-                />
-              ))
-            ) : (
-              <motion.div
-                className="hero__plate-static"
-                style={{ scale: plateScale, y: plateY, opacity: plateOpacity }}
+      {/* The ambient wash that follows the cursor. It has to be a child of the
+          element it lights, and it is the first positioned child on purpose:
+          everything after it paints over it in document order, so the light
+          falls on the ground and never on the type or the face. It reads
+          `--spot-rgb` from the hero's palette, which is what makes it lime
+          here and yellow on the rest of the site. */}
+      <CursorSpotlight size={820} intensity={0.1} />
+
+      <div className="hero__inner container">
+        <div className="hero__grid">
+          <div className="hero__content">
+            <div className="hero__eyebrow-row">
+              <p className="hero__eyebrow">
+                {/* The rule is its own element rather than a ::before, because
+                    the entrance scales it in and a pseudo-element cannot be a
+                    GSAP target. */}
+                <span className="hero__eyebrow-rule" data-hero="erule" aria-hidden="true" />
+                <span data-hero="rise eyebrow">{HERO.eyebrow}</span>
+              </p>
+
+              {/* Rendered only when the data supports the claim — see
+                  OPEN_TO_OPPORTUNITIES in src/data/portfolio, which derives it
+                  from whether a role is currently running. */}
+              {OPEN_TO_OPPORTUNITIES ? (
+                <p className="hero__status" data-hero="rise status">
+                  <span className="hero__status-dot" aria-hidden="true" />
+                  {AVAILABILITY_LABEL}
+                </p>
+              ) : null}
+            </div>
+
+            {/* One accessible name for the whole heading. The visible lines
+                are split into masked blocks for the reveal, and one word is
+                drawn as an outline — neither changes what is announced, but
+                stating the sentence once removes any doubt about where the
+                line breaks land in the reading. */}
+            <h1 className="hero__headline" aria-label={HERO_HEADLINE_TEXT}>
+              {HERO_HEADLINE.map((line) => (
+                <span
+                  // The line's own words are its identity; the index is only a
+                  // tiebreak for a repeated line, which this headline has not
+                  // got and might one day.
+                  key={line.map((word) => word.text).join(' ')}
+                  className="hero__hl-line"
+                  aria-hidden="true"
+                >
+                  <span className="hero__hl-inner" data-hero="hline">
+                    {line.map((word, wordIndex) => (
+                      <span
+                        key={word.text}
+                        className={
+                          word.accent
+                            ? `hero__hl-word hero__hl-word--${word.accent}`
+                            : 'hero__hl-word'
+                        }
+                      >
+                        {/* The space belongs to the word that follows it, so
+                            the last word of a line never carries a trailing
+                            space into the mask's right edge. */}
+                        {wordIndex > 0 ? ' ' : null}
+                        {word.text}
+                      </span>
+                    ))}
+                  </span>
+                </span>
+              ))}
+            </h1>
+
+            <p className="hero__designation" data-hero="rise designation">
+              {/* Split on the slash so the separator can take the accent
+                  without the two roles becoming two strings in the data. */}
+              {HERO.designation.split(' / ').map((role, index) => (
+                <Fragment key={role}>
+                  {index > 0 ? <em aria-hidden="true">/</em> : null}
+                  <span>{role}</span>
+                </Fragment>
+              ))}
+            </p>
+
+            <p className="hero__description" data-hero="rise description">
+              {emphasize(HERO.description, EMPHASIS)}
+            </p>
+
+            <div className="hero__actions">
+              <MagneticButton
+                className="hero__cta-wrap"
+                strength={12}
+                textStrength={5}
+                radius={72}
+                disabled={!interactive}
               >
-                <HeroPlateFace glass={isDesktop} />
-              </motion.div>
-            )}
+                <Link
+                  href={hrefFor(WORK_SECTION)}
+                  className="hero__cta hero__cta--primary"
+                  data-hero="rise cta"
+                  onClick={(event) => onNavClick(WORK_SECTION, event)}
+                  data-cursor="button"
+                >
+                  <span className="hero__cta-label" data-magnetic-text>
+                    Explore My Work
+                    <LuArrowUpRight aria-hidden="true" />
+                  </span>
+                </Link>
+              </MagneticButton>
+
+              <MagneticButton
+                className="hero__cta-wrap"
+                strength={12}
+                textStrength={5}
+                radius={72}
+                disabled={!interactive}
+              >
+                <a
+                  href={RESUME_PATH}
+                  download={RESUME_FILENAME}
+                  className="hero__cta hero__cta--ghost"
+                  data-hero="rise cta"
+                  /* The download itself is shared with the header and with the
+                     Experience section's closing block — see src/lib/resume.ts
+                     for why it cannot just be the link. */
+                  onClick={downloadResume}
+                  title="Download resume (PDF)"
+                  data-cursor="button"
+                >
+                  <span className="hero__cta-label" data-magnetic-text>
+                    Download Resume
+                    <LuArrowDownToLine aria-hidden="true" />
+                  </span>
+                </a>
+              </MagneticButton>
+
+              {/* `role="list"` because `list-style: none` makes WebKit drop
+                  the list semantics entirely — VoiceOver would otherwise
+                  announce three loose links with no group boundary. */}
+              <ul className="hero__socials" role="list">
+                {SOCIAL_LINKS.map(({ Icon, href, label }) => (
+                  <li key={label} data-hero="rise social">
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hero__social"
+                      /* The icons carry no text, so the label IS the
+                         accessible name — and the same string is shown as a
+                         tooltip on hover, so sighted visitors get it too. */
+                      aria-label={label}
+                      data-cursor="button"
+                    >
+                      <Icon aria-hidden="true" />
+                      <span className="hero__social-tip" aria-hidden="true">
+                        {label}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
-          <motion.span
-            className="hero__legibility-scrim"
-            style={{ opacity: contentOpacity }}
-            aria-hidden="true"
-          />
-
-          <motion.div
-            className="hero__content"
-            inert={!copyLive}
-            style={{
-              opacity: contentOpacity,
-              y: contentY,
-              pointerEvents: copyLive ? 'auto' : 'none',
-            }}
-          >
-            <HeroContent
-              onExplore={() => scrollToSection('projects')}
-              onContact={() => scrollToSection('contact')}
-            />
-          </motion.div>
+          <HeroPortrait interactive={interactive} />
         </div>
 
-        {/* the plate only comes apart once you scroll, so it needs saying
-            that there is something to scroll to */}
-        <motion.span
-          className="hero__scroll-cue"
-          style={{ opacity: cueOpacity }}
-          aria-hidden="true"
-        >
-          <span className="hero__scroll-cue-label">Scroll</span>
-          <span className="hero__scroll-cue-rail">
-            <span className="hero__scroll-cue-dot" />
-          </span>
-        </motion.span>
-      </section>
-    </MotionConfig>
+        <div className="hero__foot">
+          <ul className="hero__stats" role="list">
+            {HERO_STATS.map(({ value, label }) => (
+              <li key={label} className="hero__stat" data-hero="rise stat">
+                <span className="hero__stat-value">{value}</span>
+                <span className="hero__stat-label">{label}</span>
+              </li>
+            ))}
+          </ul>
+
+          <HeroMarquee />
+        </div>
+      </div>
+
+      {/* A real <button>, not a decorative mark: it says "scroll" and it
+          scrolls — click it, or reach it with the keyboard and press Enter,
+          and the page travels to the next section. */}
+      <button
+        type="button"
+        className="hero__scroll"
+        data-hero="rise cue"
+        onClick={() => scrollToSection(NEXT_SECTION)}
+      >
+        <span className="hero__scroll-label">Scroll</span>
+        <span className="hero__scroll-rail" aria-hidden="true">
+          {/* Scaled by the hero's own scroll progress — the cue reports how
+              far through the first screen the visitor is while it fades. */}
+          <span className="hero__scroll-fill" />
+          <span className="hero__scroll-dot" />
+        </span>
+      </button>
+
+      {/* The dark-to-paper fade that hands over to About. Last, so it paints
+          over the foot band rather than under it. */}
+      <span className="hero__seam" aria-hidden="true" />
+    </section>
   );
 };
 

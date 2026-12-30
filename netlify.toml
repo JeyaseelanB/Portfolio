@@ -10,3 +10,17 @@
 
 [build.environment]
   NODE_VERSION = "20"
+
+# Next writes the generated social card to `out/opengraph-image` — a real PNG
+# with no file extension, because the metadata route is named for the URL
+# rather than the file. Netlify infers Content-Type from the extension, so
+# without this it goes out as application/octet-stream, and the scrapers that
+# fetch it (Facebook, LinkedIn, Slack, X) reject anything that is not served as
+# an image. Verified against the export: the file is a PNG by its magic bytes
+# and was being served as octet-stream.
+[[headers]]
+  for = "/opengraph-image"
+
+  [headers.values]
+    Content-Type = "image/png"
+    Cache-Control = "public, max-age=3600"

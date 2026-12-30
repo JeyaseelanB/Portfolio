@@ -1,0 +1,234 @@
+{
+  "timeline": [
+    {
+      "profile": "desktop",
+      "samples": [
+        {
+          "at": 300,
+          "ready": true,
+          "phase": "running",
+          "rootPhase": "running",
+          "targets": 27,
+          "invisible": [
+            "rise eyebrow op=0",
+            "rise designation op=0",
+            "rise description op=0",
+            "rise cta op=0",
+            "rise cta op=0",
+            "rise social op=0",
+            "rise social op=0",
+            "rise social op=0",
+            "pglow op=0",
+            "pdisc op=0",
+            "pring op=0",
+            "pring op=0",
+            "pchip op=0",
+            "pchip op=0",
+            "pchip op=0",
+            "rise stat op=0",
+            "rise stat op=0",
+            "rise stat op=0",
+            "marquee op=0",
+            "chrome op=0"
+          ],
+          "invisibleCount": 20,
+          "inlineStyled": 26,
+          "headlineOpacity": "1",
+          "navOpacity": "0"
+        },
+        {
+          "at": 900,
+          "ready": true,
+          "phase": "running",
+          "rootPhase": "running",
+          "targets": 27,
+          "invisible": [
+            "rise designation op=0",
+            "rise description op=0",
+            "rise cta op=0",
+            "rise cta op=0",
+            "rise social op=0",
+            "rise social op=0",
+            "rise social op=0",
+            "pchip op=0",
+            "pchip op=0",
+            "pchip op=0",
+            "rise stat op=0",
+            "rise stat op=0",
+            "rise stat op=0",
+            "marquee op=0",
+            "chrome op=0"
+          ],
+          "invisibleCount": 15,
+          "inlineStyled": 26,
+          "headlineOpacity": "1",
+          "navOpacity": "0"
+        },
+        {
+          "at": 1600,
+          "ready": true,
+          "phase": "running",
+          "rootPhase": "running",
+          "targets": 27,
+          "invisible": [
+            "rise stat op=0",
+            "marquee op=0"
+          ],
+          "invisibleCount": 2,
+          "inlineStyled": 26,
+          "headlineOpacity": "1",
+          "navOpacity": "0.9386"
+        },
+        {
+          "at": 2400,
+          "ready": true,
+          "phase": "done",
+          "rootPhase": null,
+          "targets": 27,
+          "invisible": [],
+          "invisibleCount": 0,
+          "inlineStyled": 0,
+          "headlineOpacity": "1",
+          "navOpacity": "1"
+        },
+        {
+          "at": 3400,
+          "ready": true,
+          "phase": "done",
+          "rootPhase": null,
+          "targets": 27,
+          "invisible": [],
+          "invisibleCount": 0,
+          "inlineStyled": 0,
+          "headlineOpacity": "1",
+          "navOpacity": "1"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "profile": "phone",
+      "samples": [
+        {
+          "at": 300,
+          "ready": true,
+          "phase": "running",
+          "rootPhase": "running",
+          "targets": 27,
+          "invisible": [
+            "rise eyebrow op=0",
+            "rise designation op=0",
+            "rise description op=0",
+            "rise cta op=0",
+            "rise cta op=0",
+            "rise social op=0",
+            "rise social op=0",
+            "rise social op=0",
+            "pring op=0",
+            "pring op=0",
+            "rise stat op=0",
+            "rise stat op=0",
+            "rise stat op=0",
+            "marquee op=0",
+            "chrome op=0"
+          ],
+          "invisibleCount": 15,
+          "inlineStyled": 23,
+          "headlineOpacity": "1",
+          "navOpacity": "0"
+        },
+        {
+          "at": 900,
+          "ready": true,
+          "phase": "running",
+          "rootPhase": "running",
+          "targets": 27,
+          "invisible": [
+            "rise designation op=0",
+            "rise description op=0",
+            "rise cta op=0",
+            "rise cta op=0",
+            "rise social op=0",
+            "rise social op=0",
+            "rise social op=0",
+            "rise stat op=0",
+            "rise stat op=0",
+            "rise stat op=0",
+            "marquee op=0",
+            "chrome op=0"
+          ],
+          "invisibleCount": 12,
+          "inlineStyled": 23,
+          "headlineOpacity": "1",
+          "navOpacity": "0"
+        },
+        {
+          "at": 1600,
+          "ready": true,
+          "phase": "running",
+          "rootPhase": "running",
+          "targets": 27,
+          "invisible": [
+            "rise social op=0",
+            "rise stat op=0",
+            "rise stat op=0",
+            "marquee op=0"
+          ],
+          "invisibleCount": 4,
+          "inlineStyled": 23,
+          "headlineOpacity": "1",
+          "navOpacity": "0.8886"
+        },
+        {
+          "at": 2400,
+          "ready": true,
+          "phase": "running",
+          "rootPhase": "running",
+          "targets": 27,
+          "invisible": [],
+          "invisibleCount": 0,
+          "inlineStyled": 23,
+          "headlineOpacity": "1",
+          "navOpacity": "1"
+        },
+        {
+          "at": 3400,
+          "ready": true,
+          "phase": "done",
+          "rootPhase": null,
+          "targets": 27,
+          "invisible": [],
+          "invisibleCount": 0,
+          "inlineStyled": 0,
+          "headlineOpacity": "1",
+          "navOpacity": "1"
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "exits": {
+    "scroll": {
+      "ready": true,
+      "phase": "done",
+      "rootPhase": null,
+      "targets": 27,
+      "invisible": [],
+      "invisibleCount": 0,
+      "inlineStyled": 2,
+      "headlineOpacity": "1",
+      "navOpacity": "1"
+    },
+    "resize": {
+      "ready": true,
+      "phase": "done",
+      "rootPhase": null,
+      "targets": 27,
+      "invisible": [],
+      "invisibleCount": 0,
+      "inlineStyled": 0,
+      "headlineOpacity": "1",
+      "navOpacity": "1"
+    }
+  }
+}

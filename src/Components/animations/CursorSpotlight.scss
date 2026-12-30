@@ -1,0 +1,44 @@
+// Author: Jeyaseelan B
+
+.cursor-spot {
+  position: absolute;
+  inset: 0;
+  // The glow is larger than the section and has to be cut at its edges, or a
+  // warm smear appears on the page beside the hero.
+  overflow: hidden;
+  pointer-events: none;
+  // Below everything else in the hero: the remaining children are positioned
+  // without a z-index and so paint after this in document order. Stated
+  // explicitly all the same, because "it works because of source order" is a
+  // thing that stops being true the moment someone reorders the markup.
+  z-index: 0;
+}
+
+.cursor-spot__glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  // A wash, not a light source. The accent at 32% at the centre falls to
+  // nothing by 70% of the radius, which over #fff reads as a page that is
+  // very slightly warmer where the cursor is and nowhere else.
+  //
+  // The hue is a variable rather than a literal because this component is
+  // mounted inside TWO different colour systems: the paper page, where the
+  // light is the site's yellow, and the hero, which is a dark set-piece with
+  // a lime accent of its own. It is declared as space-separated RGB channels
+  // because the two alphas below have to be applied to it independently —
+  // a hex token could not be reused at 32% and at 0%. The hero overrides it
+  // as `--spot-rgb`; the default is the site's own accent.
+  --spot-rgb: 255 210 26;
+  background: radial-gradient(
+    circle closest-side,
+    rgb(var(--spot-rgb) / 0.32),
+    rgb(var(--spot-rgb) / 0)
+  );
+  // Starts dark. The component fades it up on pointerenter, so a page loaded
+  // with the cursor parked elsewhere does not open with a stray glow at the
+  // top-left corner.
+  opacity: 0;
+  will-change: transform, opacity;
+}

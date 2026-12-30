@@ -1,0 +1,131 @@
+// Author: Jeyaseelan B
+//
+// The device frames. Split out of Work.scss so the component carries its own
+// styles: the case study pages show the same three mockups and have no use for
+// the rest of the Work section's stylesheet.
+//
+// Everything in here is deliberately literal rather than tokenised. A browser
+// chrome and a phone bezel are not surfaces of this site — they are the
+// furniture a screenshot sits in — so they keep a browser's and a phone's
+// colours inside `[data-tone="dark"]` rather than inverting with the page. A
+// dark-mode browser frame around a light-mode screenshot reads as a mistake.
+
+/* ══ DEVICES ═══════════════════════════════════════════════════════════ */
+
+.device {
+  position: relative;
+  width: 100%;
+}
+
+.device--desktop {
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: #ffffff;
+  /* One shadow. It is there so the frame reads as lifted off the coloured
+     panel rather than painted on it, and it is the only shadow in the
+     section. */
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.05),
+    0 26px 60px -30px rgb(0 0 0 / 0.42);
+}
+
+/* Browser chrome stays a browser's colours in every tone — it is not part of
+   this site's surface, and inverting it in the dark showcase would read as a
+   dark-mode screenshot of a light site. */
+.device__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  height: clamp(20px, 2.1vw, 30px);
+  padding-inline: 0.6rem;
+  background: #f0f0f0;
+  border-bottom: 1px solid rgb(0 0 0 / 0.07);
+}
+
+.device__dots {
+  display: inline-flex;
+  gap: 4px;
+  flex: none;
+
+  i {
+    width: clamp(5px, 0.5vw, 7px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.16);
+  }
+}
+
+.device__url {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 64%;
+  padding-inline: 0.75rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.05);
+  font-family: var(--font-mono);
+  font-size: clamp(7px, 0.62vw, 10px);
+  letter-spacing: var(--tr-flat);
+  color: rgb(0 0 0 / 0.42);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.device__screen {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.device__shot {
+  object-fit: cover;
+  /* The screen's aspect-ratio is the screenshot's own, so `cover` crops
+     nothing — it is here only to defend against a rounding difference of a
+     pixel at an odd zoom level. Anchoring to the top keeps that pixel off
+     the top of the page rather than out of the middle of it. */
+  object-position: top center;
+  transition: transform var(--t-slow) var(--ease-out-quint);
+}
+
+/* ── the phone and the tablet ──────────────────────────────────────────── */
+
+.device--mobile,
+.device--tablet {
+  padding: var(--frame-p);
+  border-radius: var(--frame-r);
+  background: #15171a;
+  box-shadow: 0 22px 44px -22px rgb(0 0 0 / 0.55);
+
+  .device__screen {
+    border-radius: calc(var(--frame-r) - var(--frame-p));
+  }
+}
+
+.device--mobile {
+  --frame-r: clamp(16px, 2.4vw, 28px);
+  --frame-p: 6px;
+}
+
+.device--tablet {
+  --frame-r: clamp(12px, 1.6vw, 20px);
+  --frame-p: 7px;
+}
+
+/* The speaker slit, drawn in the bezel rather than over the screenshot — a
+   notch cut into the picture would be covering the site's own header, which
+   is the part of a phone screenshot worth seeing. */
+.device__notch {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 2;
+  width: 22%;
+  height: 2px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.22);
+}

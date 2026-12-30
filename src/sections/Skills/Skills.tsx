@@ -1,135 +1,67 @@
+/* Author: Jeyaseelan B */
 'use client';
 
-import { motion } from 'framer-motion';
-import {
-  SiJavascript,
-  SiTypescript,
-  SiHtml5,
-  SiCss3,
-  SiReact,
-  SiNextdotjs,
-  SiTailwindcss,
-  SiBootstrap,
-  SiStyledcomponents,
-  SiSass,
-  SiGit,
-  SiGithub,
-  SiVercel,
-  SiFigma,
-  SiWebpack,
-  SiVite,
-  SiMui,
-} from 'react-icons/si';
-import { FaCode, FaTools, FaPaintBrush, FaLayerGroup } from 'react-icons/fa';
-import RevealText from '../../Components/RevealText/RevealText';
-import {
-  EASE_POWER3_OUT,
-  headerReveal,
-  revealViewport,
-  staggerContainer,
-  staggerItem,
-} from '../../lib/scrollMotion';
+import { useRef } from 'react';
+import SkillsHeading from '../../Components/skills/SkillsHeading';
+import SkillsBentoGrid from '../../Components/skills/SkillsBentoGrid';
+import TechnologyMarquee from '../../Components/skills/TechnologyMarquee';
+import { useSkillsEntrance, useSkillsPointer } from '../../lib/skillsMotion';
+import { useScrollTriggerRefresh } from '../../lib/workMotion';
+import { usePointerEffectsEnabled } from '../../hooks/useReducedMotion';
+import '../../Components/skills/Skills.scss';
 import './Skills.scss';
 
-const skillCategories = [
-  {
-    id: 'frontend',
-    label: 'Frontend',
-    Icon: FaCode,
-    skills: [
-      { name: 'JavaScript ES6+', Icon: SiJavascript, color: '#F7DF1E' },
-      { name: 'TypeScript', Icon: SiTypescript, color: '#3178C6' },
-      { name: 'HTML5', Icon: SiHtml5, color: '#E34F26' },
-      { name: 'CSS3', Icon: SiCss3, color: '#1572B6' },
-      { name: 'SCSS / Sass', Icon: SiSass, color: '#CC6699' },
-      { name: 'Responsive Design', Icon: FaCode, color: '#64ffda' },
-    ],
-  },
-  {
-    id: 'frameworks',
-    label: 'Frameworks & Libraries',
-    Icon: FaLayerGroup,
-    skills: [
-      { name: 'React.js', Icon: SiReact, color: '#61DAFB' },
-      { name: 'Next.js', Icon: SiNextdotjs, color: '#ffffff' },
-      { name: 'Tailwind CSS', Icon: SiTailwindcss, color: '#38BDF8' },
-      { name: 'Bootstrap', Icon: SiBootstrap, color: '#7952B3' },
-      { name: 'Styled Components', Icon: SiStyledcomponents, color: '#DB7093' },
-      { name: 'Material UI', Icon: SiMui, color: '#0081CB' },
-    ],
-  },
-  {
-    id: 'tools',
-    label: 'Tools & Workflow',
-    Icon: FaTools,
-    skills: [
-      { name: 'Git', Icon: SiGit, color: '#F05032' },
-      { name: 'GitHub', Icon: SiGithub, color: '#ffffff' },
-      { name: 'VS Code', Icon: FaCode, color: '#007ACC' },
-      { name: 'Vercel', Icon: SiVercel, color: '#ffffff' },
-      { name: 'Webpack', Icon: SiWebpack, color: '#8DD6F9' },
-      { name: 'Vite', Icon: SiVite, color: '#646CFF' },
-    ],
-  },
-  {
-    id: 'design',
-    label: 'Design',
-    Icon: FaPaintBrush,
-    skills: [
-      { name: 'Figma', Icon: SiFigma, color: '#F24E1E' },
-      { name: 'API Integration', Icon: FaCode, color: '#64ffda' },
-      { name: 'REST API', Icon: FaCode, color: '#a78bfa' },
-      { name: 'UI/UX Principles', Icon: FaPaintBrush, color: '#d81e2f' },
-    ],
-  },
-];
-
+/**
+ * Skills.
+ *
+ * What this replaced: five identical rows on a hairline table — a label on
+ * the left, a wrap of small grey pills on the right, a divider under each,
+ * and a screen of empty page between the heading and the first row. Every
+ * category looked the same because every category WAS the same component
+ * with a different array, and nothing on it moved, responded or explained
+ * anything. It listed technologies; it did not demonstrate any of them.
+ *
+ * What it is now: an asymmetric twelve-column bento where each category is
+ * drawn as the thing it is — the frontend stack as an orbit around the
+ * initials, styling as one layout reflowing across three device widths,
+ * state as a forking data-flow diagram, the tools as magnetic logos that
+ * find their brand colour under the cursor, and the engineering skills as a
+ * dark editorial panel with a code editor typing itself out.
+ *
+ * The section owns almost nothing. The motion lives in
+ * src/lib/skillsMotion.ts, the cursor and the magnetic pull are the page's
+ * shared ones, and src/data/portfolio decides what there is to draw — so
+ * this file is three blocks and three page-level concerns.
+ *
+ * Every technology that was in the old list is still here, with the same
+ * names in the same five categories. Nothing was added: no proficiency
+ * percentages, no star ratings, no years-per-technology, no certifications.
+ */
 const Skills = () => {
+  const rootRef = useRef<HTMLElement>(null);
+  const pointerEffects = usePointerEffectsEnabled();
+
+  useSkillsEntrance(rootRef);
+  /* The section's own height changes after its triggers are built — a
+     webfont settles, the lazy chunks above it arrive. Same refresh the Work
+     and Experience sections use, for the same reason. */
+  useScrollTriggerRefresh();
+  useSkillsPointer(rootRef, pointerEffects);
+
   return (
-    <section id="skills" className="skills section">
-      <div className="container">
-        <motion.div className="skills__header section-divider" {...headerReveal}>
-          <span className="section-label">Skills</span>
-          <RevealText as="h2" className="section-title" text="Skills & Tools" />
-        </motion.div>
+    <section id="skills" className="skills section" ref={rootRef}>
+      {/* The decorative layer: a thin drafting grid and the cursor-following
+          wash. One element, painted entirely in CSS, under everything and
+          inert to the pointer. */}
+      <div className="skills__deco" aria-hidden="true">
+        <span className="skills__grid-lines" />
+        <span className="skills__spotlight" />
+      </div>
 
-        <div className="skills__grid">
-          {skillCategories.map((category, catIdx) => (
-            <motion.div
-              key={category.id}
-              className="skills__category"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={revealViewport}
-              transition={{ duration: 0.55, delay: catIdx * 0.1, ease: EASE_POWER3_OUT }}
-            >
-              <div className="skills__category-header">
-                <category.Icon className="skills__category-icon" />
-                <h3 className="skills__category-title">{category.label}</h3>
-              </div>
-
-              <motion.div
-                className="skills__pills"
-                variants={staggerContainer(0.07)}
-                initial="hidden"
-                whileInView="visible"
-                viewport={revealViewport}
-              >
-                {category.skills.map(({ name, Icon: SkillIcon, color }) => (
-                  <motion.span
-                    key={name}
-                    className="skills__pill"
-                    variants={staggerItem}
-                    whileHover={{ scale: 1.06, y: -2 }}
-                  >
-                    <SkillIcon style={{ color }} className="skills__pill-icon" />
-                    {name}
-                  </motion.span>
-                ))}
-              </motion.div>
-            </motion.div>
-          ))}
-        </div>
+      <div className="container skills__inner">
+        <SkillsHeading />
+        <TechnologyMarquee />
+        <SkillsBentoGrid />
       </div>
     </section>
   );

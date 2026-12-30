@@ -1,0 +1,342 @@
+[
+  {
+    "route": "/",
+    "width": 320,
+    "overflow": {
+      "vw": 320,
+      "scrollWidth": 320,
+      "overflowBy": 0,
+      "offenders": []
+    },
+    "a11y": {
+      "duplicateIds": [],
+      "missingAlt": [],
+      "headings": [
+        "1: Engineering DigitalExperiences ThatMake a Difference.",
+        "2: About me",
+        "2: ToolsIuse.ThingsIbuild.",
+        "3: Frontend Development",
+        "3: Design and Styling",
+        "3: State Management",
+        "3: Development Tools",
+        "3: Beyond the Interface",
+        "4: REST API Integration",
+        "4: Authentication",
+        "4: Performance Optimization",
+        "4: Component Architecture",
+        "4: SQL Basics",
+        "2: Projects.Projects.",
+        "3: PhotoFramesStudio",
+        "3: PetShop",
+        "3: T-ShirtCustomizer(Kustamee)",
+        "3: HospitalBooking",
+        "3: HOAManagement",
+        "3: XTRAConstruction",
+        "2: Building experience.Creating impact.",
+        "3: OASYS Cybernetics Pvt. Ltd.",
+        "3: SVJ Technologies",
+        "3: The journey continues.",
+        "2: Have a project in mind?Let us build something great",
+        "3: Open to new opportunities",
+        "3: Send a message"
+      ],
+      "headingJumps": [],
+      "unlabelledControls": [],
+      "badExternalRel": [],
+      "brokenImages": [],
+      "tabindexPositive": [],
+      "ariaBad": [],
+      "langMissing": false,
+      "h1Count": 1,
+      "skipLink": true
+    }
+  },
+  {
+    "route": "/",
+    "width": 390,
+    "overflow": {
+      "vw": 390,
+      "scrollWidth": 390,
+      "overflowBy": 0,
+      "offenders": []
+    },
+    "a11y": {
+      "duplicateIds": [],
+      "missingAlt": [],
+      "headings": [
+        "1: Engineering DigitalExperiences ThatMake a Difference.",
+        "2: About me",
+        "2: ToolsIuse.ThingsIbuild.",
+        "3: Frontend Development",
+        "3: Design and Styling",
+        "3: State Management",
+        "3: Development Tools",
+        "3: Beyond the Interface",
+        "4: REST API Integration",
+        "4: Authentication",
+        "4: Performance Optimization",
+        "4: Component Architecture",
+        "4: SQL Basics",
+        "2: Projects.Projects.",
+        "3: PhotoFramesStudio",
+        "3: PetShop",
+        "3: T-ShirtCustomizer(Kustamee)",
+        "3: HospitalBooking",
+        "3: HOAManagement",
+        "3: XTRAConstruction",
+        "2: Building experience.Creating impact.",
+        "3: OASYS Cybernetics Pvt. Ltd.",
+        "3: SVJ Technologies",
+        "3: The journey continues.",
+        "2: Have a project in mind?Let us build something great",
+        "3: Open to new opportunities",
+        "3: Send a message"
+      ],
+      "headingJumps": [],
+      "unlabelledControls": [],
+      "badExternalRel": [],
+      "brokenImages": [],
+      "tabindexPositive": [],
+      "ariaBad": [],
+      "langMissing": false,
+      "h1Count": 1,
+      "skipLink": true
+    }
+  },
+  {
+    "route": "/",
+    "width": 768,
+    "overflow": {
+      "vw": 768,
+      "scrollWidth": 768,
+      "overflowBy": 0,
+      "offenders": []
+    },
+    "a11y": {
+      "duplicateIds": [],
+      "missingAlt": [],
+      "headings": [
+        "1: Engineering DigitalExperiences ThatMake a Difference.",
+        "2: About me",
+        "2: ToolsIuse.ThingsIbuild.",
+        "3: Frontend Development",
+        "3: Design and Styling",
+        "3: State Management",
+        "3: Development Tools",
+        "3: Beyond the Interface",
+        "4: REST API Integration",
+        "4: Authentication",
+        "4: Performance Optimization",
+        "4: Component Architecture",
+        "4: SQL Basics",
+        "2: Projects.Projects.",
+        "3: PhotoFramesStudio",
+        "3: PetShop",
+        "3: T-ShirtCustomizer(Kustamee)",
+        "3: HospitalBooking",
+        "3: HOAManagement",
+        "3: XTRAConstruction",
+        "2: Building experience.Creating impact.",
+        "3: OASYS Cybernetics Pvt. Ltd.",
+        "3: SVJ Technologies",
+        "3: The journey continues.",
+        "2: Have a project in mind?Let us build something great",
+        "3: Open to new opportunities",
+        "3: Send a message"
+      ],
+      "headingJumps": [],
+      "unlabelledControls": [],
+      "badExternalRel": [],
+      "brokenImages": [],
+      "tabindexPositive": [],
+      "ariaBad": [],
+      "langMissing": false,
+      "h1Count": 1,
+      "skipLink": true
+    }
+  },
+  {
+    "route": "/",
+    "width": 1440,
+    "overflow": {
+      "vw": 1440,
+      "scrollWidth": 1440,
+      "overflowBy": 0,
+      "offenders": []
+    },
+    "a11y": {
+      "duplicateIds": [],
+      "missingAlt": [],
+      "headings": [
+        "1: Engineering DigitalExperiences ThatMake a Difference.",
+        "2: About me",
+        "2: ToolsIuse.ThingsIbuild.",
+        "3: Frontend Development",
+        "3: Design and Styling",
+        "3: State Management",
+        "3: Development Tools",
+        "3: Beyond the Interface",
+        "4: REST API Integration",
+        "4: Authentication",
+        "4: Performance Optimization",
+        "4: Component Architecture",
+        "4: SQL Basics",
+        "2: Projects.Projects.",
+        "3: PhotoFramesStudio",
+        "3: PetShop",
+        "3: T-ShirtCustomizer(Kustamee)",
+        "3: HospitalBooking",
+        "3: HOAManagement",
+        "3: XTRAConstruction",
+        "2: Building experience.Creating impact.",
+        "3: OASYS Cybernetics Pvt. Ltd.",
+        "3: SVJ Technologies",
+        "3: The journey continues.",
+        "2: Have a project in mind?Let us build something great",
+        "3: Open to new opportunities",
+        "3: Send a message"
+      ],
+      "headingJumps": [],
+      "unlabelledControls": [],
+      "badExternalRel": [],
+      "brokenImages": [],
+      "tabindexPositive": [],
+      "ariaBad": [],
+      "langMissing": false,
+      "h1Count": 1,
+      "skipLink": true
+    }
+  },
+  {
+    "route": "/work/photoframes-studio",
+    "width": 320,
+    "overflow": {
+      "vw": 320,
+      "scrollWidth": 320,
+      "overflowBy": 0,
+      "offenders": []
+    },
+    "a11y": {
+      "duplicateIds": [],
+      "missingAlt": [],
+      "headings": [
+        "1: PhotoFrames Studio",
+        "2: What it is",
+        "2: What it solves",
+        "2: What I did",
+        "2: What it does",
+        "2: What it looks like",
+        "2: How it was built",
+        "2: What was hard"
+      ],
+      "headingJumps": [],
+      "unlabelledControls": [],
+      "badExternalRel": [],
+      "brokenImages": [],
+      "tabindexPositive": [],
+      "ariaBad": [],
+      "langMissing": false,
+      "h1Count": 1,
+      "skipLink": true
+    }
+  },
+  {
+    "route": "/work/photoframes-studio",
+    "width": 390,
+    "overflow": {
+      "vw": 390,
+      "scrollWidth": 390,
+      "overflowBy": 0,
+      "offenders": []
+    },
+    "a11y": {
+      "duplicateIds": [],
+      "missingAlt": [],
+      "headings": [
+        "1: PhotoFrames Studio",
+        "2: What it is",
+        "2: What it solves",
+        "2: What I did",
+        "2: What it does",
+        "2: What it looks like",
+        "2: How it was built",
+        "2: What was hard"
+      ],
+      "headingJumps": [],
+      "unlabelledControls": [],
+      "badExternalRel": [],
+      "brokenImages": [],
+      "tabindexPositive": [],
+      "ariaBad": [],
+      "langMissing": false,
+      "h1Count": 1,
+      "skipLink": true
+    }
+  },
+  {
+    "route": "/work/photoframes-studio",
+    "width": 768,
+    "overflow": {
+      "vw": 768,
+      "scrollWidth": 768,
+      "overflowBy": 0,
+      "offenders": []
+    },
+    "a11y": {
+      "duplicateIds": [],
+      "missingAlt": [],
+      "headings": [
+        "1: PhotoFrames Studio",
+        "2: What it is",
+        "2: What it solves",
+        "2: What I did",
+        "2: What it does",
+        "2: What it looks like",
+        "2: How it was built",
+        "2: What was hard"
+      ],
+      "headingJumps": [],
+      "unlabelledControls": [],
+      "badExternalRel": [],
+      "brokenImages": [],
+      "tabindexPositive": [],
+      "ariaBad": [],
+      "langMissing": false,
+      "h1Count": 1,
+      "skipLink": true
+    }
+  },
+  {
+    "route": "/work/photoframes-studio",
+    "width": 1440,
+    "overflow": {
+      "vw": 1440,
+      "scrollWidth": 1440,
+      "overflowBy": 0,
+      "offenders": []
+    },
+    "a11y": {
+      "duplicateIds": [],
+      "missingAlt": [],
+      "headings": [
+        "1: PhotoFrames Studio",
+        "2: What it is",
+        "2: What it solves",
+        "2: What I did",
+        "2: What it does",
+        "2: What it looks like",
+        "2: How it was built",
+        "2: What was hard"
+      ],
+      "headingJumps": [],
+      "unlabelledControls": [],
+      "badExternalRel": [],
+      "brokenImages": [],
+      "tabindexPositive": [],
+      "ariaBad": [],
+      "langMissing": false,
+      "h1Count": 1,
+      "skipLink": true
+    }
+  }
+]

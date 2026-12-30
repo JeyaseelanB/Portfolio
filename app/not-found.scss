@@ -1,0 +1,104 @@
+/* The 404 route. Every value here is a token already declared in
+   src/styles/main.scss — this introduces no colour, no face and no spacing
+   step of its own, because a 404 is not a place to invent a second design
+   language. */
+
+.nf {
+  /* Tall enough that the footer sits below the fold on a laptop rather than
+     halfway up the screen under three lines of text, and no taller — a 404
+     with a screen of empty page under it reads as a second failure. */
+  min-height: 72svh;
+  display: flex;
+  align-items: center;
+  /* Clears the fixed header, same allowance every anchored section gets. */
+  padding-top: var(--anchor-offset);
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+
+  &__code {
+    color: var(--ink-35);
+  }
+
+  &__title {
+    max-width: 18ch;
+  }
+
+  &__copy {
+    max-width: 52ch;
+    color: var(--ink-65);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  &__projects {
+    width: 100%;
+    margin-top: clamp(2rem, 5vh, 3.5rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  &__projects-head {
+    margin: 0 0 0.75rem;
+  }
+
+  &__list {
+    display: grid;
+    /* Three across on a desktop, two on a tablet, one on a phone — decided by
+       the room available rather than by a breakpoint list. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 0.25rem 1.5rem;
+  }
+
+  &__link {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: 0.75rem;
+    /* 44px of height from the padding alone, so the row is a thumb-sized
+       target without the type having to grow to fill one. */
+    padding: 0.8rem 0.25rem;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+    transition: color var(--t-fast) ease, padding-left var(--t-fast) ease;
+
+    &:hover {
+      color: var(--ink);
+      padding-left: 0.6rem;
+    }
+  }
+
+  &__link-num {
+    font-family: var(--font-mono);
+    font-size: var(--t-mono);
+    letter-spacing: var(--tr-flat);
+    color: var(--ink-35);
+  }
+
+  &__link-title {
+    font-size: var(--t-body);
+    font-weight: 500;
+  }
+
+  &__link-category {
+    font-family: var(--font-mono);
+    font-size: var(--t-mono);
+    letter-spacing: var(--tr-flat);
+    color: var(--ink-50);
+    /* The category is the least important of the three and the first thing to
+       go when the row is narrow — dropping it keeps the title on one line
+       instead of wrapping it under the number. */
+    @media (max-width: 420px) {
+      display: none;
+    }
+  }
+}

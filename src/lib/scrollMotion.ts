@@ -1,132 +1,127 @@
 /**
  * Scroll-motion helpers shared by the page sections.
+ *
+ * This file used to be the project's second animation system. It imported
+ * framer-motion for `useInView`, exported two more copies of the reduced-motion
+ * and fine-pointer queries that already live in src/hooks/useReducedMotion.ts,
+ * and carried two cubic-bezier constants nothing read any more. What is left is
+ * the one thing in it that is actually its own: the stat counter.
  */
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { useInView } from 'framer-motion';
-
-/** True once the visitor has asked for reduced motion (live, not a snapshot). */
-export const usePrefersReducedMotion = (): boolean => {
-  const [reduced, setReduced] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReduced(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
-
-  return reduced;
-};
-
-/** True when the primary pointer is a mouse/trackpad (not touch), so
- * hover/tilt effects don't get stuck "on" after a tap on touch devices. */
-export const useHasFinePointer = (): boolean => {
-  const [fine, setFine] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(pointer: fine)');
-    const update = () => setFine(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
-
-  return fine;
-};
-
-/** True while the viewport is at least `breakpoint`px wide (live, resize-aware). */
-export const useIsDesktop = (breakpoint = 900): boolean => {
-  const [isDesktop, setIsDesktop] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth >= breakpoint
-  );
-
-  useEffect(() => {
-    const mq = window.matchMedia(`(min-width: ${breakpoint}px)`);
-    const update = () => setIsDesktop(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, [breakpoint]);
-
-  return isDesktop;
-};
-
-/* cubic-bezier approximations of the reference site's GSAP eases, so the
-   framer-motion reveals here land on the same curve. */
-export const EASE_POWER3_OUT: [number, number, number, number] = [0.165, 0.84, 0.44, 1];
-export const EASE_BACK_OUT: [number, number, number, number] = [0.34, 1.4, 0.64, 1];
-
-/* the reference's ScrollTrigger reveals fire at "top 75-80%" and
-   `toggleActions: "play none none reverse"` — i.e. replay every time the
-   element crosses back into view, not just once. This margin shrinks the
-   effective viewport so whileInView fires at the same point. */
-export const revealViewport = {
-  once: false,
-  amount: 0.2,
-  margin: '0px 0px -20% 0px',
-} as const;
-
-/** y/opacity fade-up matching the reference's section-header reveal. */
-export const headerReveal = {
-  initial: { opacity: 0, y: 20 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: revealViewport,
-  transition: { duration: 0.6, ease: EASE_POWER3_OUT },
-} as const;
-
-/** stagger container for grids/lists of pills, cards, or icons. */
-export const staggerContainer = (stagger = 0.06) => ({
-  hidden: {},
-  visible: { transition: { staggerChildren: stagger } },
-});
-
-/** overshoot pop-in used for individual items inside a staggered grid. */
-export const staggerItem = {
-  hidden: { opacity: 0, y: 25, x: -10 },
-  visible: { opacity: 1, y: 0, x: 0, transition: { duration: 0.45, ease: EASE_BACK_OUT } },
-} as const;
+import { useReducedMotion } from '../hooks/useReducedMotion';
 
 /**
- * Counts a numeric value up from 0 over `duration` seconds once the element
- * scrolls into view, using the same 2.2s power3.out curve the reference
- * site drives its stat counters with. `suffix` (e.g. "+") is appended once
- * counting finishes. Returns [ref, display, progress] — progress (0-1)
- * drives a companion scaleX progress-bar fill.
+ * How far into view the element has to come before the count starts. The
+ * number is the fraction of the element's own box, which is what
+ * `IntersectionObserver`'s `threshold` means — the same thing framer's
+ * `amount: 0.6` meant, without the library.
  */
-export const useCountUp = (
+const START_AT = 0.6;
+
+export interface CountUp<T extends HTMLElement, B extends HTMLElement> {
+  /** Goes on the element whose arrival starts the count. */
+  ref: RefObject<T | null>;
+  /** Goes on the progress-bar fill; the hook writes its transform directly. */
+  barRef: RefObject<B | null>;
+  /** The number as it should read right now, suffix included. */
+  display: string;
+}
+
+/**
+ * Counts a value up from zero once its element scrolls into view, on the same
+ * 2.2s power3.out curve the rest of the site eases with, and drives a
+ * companion progress bar alongside it.
+ *
+ * ── two things in here are deliberate ───────────────────────────────────
+ *
+ *  1. **The bar is written to the DOM, not held in state.** Its fill is a
+ *     continuous 0-to-1 value, so putting it in state meant a React render on
+ *     every frame of the animation, for each of the three counters. The
+ *     displayed NUMBER is state, because it is not continuous — counting to
+ *     "2+" has three distinct values in the whole 2.2 seconds, and the guard
+ *     below means three renders rather than a hundred and thirty.
+ *
+ *  2. **It is generic over both elements.** It used to return a
+ *     `RefObject<HTMLSpanElement>` that About attached to a `<div>`, which
+ *     needed `as unknown as Ref<HTMLDivElement>` at the call site to compile —
+ *     a double assertion standing in for a type parameter.
+ */
+export const useCountUp = <T extends HTMLElement = HTMLElement, B extends HTMLElement = HTMLElement>(
   target: number,
   { suffix = '', duration = 2200 }: { suffix?: string; duration?: number } = {}
-): [RefObject<HTMLSpanElement | null>, string, number] => {
-  const ref = useRef<HTMLSpanElement | null>(null);
-  const inView = useInView(ref, { once: true, amount: 0.6 });
+): CountUp<T, B> => {
+  const ref = useRef<T | null>(null);
+  const barRef = useRef<B | null>(null);
   const [display, setDisplay] = useState('0');
-  const [progress, setProgress] = useState(0);
-  const reduced = usePrefersReducedMotion();
+  const reduced = useReducedMotion();
 
   useEffect(() => {
-    if (!inView) return undefined;
+    const el = ref.current;
+    if (!el) return undefined;
+
+    const paintBar = (value: number) => {
+      const bar = barRef.current;
+      if (bar) bar.style.transform = `scaleX(${value})`;
+    };
+
+    /* Under reduced motion the figure is simply the figure. No count, no
+       timer, nothing to interrupt. */
     if (reduced) {
       setDisplay(`${target}${suffix}`);
-      setProgress(1);
+      paintBar(1);
       return undefined;
     }
 
-    let rafId: number;
-    const start = performance.now();
-    // matches GSAP's power3.out: 1 - (1 - t)^3... power3 uses an exponent of 3
-    const powerOut = (t: number) => 1 - (1 - t) ** 3;
+    let rafId = 0;
+    let cancelled = false;
 
-    const tick = (now: number) => {
-      const t = Math.min((now - start) / duration, 1);
-      const eased = powerOut(t);
-      setDisplay(`${Math.round(target * eased)}${suffix}`);
-      setProgress(eased);
-      if (t < 1) rafId = requestAnimationFrame(tick);
+    const run = () => {
+      const start = performance.now();
+      // power3.out, matching GSAP's own curve: 1 - (1 - t)^3
+      const powerOut = (t: number) => 1 - (1 - t) ** 3;
+      let shown = '';
+
+      const tick = (now: number) => {
+        if (cancelled) return;
+        const t = Math.min((now - start) / duration, 1);
+        const eased = powerOut(t);
+
+        /* The bar every frame, straight to the element. */
+        paintBar(eased);
+
+        /* The number only when it changes — see note 1 above. */
+        const next = `${Math.round(target * eased)}${suffix}`;
+        if (next !== shown) {
+          shown = next;
+          setDisplay(next);
+        }
+
+        if (t < 1) rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
     };
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [inView, target, suffix, duration, reduced]);
 
-  return [ref, display, progress];
+    /* One-shot: a counter that re-runs every time it is scrolled back past
+       reads as a glitch rather than as a reveal — the same rule the showcase
+       entrances and the reveal observer follow. */
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.disconnect();
+          run();
+        }
+      },
+      { threshold: START_AT }
+    );
+    observer.observe(el);
+
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+      cancelAnimationFrame(rafId);
+    };
+  }, [target, suffix, duration, reduced]);
+
+  return { ref, barRef, display };
 };

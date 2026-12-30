@@ -39,13 +39,18 @@ export const getSectionTop = (id: string): number | null => {
   return Math.max(0, getDocumentTop(el) - HEADER_OFFSET);
 };
 
-export const scrollToY = (top: number): void => {
+/**
+ * `immediate` is for a landing rather than a journey: arriving on `/#skills`
+ * should put the reader there, not play a 1.15s glide past three sections
+ * they did not ask to see. Everything triggered by a click keeps the glide.
+ */
+export const scrollToY = (top: number, { immediate = false } = {}): void => {
   const lenis = typeof window !== 'undefined' ? window.__lenis : null;
   if (lenis) {
-    lenis.scrollTo(top, { duration: 1.15 });
+    lenis.scrollTo(top, immediate ? { immediate: true } : { duration: 1.15 });
     return;
   }
-  window.scrollTo({ top, behavior: 'smooth' });
+  window.scrollTo({ top, behavior: immediate ? 'auto' : 'smooth' });
 };
 
 export const scrollToSection = (id: string): void => {

@@ -1,0 +1,120 @@
+// Author: Jeyaseelan B
+//
+// The entrance animation's CSS half.
+//
+// Imported by useHeroEntrance.ts rather than by the hero, deliberately: the
+// hook animates out of the from-state these rules declare, so the two cannot
+// ship apart. A hero that renders the markup without this stylesheet opens
+// with everything already in place; one that renders this stylesheet without
+// the hook opens blank forever.
+//
+// ── the state machine ──────────────────────────────────────────────────
+// One attribute on the hero root, written only ever by the hook:
+//
+//   (absent)   the finished state. This is what every other route, and a
+//              second visit to the home route, renders — the rules below are
+//              scoped to the attribute's PRESENCE, so a hero with no hook
+//              attached is simply a hero.
+//   running    the from-state is live and the timeline is playing.
+//   done       set the instant the timeline ends, BEFORE GSAP's inline styles
+//              are cleared, so there is no frame where the hero is hidden
+//              with no animation left to reveal it.
+//
+// The same attribute is written on <html> for the one beat that is not in the
+// hero's subtree: the navigation bar, which is a sibling of <main>.
+//
+// ── the attribute is a token list ──────────────────────────────────────
+// `data-hero` holds space-separated words, matched with `~=` here and in the
+// hook. That is what lets one element be both "a thing that rises into place"
+// and "the sixth beat of the sequence" without a near-identical CSS block per
+// beat — and without the risk that the first one to drift leaves a piece of
+// the hero visible before its own turn.
+//
+// ── every from-state is declared twice ─────────────────────────────────
+// Once here, for the first paint, and once in the hook as the `from` half of
+// a `fromTo`. They have to agree. A `.to()` would read the start value off
+// the element, and GSAP parses a computed matrix into pixels — it cannot know
+// that `translateY(110%)` was meant as a percentage, so it would record
+// yPercent as 0, animate nothing, and leave a stale pixel offset behind.
+
+// The timeline's targets are promoted while it runs and released when it is
+// done. `will-change` on a dozen elements for the life of the page is a real
+// memory cost for a 2.4-second animation.
+.hero[data-hero-phase='running'] [data-hero] {
+  will-change: transform, opacity;
+}
+
+.hero[data-hero-phase='running'] {
+  // The whole backdrop lifts out of black as the first beat — the grid, the
+  // arcs, the outlined word and the particles all at once, because they are
+  // one plane and arriving separately would read as a page still loading.
+  [data-hero~='backdrop'] {
+    opacity: 0;
+  }
+
+  // ── the generic beats ───────────────────────────────────────────────
+  // Anything that simply arrives: it fades up from 18px below. One rule, six
+  // elements, and the hook decides when each of them goes.
+  [data-hero~='rise'] {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  // The eyebrow's accent rule draws itself from the left, the way every rule
+  // on this site arrives.
+  [data-hero~='erule'] {
+    transform: scaleX(0);
+  }
+
+  // Each headline line sits one line-height below its own mask.
+  [data-hero~='hline'] {
+    transform: translateY(110%);
+  }
+
+  // ── the portrait ────────────────────────────────────────────────────
+  // The light and the disc scale up from the centre; the rings come in a
+  // little later and a little wider, so the stage assembles outward.
+  [data-hero~='pglow'] {
+    opacity: 0;
+  }
+
+  [data-hero~='pdisc'] {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+
+  [data-hero~='pring'] {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+
+  // The figure rises out of the disc: clipped shut at the top, and offset
+  // down by enough that the motion is visible but not enough to pull the
+  // crop off the head.
+  [data-hero~='pcut'] {
+    clip-path: inset(100% 0 0 0);
+    transform: translateY(26px);
+  }
+
+  [data-hero~='pchip'] {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+// The navigation bar. Outside the hero, so its from-state is keyed on <html>
+// — the hook writes the same attribute in both places. It drops in from above
+// its own box rather than fading, because a bar that fades in over a moving
+// composition reads as a rendering fault.
+:root[data-hero-phase='running'] [data-hero~='chrome'] {
+  opacity: 0;
+  transform: translateY(-115%);
+  will-change: transform, opacity;
+}
+
+// ── reduced motion ───────────────────────────────────────────────────────
+// Nothing here. The hook never sets `running` under the query — it renders
+// the finished hero and fades the section's opacity once, which is the one
+// thing WCAG 2.3.3 has no objection to. Declaring from-states for a timeline
+// that will not be built is how a hero ends up permanently invisible for the
+// visitors least able to debug it.

@@ -1,0 +1,58 @@
+[
+  {
+    "profile": "mobile",
+    "route": "/",
+    "lcp": 0,
+    "fcp": 0,
+    "cls": 0.0003483229972690032,
+    "longTasks": 4323,
+    "longTaskCount": 16,
+    "lcpEl": "",
+    "nodes": 402,
+    "jsHeap": 5,
+    "transferJS": 243276,
+    "transferAll": 488663
+  },
+  {
+    "profile": "mobile",
+    "route": "/work/photoframes-studio",
+    "lcp": 3212,
+    "fcp": 2344,
+    "cls": 0,
+    "longTasks": 699,
+    "longTaskCount": 10,
+    "lcpEl": "img.case__hero-image",
+    "nodes": 351,
+    "jsHeap": 8,
+    "transferJS": 194531,
+    "transferAll": 351712
+  },
+  {
+    "profile": "desktop",
+    "route": "/",
+    "lcp": 3880,
+    "fcp": 1016,
+    "cls": 0.00023832244245113168,
+    "longTasks": 660,
+    "longTaskCount": 3,
+    "lcpEl": "p.hero__description",
+    "nodes": 1696,
+    "jsHeap": 12,
+    "transferJS": 243276,
+    "transferAll": 520968
+  },
+  {
+    "profile": "desktop",
+    "route": "/work/photoframes-studio",
+    "lcp": 312,
+    "fcp": 312,
+    "cls": 0,
+    "longTasks": 0,
+    "longTaskCount": 0,
+    "lcpEl": "img.case__hero-image",
+    "nodes": 345,
+    "jsHeap": 12,
+    "transferJS": 194531,
+    "transferAll": 351712
+  }
+]

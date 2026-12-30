@@ -1,23 +1,86 @@
 // Author: Jeyaseelan B
+//
+// The navigation bar: a rounded glass pill carrying the JB monogram and
+// wordmark on the left, the six section links centred, and Resume + Let's Talk
+// on the right.
+//
+// This file was briefly restored wholesale from an old commit, which brought
+// back the crimson-era design underneath the right markup: `color: #fff` on a
+// brand sitting on a white page, 0.22em uppercase tracking on the links, and
+// `box-shadow: 0 10px 28px -10px rgba(231,25,50,.75)` under the CTA — a red
+// glow with no red anywhere else on the site. Everything below is the
+// monochrome token system instead: one ink at many alphas, hairlines rather
+// than shadows, and sentence case.
+
 .header {
   position: fixed;
   top: 15px;
   /* left/right insets (not transform) so this never becomes the containing
-     block for the fixed-position mobile drawer/overlay below — a transform
-     on an ancestor re-anchors `position: fixed` descendants to its own box
+     block for the fixed-position mobile drawer/overlay below — a transform on
+     an ancestor re-anchors `position: fixed` descendants to its own box
      instead of the real viewport. */
-  left: 2vw;
-  right: 2vw;
-  /* The same cap the page content uses. At 1600 the pill kept growing past
-     the point the content stopped: on a 1920 window it ran 1600px wide
-     against a 1440px content column, so the brand sat ~84px outside the
-     left edge every section below it aligns to — while on a 1440 window the
-     pill was narrower than the content. Matching the cap keeps that
-     relationship the same at every width instead of inverting it. */
+  /* The 2vw inset plus whatever the device reserves at each edge. On a
+     notched phone held landscape the camera cut-out eats the first ~44px of
+     one side, and 2vw of a 740px viewport is 15px — so without this the
+     monogram sat under the notch in exactly the orientation that has the
+     least room to spare. `env()` resolves to 0 everywhere there is no
+     cut-out, so the upright and desktop geometry is unchanged. */
+  left: calc(2vw + env(safe-area-inset-left, 0px));
+  right: calc(2vw + env(safe-area-inset-right, 0px));
+  /* The same cap the page content uses. Past this the pill kept growing while
+     the content column stopped, so on a 1920 window the brand sat outside the
+     left edge every section below it aligns to. */
   max-width: 1440px;
   margin-inline: auto;
   z-index: 1000;
-  color: var(--text-primary);
+  color: var(--ink);
+
+  /* Tone inversion is driven from Header.tsx, which hit-tests the page under
+     the bar and sets `data-tone="dark"` on this element when it is over a dark
+     set-piece. Every token below re-resolves under that attribute, so there is
+     no dark variant to write — only the transitions that keep the flip from
+     snapping. */
+  transition: color var(--t-fast) ease;
+
+  /* The bar's own fill, as one local token rather than a raw colour at each
+     use. It was `--ink-06` — the 6% wash the section eyebrows are painted
+     with — and at 80px tall that read as a solid slab laid over the
+     composition rather than as chrome floating on it. 3.5% with the blur
+     behind it is enough to separate the bar from whatever scrolls under it
+     and little enough that the hero's white page still reads as continuous.
+
+     Declared in both tones because an alpha of ink cannot invert to an alpha
+     of paper on its own. */
+  --bar-fill: rgb(22 22 22 / 0.035);
+  /* The hairline of light along the bar's top edge — the detail that makes a
+     translucent panel read as glass rather than as a flat tint. Declared in
+     both tones for the same reason the fill is: an alpha of ink cannot invert
+     to an alpha of paper on its own. */
+  --bar-sheen: rgb(255 255 255 / 0.5);
+  /* No shadow on the light page — this system has none, and the hairline is
+     what separates the bar from the paper. Over a dark set-piece there is no
+     hairline bright enough to do that, so the bar gets a soft drop instead. */
+  --bar-shadow: none;
+  /* The mobile drawer's own ground — and the reason it is a local token
+     rather than `--paper-card`, which is what it used to be. That token is
+     correct on the light page, where it is real white; over a dark set-piece
+     it re-resolves to a 4% white FILM, a tint meant to lie on an already-dark
+     page rather than to BE one. A full-height panel floating over the hero
+     painted almost nothing with it, and the six links read straight through
+     onto the headline behind them. So the drawer states a real surface in
+     each tone. Near-opaque rather than solid, with the blur beside it, so it
+     is still the same glass as the bar. */
+  --panel-fill: rgb(255 255 255 / 0.94);
+
+  &[data-tone='dark'] {
+    --bar-fill: rgb(255 255 255 / 0.055);
+    --bar-sheen: rgb(255 255 255 / 0.14);
+    --bar-shadow: 0 18px 44px -26px rgb(0 0 0 / 0.95);
+    /* `--dark-slab` at 94%, written out because an alpha of a token is not
+       something a token can carry — the same reason `--bar-fill` is declared
+       twice rather than derived. */
+    --panel-fill: rgb(16 6 7 / 0.94);
+  }
 
   &__bar {
     position: relative;
@@ -25,67 +88,89 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    height: 80px;
-    padding: 0 0.6rem 0 1.75rem;
-    border-radius: 24px;
-    transition: height 0.35s ease;
+    /* 68px, down from 80. The brief asks for a bar that is lighter and less
+       bulky, and height is most of what "bulky" meant: at 80px the pill was
+       covering 8% of a 950px laptop viewport before the hero had said
+       anything. The controls inside came down with it — see the 34px buttons
+       and the 30px monogram below — so the proportions are unchanged. */
+    height: 68px;
+    padding: 0 0.7rem 0 0.8rem;
+    border-radius: var(--r-xl);
+    transition:
+      height 0.35s var(--ease-out-quart),
+      padding 0.35s var(--ease-out-quart);
 
-    /* The frosted pill is painted by this layer rather than by .header__bar
-       itself, because `backdrop-filter` creates BOTH a stacking context and a
-       containing block for `position: fixed` descendants — and .header__nav,
-       the mobile drawer, is one of those descendants. On the bar it broke the
-       drawer two ways at once: the drawer's top/right/100dvh resolved against
-       the bar's own 62px pill instead of the viewport (so it sat 15px low,
-       2vw short of the right edge, with its height hanging off the bottom),
-       and its z-index:999 was trapped inside the bar — which paints at
-       z-index auto — so .header__overlay, a sibling at z-index 998, covered
-       the whole open menu, dimming every link to near-black and swallowing
-       taps meant for them. Confining the filter to a z-index:-1 layer keeps
-       the glass pixel-identical while leaving .header__bar a plain box. */
+    /* The surface is painted by this layer rather than by .header__bar itself,
+       because `backdrop-filter` creates BOTH a stacking context and a
+       containing block for `position: fixed` descendants — and the mobile
+       drawer is one of those descendants. On the bar it broke the drawer two
+       ways at once: the drawer's top/right/100dvh resolved against the bar's
+       own pill instead of the viewport, and its z-index was trapped inside the
+       bar, so the overlay covered the open menu. Confining the filter to a
+       z-index:-1 layer keeps the surface identical while leaving .header__bar
+       a plain box.
+
+       One fill and one hairline. No shadow and no accent: this system has
+       neither, and `--ink-06` is also what inverts the bar for free on a dark
+       set-piece. */
     &::before {
       content: '';
       position: absolute;
       inset: 0;
       z-index: -1;
       border-radius: inherit;
-      border: 1px solid transparent;
+      border: 1px solid var(--rule);
+      /* Two layers in one paint: a hairline of light along the top edge, and
+         the fill under it. The alternative — a second absolutely positioned
+         element for the sheen — is a whole compositor layer for one pixel of
+         highlight. */
       background:
-        radial-gradient(70% 140% at 108% 50%, rgba(231, 25, 50, 0.3), transparent 60%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 40%),
-        rgba(16, 11, 13, 0.6),
-        linear-gradient(120deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08) 35%, rgba(255, 255, 255, 0.35) 70%, rgba(255, 255, 255, 0.1));
-      background-origin: border-box, border-box, border-box, border-box;
-      background-clip: padding-box, padding-box, padding-box, border-box;
-      backdrop-filter: blur(20px) saturate(140%);
-      -webkit-backdrop-filter: blur(20px) saturate(140%);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.1),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.4),
-        0 18px 40px -20px rgba(0, 0, 0, 0.8);
-      transition: box-shadow 0.35s ease;
+        linear-gradient(to bottom, var(--bar-sheen) 0, transparent 1px),
+        var(--bar-fill);
+      box-shadow: var(--bar-shadow);
+      /* 18px rather than 14, and a little saturation with it. The hero behind
+         this bar is a dark field with hard display type and a photograph in
+         it; at 14 the headline was still legible through the glass as it
+         scrolled under. */
+      backdrop-filter: blur(18px) saturate(1.3);
+      -webkit-backdrop-filter: blur(18px) saturate(1.3);
+      transition:
+        background-color var(--t-fast) ease,
+        border-color var(--t-fast) ease,
+        box-shadow var(--t-fast) ease;
     }
 
     @media (max-width: 900px) {
       height: 68px;
-      padding: 0 0.4rem 0 1.25rem;
+      padding: 0 0.5rem 0 0.6rem;
     }
 
     @media (max-width: 480px) {
       height: 62px;
-      padding: 0 0.35rem 0 1rem;
-      border-radius: 18px;
-      /* two 42px controls and the brand do not clear a 320px bar at the
-         1rem gap the wider layouts use */
+      border-radius: var(--r-lg);
+      /* two controls and the brand do not clear a 320px bar at the 1rem gap
+         the wider layouts use */
       gap: 0.5rem;
     }
   }
 
+  /* Scrolled state. This used to be announced with a heavier drop shadow and a
+     crimson bloom; with no shadows in the system the hairline is the only
+     thing that can carry it, so it firms up once the bar is over content.
+
+     It now also compacts — 68px to 56px — which is the other half of the
+     brief's "smooth sticky behaviour": over the hero the bar can afford to be
+     generous, and over a page of reading it should get out of the way. The
+     controls do not resize with it; only the bar's own padding does, so
+     nothing inside reflows and the transition is a pure height change. */
+  &--scrolled &__bar {
+    height: 56px;
+    padding-inline: 0.55rem 0.6rem;
+  }
+
   &--scrolled &__bar::before {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.14),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-      0 20px 50px -18px rgba(0, 0, 0, 0.9),
-      0 0 60px -24px rgba(231, 25, 50, 0.5);
+    border-color: var(--rule-strong);
+    background: var(--bar-fill);
   }
 
   /* ---------- brand ---------- */
@@ -93,28 +178,60 @@
     position: relative;
     z-index: 1;
     display: inline-flex;
-    align-items: baseline;
-    font-family: var(--font-display);
-    font-size: clamp(1.05rem, 1.3vw, 1.3rem);
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-    color: #fff;
-    line-height: 1;
-    cursor: pointer;
-    transition: opacity 0.2s ease;
+    /* centre, not baseline: the monogram is a square with its own optical
+       centre, and hanging it off the name's baseline drops it low */
+    align-items: center;
+    flex: none;
+    font-family: var(--font-sans);
+    font-size: clamp(0.95rem, 1.1vw, 1.125rem);
+    /* Sentence case at 500. The wordmark leads by sitting at full ink while
+       the links sit at 65% — not by being 800 and uppercase, which was the
+       other design's display voice. */
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: var(--tr-head);
+    color: var(--ink);
+    line-height: var(--lh-flat);
+    transition: opacity var(--t-fast) ease;
 
     &:hover {
-      opacity: 0.85;
-    }
-
-    @media (max-width: 480px) {
-      font-size: 1rem;
+      opacity: 0.75;
     }
   }
 
-  &__brand-j {
-    color: var(--cine-neon);
+  /* The initials in a square the same height as the other bar controls,
+     reading as a mark rather than as two more letters of the wordmark.
+     Ink-filled and paper-lettered, which is what lets the name beside it stay
+     at 500 instead of competing. */
+  &__monogram {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--r-md);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: var(--tr-flat);
+    line-height: var(--lh-flat);
+    transition:
+      background-color var(--t-fast) ease,
+      color var(--t-fast) ease;
+  }
+
+  &__brand-name {
+    margin-left: 0.6rem;
+    white-space: nowrap;
+
+    /* Under 480px the bar is a monogram, a hamburger and a resume chip with
+       nothing to spare — the name gives way and the mark still identifies the
+       site. */
+    @media (max-width: 480px) {
+      display: none;
+    }
   }
 
   /* ---------- nav ---------- */
@@ -125,177 +242,488 @@
 
     /* `display: contents` drops this element from the layout box tree (its
        children become direct flex items of `.header__bar`), so the list can
-       truly center itself in the space between the brand and the CTA
-       buttons instead of being glued to them as one flex group. Only above
-       the mobile breakpoint — below it `.header__nav` is the real slide-in
-       drawer box and needs to stay a positioned element. */
+       truly centre itself in the space between the brand and the buttons
+       instead of being glued to them as one flex group. Only above the mobile
+       breakpoint — below it this is the real slide-in drawer box and needs to
+       stay a positioned element. */
     @media (min-width: 901px) {
       display: contents;
+    }
+  }
+
+  /* The box the sliding indicator is measured against and travels inside.
+     It takes the `flex: 1` the list used to carry, so the list shrinks to its
+     own content while the indicator's coordinates stay relative to a box that
+     is actually the width of the nav. */
+  &__nav-rail {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    @media (min-width: 901px) {
+      flex: 1;
+      justify-content: center;
+    }
+
+    @media (max-width: 900px) {
+      width: 100%;
+    }
+  }
+
+  /* The active marker: ONE element, moved. That is the whole reason its
+     position is measured in TypeScript rather than declared here — a marker
+     per link can only fade from one to the next, and the travel between them
+     is the part that reads as considered.
+
+     `width` is transitioned alongside the transform because the six labels
+     are different lengths; without it the pill arrives in the right place and
+     then snaps to the right size. */
+  &__nav-indicator {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    height: 32px;
+    margin-top: -16px;
+    border: 1px solid var(--rule);
+    border-radius: var(--r-md);
+    background: var(--ink-06);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 0.45s var(--ease-out-quint),
+      width 0.45s var(--ease-out-quint),
+      opacity var(--t-fast) ease,
+      background-color var(--t-fast) ease,
+      border-color var(--t-fast) ease;
+
+    &--on {
+      opacity: 1;
+    }
+
+    /* The drawer is a column of 24px links; a pill measured against a row
+       would be in the wrong axis entirely. The underline carries the active
+       state there instead — see the drawer block near the foot of this file. */
+    @media (max-width: 900px) {
+      display: none;
     }
   }
 
   &__nav-list {
     display: flex;
     align-items: center;
-    gap: 2rem;
+    /* Near nothing, because the links now carry the pill's padding
+       themselves. At the old 1.1-2rem the six pills would have sat a
+       centimetre apart. */
+    gap: clamp(0.1rem, 0.5vw, 0.5rem);
     list-style: none;
 
     @media (min-width: 901px) {
-      flex: 1;
       justify-content: center;
     }
   }
 
   &__nav-link {
     position: relative;
+    /* Above the indicator, which is painted into the same box. */
+    z-index: 1;
     display: inline-block;
-    padding: 0.4em 0.05em;
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.22em;
-    color: var(--cine-text-muted);
-    transition: color 0.25s ease;
+    /* This padding IS the indicator's shape: the pill is measured off this
+       element's own box, so the air around the label is the pill's padding. */
+    padding: 0.45em 0.7em;
+    /* The slide below is a box the height of one line with its contents
+       translated out of it. Without a stated line-height that box is whatever
+       the inherited leading happens to be, and the second copy of the label
+       arrives a few px high or low — which reads as a wobble rather than as a
+       replacement. */
+    line-height: 1.4;
+    font-size: var(--t-meta);
+    font-weight: 500;
+    /* sentence case, normal tracking. The 0.22em uppercase this replaced made
+       six links read as a row of tiny billboards. */
+    text-transform: none;
+    letter-spacing: var(--tr-ui);
+    color: var(--ink-65);
+    white-space: nowrap;
+    transition: color var(--t-fast) ease;
 
+    /* A hairline that wipes in from the left, which is how every rule on this
+       site arrives. It was a 2px crimson-to-transparent gradient. */
     &::after {
       content: '';
       position: absolute;
-      left: 0;
-      right: 100%;
-      bottom: -2px;
-      height: 2px;
-      background: linear-gradient(90deg, var(--cine-neon), transparent);
-      transition: right 0.3s ease;
+      /* Inset to the LABEL rather than to the box: the box now carries the
+         pill's padding, and a rule running its full width would be visibly
+         longer than the word it underlines. */
+      left: 0.7em;
+      right: calc(100% - 0.7em);
+      bottom: 0.3em;
+      height: 1px;
+      background: currentColor;
+      transition: right var(--t-fast) var(--ease-out-quint);
     }
 
     &:hover {
-      color: #fff;
+      color: var(--ink);
 
       &::after {
-        right: 0;
+        right: 0.7em;
       }
     }
 
+    /* The underline is the HOVER state only. The active state is the pill
+       behind the label: two marks for one state is one mark too many, and the
+       pill is the one that can travel. */
     &--active {
-      color: #fff;
+      color: var(--ink);
+    }
 
-      &::after {
-        right: 0;
-      }
+    /* The text-slide. A one-line window with two stacked copies of the label
+       inside it; on hover both travel up by exactly their own height, so the
+       first leaves through the top as the second arrives from the bottom.
+
+       `overflow: hidden` is on this inner box and NOT on the link, which is
+       the detail that matters: the link also draws the hairline underline
+       below its own box, and clipping at the link would cut it off. */
+    &:hover .header__nav-text,
+    &:focus-visible .header__nav-text {
+      transform: translateY(-100%);
+    }
+  }
+
+  &__nav-slide {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+
+  &__nav-text {
+    display: block;
+    transition: transform var(--t-mid) var(--ease-out-quint);
+
+    /* The second copy, parked directly below the first. Absolute, so it adds
+       nothing to the window's height — the box stays exactly one line tall
+       and the whole thing occupies the space a plain label would. */
+    & + & {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
     }
   }
 
   &__nav-actions {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.5rem;
+    flex: none;
+  }
+
+  /* Both buttons are the site's `.btn`, given a little more height than the
+     30px control ladder because this bar is 80px tall and a 30px control
+     floats in it. Square-ish, never pill: the 999px radius these carried
+     belongs to the design this replaced. */
+  &__resume-btn,
+  &__talk-btn {
+    height: 34px;
+    padding-inline: 0.85rem;
+    border-radius: var(--r-md);
+    font-size: var(--t-micro);
+    letter-spacing: var(--tr-ui);
   }
 
   &__resume-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5em;
-    padding: 0.7em 1.1em;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--cine-text-muted);
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    transition: var(--transition);
+    gap: 0.45rem;
 
     svg {
       font-size: 0.8em;
     }
 
-    &:hover {
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.4);
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    @media (max-width: 1100px) {
-      span {
+    /* Between 901 and 1100 the bar is tight enough that this button drops to
+       its icon. The rule used to be a bare `span` — which stopped being
+       correct the moment the contents were wrapped in a magnetic label
+       holder, because that holder is a span too: it matched first, the whole
+       button went blank, and the control rendered as an empty grey pill. The
+       label now says which span it is. */
+    @media (max-width: 1100px) and (min-width: 901px) {
+      .header__resume-label {
         display: none;
       }
-      padding: 0.7em;
+      padding-inline: 0.7rem;
     }
   }
 
-  &__talk-btn {
-    position: relative;
-    display: inline-flex;
+  /* ---------- right-hand bar controls ---------- */
+  /* The chip and the toggle as one group against the right edge. As loose
+     children of a `space-between` bar they shared out the leftover room
+     instead, so on a phone the chip floated halfway across the bar. The group
+     is dropped entirely above 900px, where both of its children are hidden
+     anyway and an empty flex item would only add a gap. */
+  &__bar-controls {
+    display: none;
+
+    @media (max-width: 900px) {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex: none;
+    }
+  }
+
+  /* ---------- drawer close ---------- */
+  /* The bar's own toggle is underneath the open drawer, which is a higher
+     layer — its X was being painted over. This is the control that is actually
+     reachable with the menu open; it only exists inside the drawer. */
+  &__nav-close {
+    display: none;
     align-items: center;
-    padding: 0.85em 1.7em;
-    border-radius: 999px;
-    background: linear-gradient(135deg, var(--cine-neon) 0%, var(--cine-crimson) 60%, var(--cine-burgundy) 140%);
-    color: #fff;
-    font-size: 0.76rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    box-shadow: 0 10px 28px -10px rgba(231, 25, 50, 0.75);
-    transition: var(--transition);
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-md);
+    background: var(--ink-06);
+    color: var(--ink);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color var(--t-fast) ease;
 
     &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 34px -8px rgba(255, 38, 61, 0.9);
+      background: var(--ink-10);
+    }
+  }
+
+  /* ---------- mobile-only resume chip ---------- */
+  &__resume-chip {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex: none;
+    border-radius: var(--r-md);
+    background: var(--ink-06);
+    color: var(--ink);
+    font-size: 0.9rem;
+    transition: background-color var(--t-fast) ease;
+
+    &:hover {
+      background: var(--ink-10);
     }
 
-    @media (max-width: 480px) {
-      padding: 0.75em 1.25em;
-      font-size: 0.7rem;
+    @media (max-width: 900px) {
+      display: inline-flex;
     }
   }
 
   /* ---------- hamburger ---------- */
   &__hamburger {
+    position: relative;
+    z-index: 1;
     display: none;
     flex-direction: column;
     justify-content: center;
-    align-items: center;
     gap: 5px;
-    width: 42px;
-    height: 42px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 50%;
-    /* positioned, or the z-index below is simply ignored — it is static by
-       default, and a static box takes no z-index at all. That left the close
-       button underneath .header__overlay (998) once the menu was open: dimmed
-       to grey, and every tap on it hitting the overlay instead. */
-    position: relative;
-    z-index: 1001;
-    background: transparent;
-    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--r-md);
+    background: var(--ink-06);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color var(--t-fast) ease;
+
+    &:hover {
+      background: var(--ink-10);
+    }
 
     span {
       display: block;
-      width: 16px;
-      height: 1.5px;
-      background: #fff;
-      transition: transform 0.3s ease, opacity 0.2s ease;
+      width: 100%;
+      height: 2px;
+      border-radius: 1px;
+      background: currentColor;
+      transition:
+        transform var(--t-fast) var(--ease-out-quart),
+        opacity var(--t-fast) ease;
     }
 
-    &--open {
-      background: #fff;
-      border-color: #fff;
+    &--open span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
 
-      span {
-        background: var(--cine-bg);
+    &--open span:nth-child(2) {
+      opacity: 0;
+    }
+
+    &--open span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    @media (max-width: 900px) {
+      display: inline-flex;
+    }
+  }
+
+  /* ---------- mobile drawer ---------- */
+  @media (max-width: 900px) {
+    &__nav {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(22rem, 86vw);
+      height: 100dvh;
+      z-index: 999;
+      flex-direction: column;
+      align-items: flex-start;
+      /* `center` while the contents fit, `flex-start` once they do not —
+         which is what `safe center` means. A plain `center` on an overflowing
+         flex column pushes the first item off the TOP of the panel, into the
+         area no scroll can reach, and that is not a hypothetical: measured on
+         a 740x360 landscape phone the "Home" link sat at y -15 and the two
+         action buttons ended 118px below the fold with no way to reach
+         either. Six links at 1.5rem plus two 44px buttons need ~478px and a
+         landscape phone has 360. */
+      justify-content: safe center;
+      gap: 2rem;
+      /* The bottom inset is the home-bar strip on a gesture-navigation phone;
+         the right inset is the notch when the device is held landscape with
+         the camera on the right, which is exactly the orientation that puts
+         this panel against it. */
+      padding:
+        6rem
+        calc(2rem + env(safe-area-inset-right, 0px))
+        calc(3rem + env(safe-area-inset-bottom, 0px))
+        2rem;
+      background: var(--panel-fill);
+      /* The panel scrolls when its contents outgrow it. `contain` keeps a
+         flick that reaches the end of the list from turning into a page
+         scroll behind the drawer or a back-navigation gesture — and the
+         scroll lock that runs alongside this exempts `--open` from its
+         `touch-action: none` so this gesture still reaches the panel. */
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      /* The last 6% of the hero behind it is hard display type, and type read
+         through a near-opaque sheet ghosts rather than disappears. The blur
+         is safe here where it was not on the bar: it makes this element a
+         containing block for any fixed DESCENDANT, and the drawer has none —
+         its own fixed box is unaffected, and the close control is absolute. */
+      backdrop-filter: blur(18px) saturate(1.3);
+      -webkit-backdrop-filter: blur(18px) saturate(1.3);
+      border-left: 1px solid var(--rule);
+      /* `translate` rather than `right`: a transform is composited, where
+         animating `right` would lay the whole panel out again every frame. */
+      transform: translateX(100%);
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        transform 0.45s var(--ease-out-quart),
+        opacity 0.3s ease,
+        visibility 0s linear 0.45s;
+
+      &--open {
+        transform: translateX(0);
+        opacity: 1;
+        visibility: visible;
+        transition:
+          transform 0.45s var(--ease-out-quart),
+          opacity 0.3s ease,
+          visibility 0s;
+      }
+    }
+
+    /* Sits over the hamburger it stands in for: the header's 2vw inset plus
+       the bar's 0.5rem padding across, and the bar's 15px top offset plus half
+       the difference between the 68px bar and this 38px control down. */
+    &__nav-close {
+      position: absolute;
+      top: 30px;
+      right: calc(2vw + 0.5rem);
+      display: inline-flex;
+
+      @media (max-width: 480px) {
+        top: 27px;
+      }
+    }
+
+    &__nav-list {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.1rem;
+    }
+
+    &__nav-link {
+      padding-inline: 0;
+      font-size: 1.5rem;
+      font-weight: 500;
+      letter-spacing: var(--tr-head);
+      color: var(--ink);
+
+      &::after {
+        left: 0;
+        right: 100%;
+        bottom: 0.2em;
       }
 
-      span:nth-child(1) {
-        transform: translateY(6.5px) rotate(45deg);
+      &:hover::after {
+        right: 0;
       }
 
-      span:nth-child(2) {
-        opacity: 0;
+      /* With the pill gone at this breakpoint the underline carries the
+         active state again. */
+      &--active::after {
+        right: 0;
+      }
+    }
+
+    &__nav-actions {
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+      gap: 0.6rem;
+    }
+
+    &__resume-btn,
+    &__talk-btn {
+      justify-content: center;
+      height: 44px;
+      font-size: var(--t-btn);
+    }
+
+    /* ── the panel on a short screen ──────────────────────────────────
+       A phone held landscape has ~360px of height, and the vertical rhythm
+       above was drawn for the ~780px it has upright: six links at 1.5rem
+       plus two 44px buttons need about 500px, so the menu ran off the
+       bottom of the panel in that orientation.
+
+       `overflow-y: auto` on the panel is the safety net and this is what
+       keeps a reader from needing it — the gaps and the link size come
+       down until the whole menu fits one landscape screen again. Keyed on
+       HEIGHT rather than on `orientation`, so a split-screen window and a
+       short desktop window get the same treatment for the same reason.
+
+       Last in the block on purpose. A media query adds no specificity, so
+       these rules only beat the `gap: 1.1rem` and `font-size: 1.5rem`
+       above by coming after them — written higher up, as they first were,
+       they lost the cascade and silently did nothing. */
+    @media (max-height: 560px) {
+      &__nav {
+        gap: 1.25rem;
+        padding-top: 4.5rem;
       }
 
-      span:nth-child(3) {
-        transform: translateY(-6.5px) rotate(-45deg);
+      &__nav-list {
+        gap: 0.6rem;
+      }
+
+      &__nav-link {
+        font-size: 1.15rem;
+      }
+
+      &__nav-close {
+        top: 22px;
       }
     }
   }
@@ -303,128 +731,98 @@
   &__overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.72);
-    backdrop-filter: blur(4px);
     z-index: 998;
-  }
-
-  /* the bar's own resume control: desktop already shows the full labelled
-     button inside the nav, so this one only exists below 900px */
-  &__resume-chip {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 42px;
-    flex-shrink: 0;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 50%;
-    background: transparent;
-    color: #fff;
-    font-size: 0.95rem;
-    transition: var(--transition);
-
-    &:hover,
-    &:focus-visible {
-      border-color: rgba(255, 255, 255, 0.5);
-      background: rgba(255, 255, 255, 0.08);
-    }
-  }
-
-  /* ---------- mobile ---------- */
-  @media (max-width: 900px) {
-    &__resume-chip {
-      display: inline-flex;
-      /* this is now the first of the two controls, so it takes the auto
-         margin that used to push the hamburger across */
-      margin-left: auto;
-    }
-
-    &__hamburger {
-      display: flex;
-      margin-left: 0;
-    }
-
-    &__nav {
-      position: fixed;
-      top: 0;
-      right: 0;
-      width: min(82vw, 23rem);
-      height: 100dvh;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      gap: 2.5rem;
-      padding: 2rem 2rem;
-      background:
-        radial-gradient(60% 50% at 100% 0%, rgba(231, 25, 50, 0.22), transparent 70%),
-        rgba(8, 8, 9, 0.97);
-      border-left: 1px solid rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(20px);
-      transform: translateX(100%);
-      /* off-screen is not gone: without the visibility flip the closed drawer
-         stays in the tab order and in the screen-reader tree, so a mobile
-         reader walks five dead nav links and two buttons before reaching the
-         page. Visibility is held until the slide-out has finished (0.45s
-         delay) so the exit animation still plays in full. */
-      visibility: hidden;
-      transition:
-        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        visibility 0s linear 0.45s;
-      z-index: 999;
-
-      &--open {
-        transform: translateX(0);
-        visibility: visible;
-        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-    }
-
-    &__nav-list {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 1.4rem;
-      width: 100%;
-    }
-
-    &__nav-link {
-      font-size: 1.15rem;
-      letter-spacing: 0.08em;
-    }
-
-    &__nav-actions {
-      flex-direction: column;
-      align-items: stretch;
-      width: 100%;
-      gap: 0.85rem;
-    }
-
-    &__resume-btn {
-      width: 100%;
-      justify-content: center;
-
-      span {
-        display: inline;
-      }
-    }
-
-    &__talk-btn {
-      width: 100%;
-      justify-content: center;
-    }
+    background: rgb(22 22 22 / 0.3);
+    animation: header-overlay-in var(--t-fast) ease both;
   }
 }
 
-/* the two bar controls shrink together on the narrowest phones, so the brand
-   keeps its line rather than being squeezed into two */
-@media (max-width: 480px) {
-  .header__resume-chip,
-  .header__hamburger {
-    width: 38px;
-    height: 38px;
+@keyframes header-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── reduced motion ───────────────────────────────────────────────────────
+   The text-slide is movement for its own sake — pleasant, and the first thing
+   to go when a visitor has asked for less of it. The underline stays: it is
+   the part that actually says "this is the link you are on", and a colour or
+   a rule appearing is not motion.
+
+   The magnetic pull on the two buttons is already off under this query —
+   `useMagneticEffect` never subscribes — so there is nothing to undo here. */
+@media (prefers-reduced-motion: reduce) {
+  .header__nav-text {
+    transition: none;
   }
 
-  .header__resume-chip {
-    font-size: 0.85rem;
+  .header__nav-link:hover .header__nav-text,
+  .header__nav-link:focus-visible .header__nav-text {
+    transform: none;
+  }
+
+  .header__bar {
+    transition: none;
+  }
+
+  /* The pill still marks the active item — it just arrives rather than
+     travels. Opacity keeps its transition: a fade is not motion in the sense
+     this query is about, and without one the marker would blink in and out on
+     every route change. */
+  .header__nav-indicator {
+    transition: opacity var(--t-fast) ease;
+  }
+}
+
+/* ── the touch floor ───────────────────────────────────────────────────────
+   The bar's three icon-only controls, raised to 44px for a finger. These are
+   the most-used targets on a phone — the menu, the resume, and the way out of
+   the menu — and they sit at the very edge of the screen, which is the
+   hardest place to hit accurately. 38px was close enough to look right and
+   not close enough to BE right.
+
+   Only the box grows. The glyph inside keeps its size, so the bar reads
+   exactly as it did; what changes is the area around the mark.
+
+   ── why these live here and not in main.scss ─────────────────────────────
+   They were written there first, alongside the rest of the touch floor, and
+   they did nothing: Next emits the global stylesheet before every component
+   one, and `.header__hamburger` in main.scss and `.header__hamburger` here
+   have identical specificity — so the 38px below won on source order and the
+   measured size never changed. A component's own geometry is overridden in
+   its own file.
+
+   `pointer: coarse` rather than a width, for the reason given at the touch
+   floor in main.scss: a tablet is a finger and a narrow desktop window is
+   not. */
+@media (pointer: coarse) {
+  .header__hamburger,
+  .header__resume-chip,
+  .header__nav-close {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* Below 480px the wordmark is hidden and the brand link is just the 30px
+     monogram, which makes the one control that goes home the smallest thing
+     on the bar. The monogram keeps its 30px; the link around it gets the
+     area. */
+  .header__brand {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* The close control is positioned against the hamburger it stands in for,
+     so growing one has to move the other: both are 44px now rather than 38,
+     which is 3px more to centre on the bar's own axis. */
+  .header__nav-close {
+    top: 24px;
+
+    @media (max-width: 480px) {
+      top: 21px;
+    }
   }
 }

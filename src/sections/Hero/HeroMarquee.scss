@@ -1,0 +1,114 @@
+// Author: Jeyaseelan B
+//
+// The technology band. One transform animation on one element; see the note
+// in HeroMarquee.tsx for why the list is rendered twice and why none of this
+// is JavaScript.
+
+.hero-marquee {
+  position: relative;
+  overflow: hidden;
+  // Dissolve at both ends rather than cutting. Without this the row appears
+  // to be sliced by an invisible edge, which is the single thing that makes
+  // a marquee look unfinished.
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+
+  // Hovering the band holds it still, so a name can actually be read. The
+  // pause is on the track rather than the container so the mask is unaffected.
+  &:hover .hero-marquee__track {
+    animation-play-state: paused;
+  }
+}
+
+.hero-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: hero-marquee-run 34s linear infinite;
+  will-change: transform;
+}
+
+.hero-marquee__list {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding-right: clamp(1.5rem, 3vw, 2.75rem);
+  font-family: var(--font-sans);
+  font-size: clamp(0.8125rem, 0.78rem + 0.2vw, 0.9375rem);
+  font-weight: 500;
+  letter-spacing: var(--tr-ui);
+  white-space: nowrap;
+  color: var(--h-muted);
+  transition: color var(--t-fast) ease;
+
+  &:hover {
+    color: var(--h-text);
+  }
+}
+
+// Monochrome at rest — the marks are set in the same grey as the labels, so
+// the row reads as one band rather than as eight brand logos — and the accent
+// arrives on hover.
+.hero-marquee__icon {
+  flex: none;
+  font-size: 1.15em;
+  color: inherit;
+  transition:
+    color var(--t-fast) ease,
+    transform var(--t-mid) var(--ease-out-quint);
+
+  .hero-marquee__item:hover & {
+    color: var(--h-accent);
+    transform: translateY(-2px);
+  }
+}
+
+// The dot between entries, drawn rather than typed so it cannot be read out
+// as punctuation by a screen reader.
+.hero-marquee__sep {
+  width: 3px;
+  height: 3px;
+  margin-left: clamp(1.5rem, 3vw, 2.75rem);
+  margin-right: calc(-1 * clamp(1.5rem, 3vw, 2.75rem) + 0.55rem);
+  border-radius: 50%;
+  background: var(--h-border);
+  flex: none;
+}
+
+@keyframes hero-marquee-run {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    // Exactly half the track: the second copy lands where the first started.
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+// A moving band of text is the clearest case there is for this query. It
+// stops, and the mask keeps the ends soft so the still row still reads as a
+// band that continues past the edge.
+@media (prefers-reduced-motion: reduce) {
+  .hero-marquee__track {
+    animation: none;
+  }
+}

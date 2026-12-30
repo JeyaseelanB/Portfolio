@@ -1,93 +1,356 @@
+/* Author: Jeyaseelan B */
+
+/* ──────────────────────────────────────────────────────────────────────────
+   The Skills section shell: its palette, its decorative layer, the heading,
+   the technology band and the twelve-column bento. The cards themselves are
+   in src/Components/skills/Skills.scss.
+
+   The brief names seven colours for this section. Rather than stand a second
+   palette up beside the one the site already has, they are declared here as
+   the section's own tokens and resolved onto the system — which is almost a
+   no-op, because the two agree nearly everywhere:
+
+     --skills-bg      #FAFAFA  is --paper, exactly.
+     --skills-accent  #FFD21A  is --accent, exactly.
+     --skills-muted   #777777  is --muted, exactly.
+     --skills-text    #141414  is --ink to within two levels of grey.
+     --skills-border  #E0E0E0  is --rule (ink at 12%) over #fafafa, likewise.
+     --skills-surface #F0F0F0  is a step down from --paper-sunk.
+
+   The one real difference is the ground under the dark cards: the page's
+   dark set-piece token is a warm red-black and the brief asks for a neutral
+   #151515. Re-pointing `--dark-slab` inside this section is the whole of it,
+   and every token in the `[data-tone="dark"]` ladder — ink, rules, chips,
+   the header's own inversion — re-resolves onto the new ground with nothing
+   else to keep in step. The Experience slab does exactly this; see the note
+   at the top of src/sections/Experience/Experience.scss.
+   ────────────────────────────────────────────────────────────────────────── */
+
 .skills {
-  &__grid {
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid var(--border-strong);
-  }
+  /* The brief's palette, under its own names so a reader can find them. */
+  --skills-bg: var(--paper);
+  --skills-text: var(--ink);
+  --skills-accent: var(--accent);
+  --skills-dark: #151515;
+  --skills-surface: #f0f0f0;
+  --skills-border: var(--rule);
+  --skills-muted: var(--muted);
 
-  /* each category reads as a service row: label left, pills right */
-  &__category {
-    display: grid;
-    grid-template-columns: minmax(12rem, 0.6fr) minmax(0, 1.4fr);
-    gap: 2rem;
-    align-items: start;
-    padding: 2.25rem 0;
-    border-bottom: 1px solid var(--border-strong);
+  /* Re-point the page's dark set-piece at the brief's neutral near-black. */
+  --dark-slab: var(--skills-dark);
 
-    @media (max-width: 768px) {
-      grid-template-columns: 1fr;
-      gap: 1.25rem;
-      padding: 1.75rem 0;
-    }
-  }
+  position: relative;
+  /* Its own stacking context, so the decorative layer below can never climb
+     over the header or the page grain. */
+  isolation: isolate;
+  background: var(--skills-bg);
 
-  &__category-header {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
+  /* The spotlight is a full-bleed radial and the drafting grid runs to the
+     edges; `clip` keeps both inside the section without making this a scroll
+     container the way `hidden` would. */
+  overflow: clip;
 
-  &__category-icon {
-    font-size: 1.1rem;
-    color: var(--accent);
-  }
+  /* The sticky-nav allowance for a native anchor jump used to be declared
+     here, as two literals. It is `section[id] { scroll-margin-top:
+     var(--anchor-offset) }` in main.scss now — the same figure, but applied
+     to every section a link can target rather than to this one, because
+     /#about and /#work needed it just as much and did not have it. */
+}
 
-  &__category-title {
-    font-family: var(--font-heading);
-    font-size: clamp(1.15rem, 2.4vw, 1.9rem);
-    font-weight: 700;
-    line-height: 1.1;
-    text-transform: uppercase;
-    letter-spacing: -0.01em;
-    color: var(--text-primary);
-  }
+.skills__inner {
+  position: relative;
+  z-index: 1;
+}
 
-  &__pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
+/* ── the decorative layer ───────────────────────────────────────────────── */
 
-  &__pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5em;
-    padding: 0.55em 1.05em;
-    border: 1px solid var(--border);
-    border-radius: 2em;
-    font-size: 0.8rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    color: var(--text-secondary);
-    background: transparent;
-    transition: var(--transition);
-    cursor: default;
+.skills__deco {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
 
-    &:hover {
-      border-color: var(--glass-hover-border);
-      color: var(--text-primary);
-      background: var(--glass-surface);
-      box-shadow: 0 8px 24px -14px var(--accent-glow);
-    }
-  }
+/* A drafting grid, masked away before it reaches any edge so it reads as
+   paper texture rather than as a table someone forgot to remove. */
+.skills__grid-lines {
+  position: absolute;
+  inset: -1px;
+  opacity: 0.55;
+  background-image:
+    linear-gradient(to right, var(--rule) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--rule) 1px, transparent 1px);
+  background-size: 96px 96px;
+  mask-image: radial-gradient(ellipse 85% 65% at 50% 42%, #000 15%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 42%, #000 15%, transparent 80%);
 
-  &__pill-icon {
-    font-size: 0.95rem;
-    filter: grayscale(1);
-    opacity: 0.8;
-    transition: filter 0.3s ease, opacity 0.3s ease;
-  }
-
-  &__pill:hover &__pill-icon {
-    filter: grayscale(0);
-    opacity: 1;
+  @media (max-width: 768px) {
+    background-size: 64px 64px;
   }
 }
 
-[data-theme='dark'] .skills__pill-icon {
-  filter: grayscale(1) brightness(1.7);
+/* The cursor-following spotlight. `--sk-mx` / `--sk-my` are written by
+   `useSkillsPointer` in px relative to the section, and `--sk-on` is the same
+   hook's near/far latch — so this whole effect costs two custom property
+   writes per frame and no React work at all. It is unset until the pointer
+   arrives, which is what the fallbacks are for. */
+.skills__spotlight {
+  position: absolute;
+  inset: 0;
+  opacity: var(--sk-on, 0);
+  transition: opacity 0.6s ease;
+  background: radial-gradient(
+    460px circle at var(--sk-mx, 50%) var(--sk-my, 50%),
+    rgb(255 210 26 / 0.1),
+    transparent 68%
+  );
 }
 
-[data-theme='dark'] .skills__pill:hover .skills__pill-icon {
-  filter: grayscale(0);
+/* ── the heading ────────────────────────────────────────────────────────── */
+
+.sk-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(1.75rem, 3vw, 3.5rem);
+  align-items: end;
+
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+}
+
+.sk-heading__main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+/* The one oversized scale in this section. It lands on a readable line at
+   320px and a poster line at 1440px, then stops — a headline that keeps
+   growing on a 2560px monitor stops being a headline and becomes wallpaper. */
+.sk-heading__title {
+  font-family: var(--font-sans);
+  font-size: clamp(2.5rem, 1.15rem + 6vw, 5.5rem);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: var(--tr-display);
+  color: var(--skills-text);
+  text-transform: none;
+}
+
+/* The mask each word travels out of. The padding is not decoration: the
+   second line ends in a serif "build." and begins with "Things", and an
+   `overflow: hidden` box sized to the em would shear the descender off the
+   g. The negative margin gives the room back to the layout. */
+.sk-heading__line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.14em;
+}
+
+.sk-heading__word {
+  display: inline-block;
+  margin-right: 0.24em;
+
+  &:last-child {
+    margin-right: 0;
+  }
+}
+
+/* The yellow underline. A real element rather than a border, because a
+   border cannot be scaled and the rule drawing itself across is half of what
+   makes the heading land. */
+.sk-heading__rule {
+  display: block;
+  width: min(100%, 22rem);
+  height: 4px;
+  margin-top: 0.5rem;
+  border-radius: 2px;
+  background: var(--skills-accent);
+  transform-origin: left center;
+}
+
+.sk-heading__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(1rem, 2vw, 1.75rem);
+  min-width: 0;
+  padding-bottom: 0.4rem;
+}
+
+.sk-heading__arrow {
+  display: block;
+  width: clamp(44px, 5.5vw, 76px);
+  color: var(--ink-35);
+  transition: color var(--t-fast) ease;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.skills:hover .sk-heading__arrow {
+  color: var(--skills-accent);
+}
+
+.sk-heading__lead {
+  max-width: 44ch;
+  font-size: var(--t-lead);
+  line-height: var(--lh-lead);
+  color: var(--ink-65);
+}
+
+/* ── the technology band ────────────────────────────────────────────────── */
+
+.sk-marquee {
+  position: relative;
+  margin-top: clamp(2rem, 3.2vw, 3.25rem);
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--skills-border);
+  border-bottom: 1px solid var(--skills-border);
+  /* The strip is wider than the page by design; this is what keeps that
+     from becoming a horizontal scrollbar on the document. */
+  overflow: hidden;
+  /* Both edges fade rather than cutting, so an item is never half-drawn at
+     the moment it leaves. */
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+}
+
+.sk-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: sk-marquee var(--sk-marquee-time, 60s) linear infinite;
+  /* Parked by default and started only by the attribute below, so the band
+     never runs while the section is off screen or the tab is in the
+     background. */
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.sk-marquee[data-live] .sk-marquee__track {
+  animation-play-state: running;
+}
+
+/* Ordered after the rule above AND one selector more specific, so both
+   reasons it wins are deliberate rather than incidental. */
+.sk-marquee[data-live]:hover .sk-marquee__track,
+.sk-marquee[data-live]:focus-within .sk-marquee__track {
+  animation-play-state: paused;
+}
+
+.sk-marquee__row {
+  display: flex;
+  align-items: center;
+  gap: 2.25rem;
+  /* The seam. Without this the last item of one copy sits flush against the
+     first item of the next, and the loop announces itself once a minute. */
+  padding-right: 2.25rem;
+  margin: 0;
+  list-style: none;
+}
+
+.sk-marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--t-meta);
+  font-weight: 500;
+  letter-spacing: var(--tr-ui);
+  white-space: nowrap;
+  color: var(--ink-45);
+  transition: color var(--t-fast) ease;
+
+  &:hover {
+    color: var(--skills-text);
+  }
+}
+
+.sk-marquee__icon {
+  flex: none;
+  font-size: 1.05rem;
+  color: var(--ink-35);
+  transition: color var(--t-fast) ease;
+}
+
+.sk-marquee__item:hover .sk-marquee__icon {
+  /* The technology's own colour, declared per item in the component. */
+  color: var(--accent);
+}
+
+@keyframes sk-marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Replaced rather than removed: the band becomes a plain horizontally
+   scrollable strip with one copy of the list in it, which is why the
+   container carries `tabindex` — a scroll region a keyboard cannot reach is
+   a scroll region a keyboard user cannot read. */
+@media (prefers-reduced-motion: reduce) {
+  .sk-marquee {
+    overflow-x: auto;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .sk-marquee__track {
+    animation: none;
+  }
+
+  .sk-marquee__row[aria-hidden='true'] {
+    display: none;
+  }
+}
+
+/* ── the bento ──────────────────────────────────────────────────────────── */
+
+.sk-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1rem, 1.3vw, 1.5rem);
+  margin-top: clamp(2.5rem, 4vw, 4rem);
+}
+
+.sk-grid__cell {
+  /* The desktop width, straight from the data. */
+  grid-column: span var(--span, 12);
+  display: flex;
+  min-width: 0;
+
+  > * {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+/* Tablet: the two narrow cards keep their pairing, the two wide ones take
+   the full measure. Which cards may share a row is a property of what is
+   drawn inside them, which is why it is decided here and not in the data. */
+@media (max-width: 1023px) {
+  .sk-grid__cell {
+    grid-column: span 12;
+  }
+
+  .sk-grid__cell[data-variant='responsive'],
+  .sk-grid__cell[data-variant='data-flow'] {
+    grid-column: span 6;
+  }
+}
+
+/* Phone: one column, every card full width. */
+@media (max-width: 767px) {
+  .sk-grid__cell,
+  .sk-grid__cell[data-variant] {
+    grid-column: span 12;
+  }
 }

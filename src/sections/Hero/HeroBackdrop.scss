@@ -1,0 +1,248 @@
+// Author: Jeyaseelan B
+//
+// The hero's background layers. Six of them, all inert: nothing in this file
+// is interactive, nothing in it is content, and every layer is behind the
+// composition in both stacking order and attention.
+//
+// The constraint that decides every number here is the brief's: "All
+// background elements must remain subtle and must not affect text
+// readability." Concretely that means the brightest thing in this file sits
+// at 10% alpha, the grid is masked away from the headline's measure, and the
+// one layer that could compete — the oversized word — is an outline at 2.8%
+// with a blend mode that cannot lighten what is painted over it.
+
+.hero-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  // Every child is a transform target. Promoting the container rather than
+  // each layer keeps this to one compositor layer for the whole backdrop.
+  contain: strict;
+}
+
+// ── lighting ─────────────────────────────────────────────────────────────
+// Two washes: the accent behind the portrait, a cold blue low and left to
+// stop the opposite corner going flat black. Both are drawn larger than the
+// section and drift slowly, so the light is never quite where it was.
+.hero-backdrop__lighting {
+  position: absolute;
+  // Oversized so the drift below never pulls an edge of the gradient into
+  // frame, which would read as a hard-edged disc sliding about.
+  inset: -25%;
+  background:
+    radial-gradient(
+      38% 42% at 72% 32%,
+      rgb(200 255 0 / 0.09) 0%,
+      rgb(200 255 0 / 0.03) 42%,
+      rgb(200 255 0 / 0) 72%
+    ),
+    radial-gradient(
+      44% 46% at 14% 88%,
+      rgb(90 130 255 / 0.07) 0%,
+      rgb(90 130 255 / 0) 70%
+    ),
+    radial-gradient(60% 60% at 50% 0%, rgb(255 255 255 / 0.035) 0%, rgb(255 255 255 / 0) 65%);
+  animation: hero-light-drift 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes hero-light-drift {
+  from {
+    transform: translate3d(-1.5%, -1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2%, 1.5%, 0) scale(1.06);
+  }
+}
+
+// ── the technical grid ───────────────────────────────────────────────────
+// Two repeating linear gradients rather than an SVG tile: the browser draws
+// this as a single paint with no decode step, and the cell size can then be
+// a custom property the breakpoints move.
+.hero-backdrop__grid {
+  position: absolute;
+  // Larger than the section so the pointer parallax cannot expose an edge.
+  inset: -4rem;
+  --cell: 76px;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.028) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  // Densest behind the composition, gone by the edges. Without this the grid
+  // runs under the headline at full strength and every line of type picks up
+  // a rule through its x-height.
+  mask-image: radial-gradient(68% 62% at 56% 42%, #000 0%, rgb(0 0 0 / 0.55) 55%, transparent 100%);
+  -webkit-mask-image: radial-gradient(
+    68% 62% at 56% 42%,
+    #000 0%,
+    rgb(0 0 0 / 0.55) 55%,
+    transparent 100%
+  );
+  will-change: transform;
+
+  @media (max-width: 768px) {
+    --cell: 52px;
+  }
+}
+
+// ── orbital arcs ─────────────────────────────────────────────────────────
+.hero-backdrop__orbits {
+  position: absolute;
+  // 120% so the outermost ring leaves the frame rather than ending inside it.
+  inset: -10%;
+  width: 120%;
+  height: 120%;
+  color: rgb(255 255 255 / 0.1);
+  will-change: transform;
+
+  // Below the stacking breakpoint the portrait moves to the centre, so rings
+  // registered to a right-hand stage would hang off the wrong side.
+  @media (max-width: 900px) {
+    opacity: 0.55;
+  }
+}
+
+// ── the oversized outlined word ──────────────────────────────────────────
+.hero-backdrop__word {
+  position: absolute;
+  left: -0.06em;
+  bottom: clamp(3rem, 9vh, 7rem);
+  font-family: var(--font-display);
+  // Sized off the viewport, not the container: this is scenery and it is
+  // supposed to run past the edge of the screen.
+  font-size: clamp(4.5rem, 13vw, 13rem);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: transparent;
+  /* 2.8%, down from 5.5%. The word sits directly behind the experience strip
+     and the technology band, and at the higher value it was legible THROUGH
+     them — which is the one thing the brief rules out for every element in
+     this file. At 2.8 it reads as a watermark in the surface rather than as
+     a word someone forgot to delete. */
+  -webkit-text-stroke: 1px rgb(255 255 255 / 0.028);
+  // `overlay` cannot lighten the dark ground by more than the stroke's own
+  // alpha, so the word can never come forward far enough to interfere with
+  // the foot band sitting over it.
+  mix-blend-mode: overlay;
+  will-change: transform;
+  user-select: none;
+
+  // Nothing to show on an engine without text-stroke: a solid fill at this
+  // size would be a wall, not scenery.
+  @supports not (-webkit-text-stroke: 1px white) {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    bottom: auto;
+    top: 42%;
+    opacity: 0.65;
+  }
+}
+
+// ── draughting marks ─────────────────────────────────────────────────────
+.hero-backdrop__crosshairs {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+// A 9px plus sign, drawn with two borders on an empty box so one element
+// gives both strokes.
+.hero-backdrop__crosshair {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    background: rgb(255 255 255 / 0.16);
+  }
+
+  &::before {
+    left: 0;
+    right: 0;
+    top: 4px;
+    height: 1px;
+  }
+
+  &::after {
+    top: 0;
+    bottom: 0;
+    left: 4px;
+    width: 1px;
+  }
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+
+// ── particles ────────────────────────────────────────────────────────────
+.hero-backdrop__particles {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.hero-backdrop__particle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.28);
+  // Duration and delay come from the component — one keyframe set, twelve
+  // different clocks, no per-particle CSS.
+  animation-name: hero-particle-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+
+  // Every third one takes the accent, so the field reads as lit rather than
+  // as dust.
+  &:nth-child(3n) {
+    background: rgb(200 255 0 / 0.4);
+  }
+
+  // Half of them go on a phone: twelve independently animated elements is a
+  // real cost on a mid-range device, and at that size the field is decoration
+  // nobody is looking at.
+  @media (max-width: 600px) {
+    &:nth-child(2n) {
+      display: none;
+    }
+  }
+}
+
+@keyframes hero-particle-float {
+  from {
+    transform: translate3d(0, 10px, 0);
+    opacity: 0.25;
+  }
+  to {
+    transform: translate3d(6px, -16px, 0);
+    opacity: 0.9;
+  }
+}
+
+// ── reduced motion ───────────────────────────────────────────────────────
+// The pointer parallax is gated in the component (usePointerEffectsEnabled
+// already folds in prefers-reduced-motion); these are the CSS loops. They
+// stop at a composed resting state rather than disappearing — a backdrop
+// that vanishes under the query would leave a flat black page, which is a
+// worse answer to "less motion" than a still one.
+@media (prefers-reduced-motion: reduce) {
+  .hero-backdrop__lighting,
+  .hero-backdrop__particle {
+    animation: none;
+  }
+
+  .hero-backdrop__particle {
+    opacity: 0.5;
+  }
+}

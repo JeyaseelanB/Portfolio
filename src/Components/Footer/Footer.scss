@@ -1,44 +1,44 @@
 .footer {
   position: relative;
-  background: var(--surface);
-  color: var(--text-primary);
-  /* No side padding of its own: the three children below are `.container`
+  /* The deepest of the four warm near-blacks, because the footer is the
+     floor of the page. The element carries `data-tone="dark"`, so every
+     token below it has already flipped: --ink is white, --rule is white at
+     12%, and no rule in this file writes a dark value by hand.
+
+     There is no border-top any more. A hairline between light paper and a
+     near-black slab adds nothing the colour change does not already say,
+     and in this system rules frame bands rather than cap sections. */
+  background: var(--dark-footer);
+  color: var(--ink);
+  /* No side padding of its own: the four children below are `.container`
      elements, and that already owns the page's horizontal gutter. Padding
      here stacked on top of it, so the footer's copy sat 32px (20px under
      768) further in than every other section's left edge at any viewport
      narrower than ~1504px, and snapped back into line above it — where the
-     centred 1440px cap absorbs the difference. */
-  padding: 4rem 0 2.25rem;
-  border-top: 1px solid var(--glass-border);
+     centred 1440px cap absorbs the difference.
+
+     The bottom value is small because the wordmark is the last thing in the
+     flow and its 0.9 line-height already leaves a sliver under the caps. */
+  padding: 4rem 0 1.25rem;
   overflow: hidden;
 
   @media (max-width: 768px) {
-    padding: 3rem 0 1.75rem;
+    padding: 3rem 0 1rem;
   }
 
-  /* faint crimson wash along the top edge, echoing the header/hero glow */
-  &::before {
-    content: '';
-    position: absolute;
-    inset: -60% 0 auto 0;
-    height: 140%;
-    pointer-events: none;
-    background: radial-gradient(60% 70% at 50% 0%, var(--accent-glow-soft), transparent 70%);
-  }
-
+  /* One block now that the nav and social columns are gone, so there is no
+     grid left to describe — the brand sits at the page's left edge and the
+     headline runs under it. The three-column rule this replaced only existed
+     to place the two link lists, and an empty two thirds of a row reads as a
+     layout that lost something rather than one that was meant this way. */
   &__top {
     position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 2.5rem;
-    padding-bottom: 2.5rem;
+    /* sits above the wordmark, which paints at z-index 0 */
+    z-index: 1;
+    padding-bottom: 3rem;
 
-    @media (max-width: 900px) {
-      grid-template-columns: 1fr;
-      justify-items: center;
-      text-align: center;
-      gap: 2rem;
+    @media (max-width: 768px) {
+      padding-bottom: 2.5rem;
     }
   }
 
@@ -47,127 +47,68 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 0.75rem;
+  }
 
-    @media (max-width: 900px) {
-      align-items: center;
-    }
+  /* `.micro-label` in the markup carries the type — Inter 600, 13px, 0.9
+     leading, uppercase, 50% ink. All this adds is the gap under it, which
+     with the brand block's own 0.75rem of flex gap sets the label off the
+     mark by the same 1.25rem the section labels use. */
+  &__col-head {
+    margin-bottom: 0.5rem;
   }
 
   &__brand {
     display: inline-flex;
-    align-items: baseline;
+    /* centre, not baseline: the monogram is a square with its own optical
+       centre, and hanging it off the name's baseline drops it low */
+    align-items: center;
+    align-self: flex-start;
     font-family: var(--font-heading);
-    font-size: 1.2rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-    color: var(--text-primary);
-    transition: opacity 0.2s ease;
+    font-size: var(--t-h3);
+    font-weight: 500;
+    line-height: var(--lh-flat);
+    /* sentence case: the display caps on this page belong to the wordmark
+       at the bottom of the footer and to nothing else */
+    text-transform: none;
+    letter-spacing: var(--tr-head);
+    color: var(--ink);
+    transition: opacity var(--t-fast) ease;
 
     &:hover {
-      opacity: 0.85;
+      opacity: 0.65;
     }
   }
 
-  &__brand-j {
-    color: var(--accent);
-  }
-
-  &__brand-dot {
-    width: 0.3em;
-    height: 0.3em;
-    margin-left: 0.2em;
-    border-radius: 50%;
-    background: var(--accent);
-    align-self: center;
-    flex-shrink: 0;
-  }
-
-  &__tagline {
-    max-width: 24rem;
-    font-size: 0.9rem;
-    line-height: 1.55;
-    color: var(--text-secondary);
-  }
-
-  &__nav {
-    @media (max-width: 900px) {
-      order: 3;
-    }
-  }
-
-  &__nav-list {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1.5rem;
-    list-style: none;
-
-    @media (max-width: 900px) {
-      justify-content: center;
-    }
-
-    a {
-      position: relative;
-      display: inline-block;
-      padding: 0.3em 0.05em;
-      font-size: 0.78rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--text-secondary);
-      transition: color 0.25s ease;
-
-      &::after {
-        content: '';
-        position: absolute;
-        left: 0;
-        right: 100%;
-        bottom: -2px;
-        height: 1px;
-        background: var(--accent);
-        transition: right 0.3s ease;
-      }
-
-      &:hover {
-        color: var(--text-primary);
-
-        &::after {
-          right: 0;
-        }
-      }
-    }
-  }
-
-  &__socials {
-    display: flex;
-    gap: 0.6rem;
-    justify-self: end;
-
-    @media (max-width: 900px) {
-      justify-self: center;
-      order: 2;
-    }
-  }
-
-  &__social {
-    width: 40px;
-    height: 40px;
+  /* The same JB monogram the header carries, so the mark reads as one thing
+     at both ends of the page. The footer is a dark set-piece, so `--ink` here
+     has already re-resolved to white and `--paper` to the dark slab — the
+     square inverts itself without a dark variant being written. It is sized
+     off the brand's own font-size rather than the control height, because at
+     --t-h3 the name beside it is nearly twice the height of a header link. */
+  &__monogram {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--border-strong);
-    border-radius: 50%;
-    font-size: 1rem;
-    color: var(--text-primary);
-    transition: var(--transition);
+    flex: none;
+    width: 1.5em;
+    height: 1.5em;
+    margin-right: 0.4em;
+    border-radius: var(--r-sm);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.62em;
+    font-weight: 600;
+    letter-spacing: var(--tr-flat);
+    line-height: var(--lh-flat);
+  }
 
-    &:hover {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--text-primary);
-      box-shadow: 0 8px 24px -12px var(--accent-glow);
-    }
+  &__tagline {
+    max-width: 26rem;
+    font-size: var(--t-body);
+    line-height: var(--lh-body);
+    letter-spacing: var(--tr-ui);
+    /* body copy is 65% ink, never full strength */
+    color: var(--ink-65);
   }
 
   /* Lines up with the copy above and below it rather than running wall to
@@ -175,16 +116,21 @@
      painted on the content box so the gutters stay clear. */
   &__divider {
     position: relative;
+    z-index: 1;
     max-width: 1440px;
     margin-inline: auto;
     padding-inline: var(--gutter);
     height: 1px;
-    background: var(--border);
+    background: var(--rule);
     background-clip: content-box;
+    /* it draws itself in like the section rules do, and from the same edge —
+       without this it would scale about its centre and open outwards */
+    transform-origin: left center;
   }
 
   &__bottom {
     position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -194,21 +140,75 @@
 
     @media (max-width: 768px) {
       flex-direction: column-reverse;
-      text-align: center;
+      align-items: flex-start;
       gap: 0.75rem;
     }
   }
 
-  &__credit,
-  &__copy {
-    font-size: 0.74rem;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--text-muted);
+  /* `.footer__copy` and `.footer__credit` carry `.micro-label` in the markup
+     now, which is the whole of their type — Inter 600 uppercase at 13px on
+     50% ink. They used to be mono at 10.9px on +0.05em, which is the voice
+     Fragment Mono is reserved for and these are not it. */
+  &__name {
+    /* one brightness step inside the micro-label, not a second colour */
+    color: var(--ink);
   }
 
-  &__name {
-    color: var(--accent);
+  /* ── THE MEGA WORDMARK ──────────────────────────────────────────────
+     The reference's signature footer move, and the single most recognisable
+     thing in it: the name set at display size along the bottom edge and
+     filled with a left-to-right white gradient that starts at zero, so the
+     first letters surface out of the slab rather than sitting on it.
+
+     It is decoration — the real mark is the link at the top of the footer —
+     so it takes no pointer events, no selection and no place in the
+     accessibility tree, and it paints at z-index 0 under everything above.
+     It is last in the flow as well as underneath, which means it reserves
+     its own height instead of needing the footer's bottom padding tuned
+     around it. */
+  &__wordmark {
+    position: relative;
+    z-index: 0;
+    max-width: 1440px;
+    margin-inline: auto;
+    margin-top: 2.5rem;
+    padding-inline: var(--gutter);
+    /* a wider fallback face during the font swap runs off the right edge
+       rather than wrapping or pushing the page wide */
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  &__wordmark-text {
+    display: block;
+    font-family: var(--font-sans);
+    /* "JEYASEELAN B" measures about 5.95em in Inter Tight 600 once the
+       -0.05em of tracking is taken back off, so dividing the gutter-to-gutter
+       width by that is what lands it on both edges. The ceiling is the same
+       sum at the 1440px container cap, so the mark stops growing with the
+       viewport exactly where the copy above it does. */
+    font-size: clamp(2.5rem, 15.8vw, 14.4rem);
+    /* 600 is correct here: the reference reserves it for uppercase
+       micro-labels and for its giant wordmarks, and this is the latter. */
     font-weight: 600;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tr-display);
+    /* Caps, and the only caps on the page outside the micro-labels and the
+       mono chips. This is an identity mark rather than a heading, and the
+       0.9 leading that makes the band sit this tight to the bottom edge
+       would cut the descenders off "Jeyaseelan" in mixed case. */
+    text-transform: uppercase;
+    white-space: nowrap;
+    background: linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0) -2%,
+      rgb(255 255 255 / 0.2) 32%,
+      rgb(255 255 255 / 0.25)
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
   }
 }

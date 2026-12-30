@@ -1,0 +1,197 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   Scroll-reveal system, ported from qclay.design.
+
+   Everything here is CSS. The only JavaScript is one IntersectionObserver
+   (src/lib/reveal.ts) that stamps `data-in` and a `--rv-d` delay onto each
+   `[data-reveal]` element as it crosses into view — no per-element React
+   state, no motion component per word, nothing re-rendering on scroll.
+
+   `:root[data-rv]` gates the whole file. The observer sets that attribute on
+   <html> only when it actually runs, which means two things come free: with
+   JavaScript off, and for a visitor who has asked for reduced motion, every
+   rule below is inert and the page renders as plain, fully-visible markup.
+
+   The hide rule is what prevents a flash. `[data-reveal]` elements are held
+   at opacity 0 until `data-in` lands; the animations then run with
+   `backwards` fill, so their from-state also covers the stagger delay.
+   ────────────────────────────────────────────────────────────────────────── */
+
+:root[data-rv] [data-reveal]:not([data-in]) {
+  opacity: 0 !important;
+}
+
+/* ---- container reveals: the element itself animates ---------------------- */
+
+/* the default: lift out of a blur. Used on paragraphs, cards, rows. */
+:root[data-rv] [data-reveal='block'][data-in] {
+  animation: rv-blur 0.9s cubic-bezier(0.215, 0.61, 0.355, 1) var(--rv-d, 0s) backwards;
+}
+
+/* overshooting scale, for small round things — icons, pills, discs */
+:root[data-rv] [data-reveal='pop'][data-in] {
+  animation: rv-pop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) var(--rv-d, 0s) backwards;
+}
+
+/* image reveal: the frame uncovers bottom-to-top while the picture inside
+   settles out of an over-scale, so the two edges never move together */
+:root[data-rv] [data-reveal='img'][data-in] {
+  animation: rv-img 1.2s cubic-bezier(0.77, 0, 0.175, 1) var(--rv-d, 0s) backwards;
+}
+
+:root[data-rv] [data-reveal='img'][data-in] img {
+  animation: rv-zoom 1.6s cubic-bezier(0.16, 1, 0.3, 1) var(--rv-d, 0s) backwards;
+}
+
+/* rounded clip wipe, left to right — for buttons and chips */
+:root[data-rv] [data-reveal='wipe'][data-in] {
+  animation: rv-wipe 0.9s cubic-bezier(0.65, 0, 0.35, 1) var(--rv-d, 0s) backwards;
+}
+
+/* rules and dividers drawing themselves in. The element needs its own
+   `transform-origin` — which edge a rule grows from is a property of where
+   it sits, not of the animation. */
+:root[data-rv] [data-reveal='line-x'][data-in] {
+  animation: rv-line-x 1.6s cubic-bezier(0.16, 1, 0.3, 1) var(--rv-d, 0s) backwards;
+}
+
+/* `data-reveal="words"` carries no animation of its own — the container only
+   unhides, and the `.rv-w` spans inside do the work. */
+
+/* ---- child reveals: the container holds `data-in`, children animate ------ */
+
+.rv-w {
+  display: inline-block;
+}
+
+/* per-word, indexed by `--i`. `--rv-step` tunes the stagger per heading. */
+:root[data-rv] [data-in] .rv-w {
+  animation: rv-word 0.8s cubic-bezier(0.215, 0.61, 0.355, 1)
+    calc(var(--rv-d, 0s) + var(--i, 0) * var(--rv-step, 40ms)) backwards;
+}
+
+/* ---- the text reel: a slot-machine roller on line-height units ----------- */
+
+.rv-reel {
+  display: inline-block;
+  /* containing block for the hidden label below, so it cannot escape and
+     push a scrollbar out of whatever ancestor happens to be positioned */
+  position: relative;
+  height: 1lh;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.rv-strip {
+  display: flex;
+  flex-direction: column;
+  translate: 0 calc(var(--to) * -1lh);
+  transition: translate 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.rv-strip > span {
+  height: 1lh;
+}
+
+/* the strip carries every value at once, so the one actually showing is
+   mirrored here for assistive tech and taken out of the visual flow */
+.rv-reel__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* `lh` lands everywhere current, but a browser without it computes the strip
+   at auto height and the roller shows every value at once. Falling back to
+   the inherited line-height keeps the window one row tall. */
+@supports not (height: 1lh) {
+  .rv-reel {
+    height: 1.4em;
+  }
+
+  .rv-strip {
+    translate: 0 calc(var(--to) * -1.4em);
+  }
+
+  .rv-strip > span {
+    height: 1.4em;
+  }
+}
+
+/* ---- keyframes ----------------------------------------------------------
+   Each one declares only the from-state: the to-state is the element's own
+   resting style, so a reveal never has to restate the layout it lands in. */
+
+@keyframes rv-word {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    translate: 0 0.3em;
+  }
+}
+
+/* same move without the blur: a per-word `filter` is a separate raster pass
+   per span, which is the one thing in here a phone GPU notices */
+@keyframes rv-word-lite {
+  0% {
+    opacity: 0;
+    translate: 0 0.3em;
+  }
+}
+
+@keyframes rv-blur {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+    translate: 0 16px;
+  }
+}
+
+@keyframes rv-pop {
+  0% {
+    scale: 0;
+  }
+}
+
+@keyframes rv-img {
+  0% {
+    clip-path: inset(100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes rv-zoom {
+  0% {
+    scale: 1.15;
+  }
+}
+
+@keyframes rv-wipe {
+  0% {
+    clip-path: inset(0 100% 0 0 round 6px);
+  }
+
+  to {
+    clip-path: inset(0 round 6px);
+  }
+}
+
+@keyframes rv-line-x {
+  0% {
+    scale: 0 1;
+  }
+}
+
+@media (pointer: coarse) {
+  :root[data-rv] [data-in] .rv-w {
+    animation-name: rv-word-lite;
+  }
+}

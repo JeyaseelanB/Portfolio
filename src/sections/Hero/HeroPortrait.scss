@@ -1,0 +1,308 @@
+// Author: Jeyaseelan B
+//
+// The orbital portrait stage.
+//
+// ── the geometry, in one place ─────────────────────────────────────────
+// Everything is a percentage of the stage, which is a square sized by
+// `--h-stage` in Hero.scss. Two numbers are shared with HeroPortrait.tsx and
+// have to agree with it: the disc's centre (50%, 52%) and the radius the
+// rotating band is set on (44). They are written down in both files because
+// one is a CSS box and the other is an SVG path, and there is no expression
+// that can be shared between them.
+//
+//   disc      left 10%  top 12%  size 80%   -> centre (50, 52), r 40
+//   rings     the full stage, viewBox 0 0 100 100, r 47.4 and r 40.4
+//   band      the full stage, r 44 — between the two rings
+//   cutout    left 4%   top 9%   width 92%  -> height 71.43% (see the crop)
+//
+// Which seats the head at 14.3% down the stage, just inside the disc's top
+// edge at 12% and six points clear of the band at 8%, at a height of 41.7%
+// — 52% of the disc's diameter. Those two numbers are the framing:
+//
+//   the head is INSIDE the circle, not across it, so the rotating
+//   DESIGN · DEVELOP · INNOVATE band stays readable the whole way round
+//
+//   at half the disc's diameter it is a portrait rather than a close-up;
+//   it used to render at 70% of the diameter, which is what buried the top
+//   third of the band behind his hair
+
+.hero-portrait {
+  position: relative;
+  width: var(--h-stage);
+  aspect-ratio: 1;
+  flex: none;
+  // The cutout is clipped by nothing: the head rises past the disc and the
+  // chips sit outside the rings, and both would be sliced by a clip here.
+  overflow: visible;
+  // The stage is the hover target for the pointer parallax and for the
+  // cursor's portrait state, so it must not be transparent to the pointer —
+  // but its individual decorative layers below are.
+  isolation: isolate;
+
+  // 900, matching `.hero__grid` in Hero.scss — this override only makes sense
+  // once the portrait is STACKED with the copy rather than beside it, and the grid
+  // stacks at 900. Left at 1024 it also inverted: between 901 and 1024 the
+  // "smaller" value resolves to 322px against the desktop value's 307px, so
+  // the stage grew at the exact width it was supposed to shrink at.
+  @media (max-width: 900px) {
+    // Slightly smaller once it is stacked: at the desktop size it
+    // pushes the foot band off a 768px-tall tablet.
+    --h-stage: min(clamp(13rem, 46vw, 22rem), 42vh);
+  }
+}
+
+// ── the light behind the figure ──────────────────────────────────────────
+// Positioned behind the HEAD rather than at the disc's centre. His shirt is
+// black and the disc is near-black, so the only place a rim can read is
+// around the hair and the shoulders' upper edge — which is where this is.
+.hero-portrait__glow {
+  position: absolute;
+  // Deliberately larger than the stage: this is light, and light does not
+  // have an edge.
+  inset: -18%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      34% 30% at 50% 34%,
+      rgb(200 255 0 / 0.16) 0%,
+      rgb(200 255 0 / 0.05) 45%,
+      rgb(200 255 0 / 0) 72%
+    ),
+    radial-gradient(46% 42% at 50% 52%, rgb(120 150 255 / 0.08) 0%, rgb(120 150 255 / 0) 70%);
+}
+
+// ── the disc ─────────────────────────────────────────────────────────────
+.hero-portrait__disc {
+  position: absolute;
+  left: 10%;
+  top: 12%;
+  width: 80%;
+  height: 80%;
+  z-index: 1;
+  border-radius: 50%;
+  border: 1px solid var(--h-border);
+  pointer-events: none;
+  // Lighter in the upper half, where the face is, and sinking to almost the
+  // page colour at the foot — which is what lets the black shirt dissolve
+  // into it instead of ending at a visible edge.
+  background:
+    radial-gradient(circle at 50% 38%, #171a22 0%, #0f1117 58%, #0a0b10 100%);
+  // The faintest possible lift at the top rim, so the circle has a direction
+  // of light rather than being a flat fill.
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  // Scaled from the centre by the entrance timeline.
+  transform-origin: 50% 50%;
+}
+
+// ── the hairline rings ───────────────────────────────────────────────────
+.hero-portrait__rings,
+.hero-portrait__orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hero-portrait__rings {
+  color: rgb(255 255 255 / 0.22);
+}
+
+// ── the rotating band ────────────────────────────────────────────────────
+// The whole SVG rotates, around the band's own centre — which is (50%, 52%)
+// of the stage, matching the path in HeroPortrait.tsx.
+.hero-portrait__orbit {
+  color: var(--h-accent);
+  transform-origin: 50% 52%;
+  animation: hero-orbit-spin 24s linear infinite;
+  will-change: transform;
+}
+
+.hero-portrait__orbit-text {
+  // Sized in viewBox units: 3.4 of 100 is ~15px at a 440px stage, which is
+  // where the words stop being readable if they go any smaller.
+  font-size: 3.4px;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  letter-spacing: 0.06px;
+  fill: currentColor;
+  opacity: 0.75;
+}
+
+@keyframes hero-orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ── the cutout ───────────────────────────────────────────────────────────
+.hero-portrait__cut {
+  position: absolute;
+  left: 4%;
+  top: 9%;
+  width: 92%;
+  // The crop's own proportion. 85 wide by 66 tall of the source square is
+  // 1.2879, and `aspect-ratio` is what keeps the box and the crop in step at
+  // every stage size — a stated height would have to be recomputed by hand.
+  aspect-ratio: 1.2879;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+
+  // Two fades, intersected, so the figure dissolves on every side it can
+  // reach rather than ending on one of this box's straight edges.
+  //
+  // This is not decoration, it is the fix for a real defect: his right arm
+  // runs out to x 96.4% of the source by the foot of the crop, and the old
+  // narrower window sliced it — and the left shoulder — off against a razor
+  // vertical line. The crop below is now wide enough to contain him, which
+  // leaves his arms sweeping out past the disc's rim near the bottom; these
+  // two gradients are what turn that from a figure overflowing its circle
+  // into a figure settling into it.
+  //
+  //   Y  solid to 71% — his chin is at 66% of the box, so this is the first
+  //      line clear of the jaw — then a long, gentle run to nothing at the
+  //      foot, which is what lets the shirt sink into the disc's own
+  //      darkening gradient instead of stopping somewhere inside it.
+  //   X  the outer 11% of each side, which is past the shoulders at every
+  //      height where the Y fade still has anything left to show.
+  //
+  // `mask-composite: intersect` takes the darker of the two; the -webkit-
+  // pair above it is the same instruction for WebKit before Safari 15.4.
+  --cut-fade-y: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 71%,
+    rgb(0 0 0 / 0.5) 85%,
+    rgb(0 0 0 / 0) 100%
+  );
+  --cut-fade-x: linear-gradient(
+    to right,
+    rgb(0 0 0 / 0) 0%,
+    #000 11%,
+    #000 89%,
+    rgb(0 0 0 / 0) 100%
+  );
+  -webkit-mask-image: var(--cut-fade-y), var(--cut-fade-x);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--cut-fade-y), var(--cut-fade-x);
+  mask-composite: intersect;
+}
+
+.hero-portrait__shift {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+// THE CROP, re-measured off the asset's own alpha channel rather than
+// guessed, because the window it replaces was cutting the photograph up.
+//
+// What the silhouette actually does, scanned row by row on the 1254px
+// source (every number below is a percentage of that square):
+//
+//     hair top      4.94
+//     head          x 38.8 -> 69.5, centred on 54.1, chin at ~43.5
+//     shoulders     widen fast under the jaw: x 39.7 -> 89.2 at y 48,
+//                   29.5 -> 93.8 at y 56, and 23.3 -> 96.4 at y 66
+//     MacBook       breaks into frame at y 66.5 and not one row sooner
+//
+// The old window was x 24.32 -> 83.98. Everything below y 45 is wider than
+// that, so both arms were being amputated against the box's edge — which is
+// the straight vertical line down his sleeve in the old render. The window
+// was also tight enough vertically that the head came out at 70% of the
+// disc's diameter and sat on top of the rotating band.
+//
+// Target window:
+//     x 12% -> 97%   (width  85%)
+//     y  0% -> 66%   (height 66%)
+//
+// 12 and 97 are centred on the head (12 + 85/2 = 54.5) AND clear the
+// silhouette's own extremes of 23.3 and 96.4, so nothing is cut at any
+// height. 66 is the laptop's doorstep, with half a point in hand — the crop
+// is still the only thing removing it, and nothing here filters or paints
+// over the photograph. The head now renders at ~50% of the disc's diameter.
+//
+// Expressed as: render the square at 117.65% of the box's width (100/85),
+// then shift it by the crop origin. Because the source is square and sized
+// from the box's width, a percentage translate resolves against that same
+// square — so -12% IS the crop fraction, literally. The Y origin is 0, so
+// there is no Y shift to write.
+.hero-portrait__img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 117.65%;
+  // REQUIRED. main.scss sets a global `img { max-width: 100% }` as the usual
+  // guard against an oversized image breaking a layout, and it silently
+  // defeats the line above — the crop collapses and the laptop walks back
+  // into frame.
+  max-width: none;
+  height: auto;
+  transform: translateX(-12%);
+  // Not a treatment of the face: a cast shadow, which is what gives a cutout
+  // standing on a dark ground any separation at all. No grayscale, no
+  // contrast curve, no beautification — the photograph is the photograph.
+  filter: drop-shadow(0 22px 45px rgb(0 0 0 / 0.55));
+  user-select: none;
+}
+
+// ── the floating technology marks ────────────────────────────────────────
+.hero-portrait__chips {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.hero-portrait__chip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(2.1rem, 9%, 2.9rem);
+  aspect-ratio: 1;
+  border: 1px solid var(--h-border);
+  border-radius: var(--r-md);
+  background: rgb(17 19 24 / 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: var(--h-text);
+  font-size: clamp(0.85rem, 3.5%, 1.1rem);
+  // One keyframe set; the component gives each mark a different negative
+  // delay, which is what desynchronises them without three animations.
+  animation: hero-chip-float 7.5s ease-in-out infinite alternate;
+  will-change: transform;
+
+  // Every mark is pinned to the outer ring, clear of the photograph — see the
+  // note on CHIPS in HeroPortrait.tsx. Below the stacking breakpoint the stage
+  // shrinks and they would start crowding the rings.
+  @media (max-width: 600px) {
+    display: none;
+  }
+}
+
+@keyframes hero-chip-float {
+  from {
+    transform: translate3d(0, 7px, 0) rotate(-2deg);
+  }
+  to {
+    transform: translate3d(0, -9px, 0) rotate(2deg);
+  }
+}
+
+// ── reduced motion ───────────────────────────────────────────────────────
+// The band stops where it is rather than disappearing: it is a ring of text,
+// and a visitor who asked for less motion should still get to read it.
+@media (prefers-reduced-motion: reduce) {
+  .hero-portrait__orbit,
+  .hero-portrait__chip {
+    animation: none;
+  }
+}

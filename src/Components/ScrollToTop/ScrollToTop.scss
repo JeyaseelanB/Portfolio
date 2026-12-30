@@ -1,17 +1,26 @@
 .scroll-top {
   position: fixed;
-  right: 1.75rem;
-  bottom: 1.75rem;
+  /* The device's own reserved strips, added to the design inset: the home
+     bar on a gesture-navigation phone sits in the bottom ~34px, which is
+     where this control used to park. `env()` is 0 wherever nothing is
+     reserved, so the desktop geometry is untouched. */
+  right: calc(1.75rem + env(safe-area-inset-right, 0px));
+  bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px));
   z-index: 90;
-  width: 46px;
-  height: 46px;
+  /* 36px rather than the control ladder's 30, because this is a lone
+     floating target with no label beside it to widen its hit area. */
+  width: 36px;
+  height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  border: 1px solid var(--text-primary);
-  background: var(--bg);
-  color: var(--text-primary);
+  /* was a 50% circle inside a full-strength ink border. Controls in this
+     system are 6px boxes on a 6% ink fill, and rules frame bands rather
+     than boxing content, so both go. */
+  border-radius: var(--r);
+  border: none;
+  background: var(--ink-06);
+  color: var(--ink);
   font-size: 0.85rem;
   opacity: 0;
   visibility: hidden;
@@ -26,14 +35,24 @@
   }
 
   &:hover {
-    background: var(--text-primary);
-    color: var(--bg);
+    background: var(--ink-10);
   }
 
   @media (max-width: 480px) {
-    right: 1rem;
-    bottom: 1rem;
-    width: 42px;
-    height: 42px;
+    right: calc(1rem + env(safe-area-inset-right, 0px));
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* On a touch screen this is a lone icon with no label, so it takes the
+     44px floor rather than the 34-36px the pointer sizes use. Keyed on the
+     pointer rather than on width: a 1024px tablet is a finger too, and a
+     360px window on a desktop is still a mouse.
+
+     The box grows; the glyph does not. `font-size` is left where it was so
+     the mark reads at the same optical size it does on a desktop — what
+     changes is only the area around it that a finger can land on. */
+  @media (pointer: coarse) {
+    width: 44px;
+    height: 44px;
   }
 }

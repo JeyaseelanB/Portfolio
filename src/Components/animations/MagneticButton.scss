@@ -1,0 +1,31 @@
+// Author: Jeyaseelan B
+//
+// The magnetic wrapper is deliberately almost nothing: it exists to be
+// transformed, and anything it adds to the box model would show up as a
+// layout shift around every control it is applied to.
+
+.magnetic {
+  display: inline-flex;
+  // The wrapper is only ever as large as the control inside it, so the pull
+  // radius is measured against the control's real box rather than a padded
+  // one the visitor cannot see.
+  align-items: center;
+  // Not `will-change: transform`. The hook writes transforms only while the
+  // cursor is within the pull radius; a standing promotion on every magnetic
+  // control on the page (two nav buttons, three social icons, four section
+  // CTAs) is nine permanently composited layers for an effect that is idle
+  // almost all the time. GSAP promotes the element for the duration of the
+  // tween on its own.
+
+  &--block {
+    display: block;
+  }
+}
+
+// The label's counter-movement. `inline-flex` so a transform applies at all —
+// a plain inline box ignores it.
+[data-magnetic-text] {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+}

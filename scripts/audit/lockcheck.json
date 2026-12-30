@@ -1,0 +1,16 @@
+{
+  "beforeOpen": 1200,
+  "locked": true,
+  "touchActionWhileOpen": "none",
+  "afterWheel": 1200,
+  "afterKeys": 1200,
+  "heldAgainstRealInput": true,
+  "lockedAfterClose": false,
+  "afterCloseScroll": 1599,
+  "scrollsAgainAfterClose": true,
+  "notFoundPage": {
+    "title": "Jeyaseelan B | Software Engineer & Frontend Developer",
+    "text": "404 This page could not be found.",
+    "hasLinkHome": false
+  }
+}

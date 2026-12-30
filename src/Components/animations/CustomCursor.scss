@@ -1,0 +1,243 @@
+// Author: Jeyaseelan B
+//
+// The custom cursor's paint. Every number that moves lives in the component;
+// this file only describes what the three layers look like at rest.
+//
+// Nothing here is transformed by CSS on an element GSAP also transforms —
+// each layer is centred on its own origin with box offsets instead, because a
+// `translate(-50%, -50%)` in the stylesheet is silently overwritten the first
+// time GSAP writes `x`, and the symptom (a cursor hanging below and right of
+// the real pointer by half its own size) looks like a maths error somewhere
+// else entirely.
+
+.cursor-root {
+  position: fixed;
+  inset: 0;
+  // Above the header (1000) and the scroll progress bar; below nothing.
+  z-index: 9999;
+  // THE non-negotiable line. Without it the cursor eats every click on the
+  // page, because it is a full-viewport box sitting on top of everything.
+  pointer-events: none;
+  // A paint-only layer: it never participates in the page's layout, and
+  // promoting it keeps the per-frame transform off the main thread.
+  contain: layout size style;
+
+  // ── the cursor's own palette ─────────────────────────────────────────
+  // This element is chrome: it is a child of `.app`, not of the section it
+  // happens to be pointing at, so it cannot inherit a dark set-piece's
+  // tokens the way the content inside one does. The ring's hairline was a
+  // hardcoded `rgb(20 20 20)` for exactly that reason — which is right on
+  // the paper page and invisible on the hero's #08090d. Over the hero, the
+  // Experience slab and the footer the whole cursor collapsed to a 7px dot.
+  //
+  // So the colours are local tokens now, and `data-tone="dark"` re-resolves
+  // them. The attribute is written by the component from a hit-test under
+  // the pointer — the same question Header.tsx asks about its own bar, for
+  // the same reason.
+  //
+  // `--cursor-line` is space-separated channels rather than a hex because
+  // the ring, its label and the click ripple each need it at a different
+  // alpha — the same reason `--spot-rgb` is channels in CursorSpotlight.
+  --cursor-line: 20 20 20;
+  // The surface's own colour, used as a hairline around whatever part of the
+  // cursor is currently solid — see the dot and the disc below.
+  --cursor-halo: 250 250 250;
+  // Rewritten per surface by the component, which reads whatever `--accent`
+  // resolves at the point under the pointer: the hero's lime inside the
+  // hero, the site's yellow everywhere else. CursorSpotlight gets the same
+  // split for free by being mounted inside the section it lights; this
+  // layer is global, so it has to be told.
+  --cursor-accent: #ffd21a;
+
+  &[data-tone='dark'] {
+    --cursor-line: 245 245 245;
+    --cursor-halo: 8 9 13;
+  }
+}
+
+// ── the trailing ring ──────────────────────────────────────────────────────
+// A zero-sized anchor. GSAP writes `x`/`y` here; the children are positioned
+// around the origin by their own box offsets, so the two never collide.
+.cursor-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.cursor-ring__shape {
+  position: absolute;
+  // The 36px base diameter, hung on the origin.
+  top: -18px;
+  left: -18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  will-change: transform, opacity;
+
+  // The accent disc. A pseudo-element carrying a plain numeric `opacity`
+  // rather than the alpha baked into a `background-color`: the component
+  // rewrites the fill every frame, and a colour function re-parsed sixty
+  // times a second costs more than a composited opacity does. It also
+  // leaves the accent itself a solid token, which is what lets the
+  // component swap it per surface. The two opacities multiply, so the
+  // variant's fill and the cursor's visibility gate compose rather than
+  // overwrite each other.
+  //
+  // Painted before the SVG in document order, so the hairline always sits
+  // on top of the disc rather than under it.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--cursor-accent);
+    opacity: var(--fill-alpha, 0);
+    // A rim of the surface's colour, arriving with the fill. The disc IS the
+    // accent, and so is the hero's primary CTA — a lime disc expanding over
+    // a lime button has no edge at all without this. Tied to `--fill-alpha`
+    // so it is absent in the default state, where the SVG hairline below is
+    // already drawing the boundary and a second ring would double it.
+    box-shadow: 0 0 0 1px rgb(var(--cursor-halo) / calc(var(--fill-alpha, 0) * 0.9));
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  circle {
+    fill: none;
+    stroke: rgb(var(--cursor-line) / var(--stroke-alpha, 1));
+    stroke-width: 1;
+  }
+}
+
+// The label and the arrow. A sibling of the scaled shape, never a child —
+// inside it they would be scaled to 2.9x along with the ring and the label
+// would render at 29px.
+.cursor-ring__content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  // Safe here: the component only ever writes this element's `opacity`.
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  // Not `--ink`: out here that token resolves from `:root`, so it was the
+  // paper page's near-black over every dark set-piece too.
+  color: rgb(var(--cursor-line));
+  opacity: 0;
+
+  &[data-dark] {
+    // Ink on a solid accent disc — 11.9:1 on the site's yellow and 16.4:1 on
+    // the hero's lime, and the one place the cursor carries readable type.
+    color: #141414;
+  }
+}
+
+.cursor-ring__label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cursor-ring__arrow {
+  width: 12px;
+  height: 12px;
+  flex: none;
+
+  // The work tiles point out of the page rather than along it.
+  &[data-dir='diagonal'] {
+    transform: rotate(-45deg);
+  }
+}
+
+// ── the immediate dot ──────────────────────────────────────────────────────
+// 7px, inside the brief's 6-8 band, and the only part of the cursor that is
+// written straight from the raw pointer with no smoothing at all.
+.cursor-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--cursor-accent);
+  // A hairline of the surface's own colour around the dot. The dot IS the
+  // accent, and so are the hero's headline word, the marquee and a hovered
+  // social icon — crossing any of those, a bare disc has no contrast at all
+  // and the cursor disappears mid-sentence.
+  //
+  // `--halo-alpha` is the inverse of the ring's fill, written per frame by
+  // the component. Inside an expanded state the disc behind the dot is
+  // already the cursor, and a ringed dot punched into the middle of its
+  // `Hello!` is a hole in a word rather than a pointer — so the hairline
+  // fades out exactly as the disc fades in.
+  box-shadow: 0 0 0 1px rgb(var(--cursor-halo) / calc(var(--halo-alpha, 1) * 0.9));
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+// ── the click ripple ───────────────────────────────────────────────────────
+.cursor-ripple {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 70px;
+  height: 70px;
+  margin: -35px 0 0 -35px;
+  border: 1px solid rgb(var(--cursor-line) / 0.35);
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+// ── the native cursor ──────────────────────────────────────────────────────
+//
+// Taken away only while the replacement is actually mounted. The attribute is
+// written by CustomCursor's effect and removed in its cleanup, so a teardown
+// mid-session (fast refresh, a Strict Mode double mount, the visitor turning
+// Reduce Motion on) can never strand the page with no pointer at all.
+//
+// No `!important` anywhere. `html[data-custom-cursor] *` is specificity
+// (0,1,1), which already beats the `button { cursor: pointer }` and
+// `.card { cursor: pointer }` rules it has to override.
+html[data-custom-cursor],
+html[data-custom-cursor] * {
+  cursor: none;
+}
+
+// …and given straight back to anything that needs a real one. Ordered after
+// the rule above and one point more specific, so both reasons it wins are
+// deliberate rather than incidental.
+html[data-custom-cursor] input,
+html[data-custom-cursor] textarea,
+html[data-custom-cursor] select,
+html[data-custom-cursor] [contenteditable='true'] {
+  cursor: auto;
+}
+
+// Belt and braces. The component returns null on touch and under reduced
+// motion, so neither of these should ever match something that exists — but a
+// stylesheet that outlives a failed unmount is the one case where it would.
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-root {
+    display: none;
+  }
+
+  html[data-custom-cursor],
+  html[data-custom-cursor] * {
+    cursor: auto;
+  }
+}

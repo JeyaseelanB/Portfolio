@@ -1,7 +1,6 @@
 'use client';
 
-import { useRef, type ReactNode } from 'react';
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import type { ReactNode } from 'react';
 import './StackSection.scss';
 
 type StackSectionProps = {
@@ -10,33 +9,16 @@ type StackSectionProps = {
 };
 
 /**
- * Scroll-linked exit for a page section: it dims as it leaves through the top
- * of the viewport, so attention moves to the section arriving underneath.
- *
- * Deliberately opacity-only. Scaling or translating the wrapper shrinks it
- * away from its own layout box, and the page background shows through the
- * difference as an empty band above the next section.
+ * A plain wrapper now. It used to dim each section to 50% opacity as the
+ * section left through the top of the viewport, which worked on the old
+ * black page — content faded into the background it was leaving against.
+ * On paper it does the opposite: the text greys out and the section reads as
+ * unfinished rather than as receding, and the reference has no equivalent
+ * effect at all. The component stays so the lazy-chunk boundaries above it
+ * are untouched, and so restoring the effect is a local change.
  */
-const StackSection = ({ children, className = '' }: StackSectionProps) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
-
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start start', 'end start'],
-  });
-
-  const opacity = useTransform(scrollYProgress, [0.6, 1], [1, 0.5]);
-
-  if (reduced) {
-    return <div className={`stack-section ${className}`}>{children}</div>;
-  }
-
-  return (
-    <motion.div ref={ref} className={`stack-section ${className}`} style={{ opacity }}>
-      {children}
-    </motion.div>
-  );
-};
+const StackSection = ({ children, className = '' }: StackSectionProps) => (
+  <div className={`stack-section ${className}`.trim()}>{children}</div>
+);
 
 export default StackSection;

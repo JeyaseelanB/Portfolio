@@ -1,25 +1,37 @@
 {
-  "short_name": "Jeyaseelan B",
+  "id": "/",
   "name": "Jeyaseelan B | Software Engineer & Frontend Developer",
+  "short_name": "Jeyaseelan B",
+  "description": "Portfolio of Jeyaseelan B — Software Engineer and Frontend Developer building React, Next.js and TypeScript applications.",
+  "lang": "en",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#08090d",
+  "background_color": "#08090d",
   "icons": [
     {
-      "src": "logo-dark.svg",
+      "src": "icon.svg",
       "type": "image/svg+xml",
-      "sizes": "any"
+      "sizes": "any",
+      "purpose": "any"
     },
     {
       "src": "logo192.png",
       "type": "image/png",
-      "sizes": "192x192"
+      "sizes": "192x192",
+      "purpose": "any"
     },
     {
       "src": "logo512.png",
       "type": "image/png",
-      "sizes": "512x512"
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "logo512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
     }
-  ],
-  "start_url": ".",
-  "display": "standalone",
-  "theme_color": "#07070a",
-  "background_color": "#07070a"
+  ]
 }

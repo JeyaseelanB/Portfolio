@@ -16,7 +16,17 @@ const ScrollToTop = () => {
 
   const toTop = () => {
     scrollToY(0);
-    window.history.replaceState(null, '', window.location.pathname);
+    /* Clearing the hash is the point — the reader is at the top, so `#contact`
+       in the address bar is simply false. The search string has to survive it
+       though: this was `window.location.pathname` alone, which also threw away
+       any query on the URL, so arriving from a campaign link and pressing
+       back-to-top silently dropped the `?utm_...` the visit was attributed by.
+       Header.tsx already spells it this way where it writes the hash. */
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${window.location.search}`
+    );
   };
 
   return (

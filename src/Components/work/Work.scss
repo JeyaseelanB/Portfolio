@@ -1,0 +1,976 @@
+// Author: Jeyaseelan B
+//
+// The Work section.
+//
+// It borrows the page's whole vocabulary — the ink ladder, the 6px control,
+// the mono eyebrow, the hairline rule — and departs from it in exactly one
+// place: the display type. Everything else on this site opens with a 46px
+// sentence-case heading, and in front of six full-screen compositions that
+// reads as an accident rather than as restraint. So the section title and the
+// featured project titles get an oversized uppercase voice, and nothing else
+// does.
+//
+// What is deliberately absent: the glass panels, the blurred backdrops, the
+// stacked drop shadows and the opacity-dimmed inactive states the old rail
+// had. A device sits on a coloured panel with one soft shadow under it, and
+// that is the entire depth budget.
+
+.work {
+  /* ── the section's own tokens ──────────────────────────────────────────
+     Mapped onto the site's existing scale rather than redeclared as
+     literals, so a showcase inside `[data-tone="dark"]` inverts for free
+     along with everything else. `--accent` is the global interactive yellow
+     the custom cursor already paints with; the literal is the fallback for
+     the window before that token lands. */
+  --work-accent: var(--accent, #ffd21a);
+  --work-muted: var(--ink-50);
+  --work-border: var(--rule);
+
+  /* Per-showcase, overridden inline from `accentColor`. Declared here so a
+     rule that reads it outside a showcase still resolves. */
+  --wk-accent: var(--work-accent);
+
+  padding-bottom: clamp(4rem, 3rem + 5vw, 8rem);
+  overflow: clip; // belt and braces: no overlapping device can push the page
+}
+
+/* Six compositions down the page. The gap is generous because each one is a
+   full statement — any tighter and two panels read as one striped band. */
+.work__list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4.5rem, 2rem + 8vw, 10rem);
+}
+
+/* ══ THE SECTION OPENING ═══════════════════════════════════════════════ */
+
+.wk-intro {
+  padding-bottom: clamp(3rem, 1.5rem + 5vw, 6rem);
+
+  /* Only the arrow lives on this row now that the eyebrow is gone, so it is
+     pushed to the end rather than spaced apart from a sibling that no longer
+     exists. */
+  &__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 1.5rem;
+  }
+
+  /* The one oversized arrow. It leans on hover like everything else on the
+     page that points somewhere, even though this one only points down the
+     section at the work itself. */
+  &__arrow {
+    flex: none;
+    color: var(--ink);
+    transition: transform var(--t-mid) var(--ease-out-quart);
+
+    svg {
+      display: block;
+      width: clamp(34px, 5vw, 64px);
+      height: auto;
+    }
+  }
+
+  &:hover &__arrow {
+    transform: rotate(45deg);
+  }
+
+  /* ── the display heading ──────────────────────────────────────────────
+     One row: PROJECTS + the accent stop. A column flex rather than a grid:
+     in a grid the stop was a cell in a column sized to the longest line, so
+     it was laid out against that column's width and sat a quarter of the
+     page clear of the word it belongs to. */
+  &__title {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: clamp(1.5rem, 1rem + 3vw, 3.25rem);
+
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 0.5rem + 15.5vw, 11rem);
+    font-weight: 600;
+    line-height: 0.84;
+    letter-spacing: var(--tr-display);
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  &__line--last {
+    display: flex;
+    align-items: baseline;
+  }
+
+  /* The whole of the yellow in the section opening is this full stop. */
+  &__stop {
+    color: var(--work-accent);
+  }
+
+  &__rule {
+    height: 1px;
+    margin-top: clamp(1.75rem, 1rem + 2.5vw, 3rem);
+    background: var(--rule);
+    transform-origin: left center;
+  }
+
+  &__foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    margin-top: clamp(1.25rem, 2vw, 2rem);
+    flex-wrap: wrap;
+  }
+
+  &__lede {
+    max-width: 32rem;
+    font-size: var(--t-lead);
+    line-height: var(--lh-lead);
+    color: var(--ink-65);
+  }
+
+  &__count {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    flex: none;
+    font-family: var(--font-mono);
+    letter-spacing: var(--tr-flat);
+
+    strong {
+      font-size: clamp(1.75rem, 1rem + 2.5vw, 3rem);
+      font-weight: 400;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    span {
+      font-size: var(--t-mono);
+      text-transform: uppercase;
+      color: var(--ink-50);
+    }
+  }
+}
+
+/* ══ MASKED WORD REVEAL ════════════════════════════════════════════════
+   One clip box per word. The vertical padding is descender room — a tight
+   `overflow: hidden` on a 150px uppercase line shaves the tail off a Q and
+   the underside of a comma — and the matching negative margin gives it back,
+   so the box still sits exactly where an unmasked word would. */
+
+.wk-masked {
+  display: inline-flex;
+  flex-wrap: wrap;
+  column-gap: 0.26em;
+}
+
+.wk-mask {
+  display: inline-flex;
+  overflow: hidden;
+  padding: 0.16em 0.03em 0.2em;
+  margin: -0.16em -0.03em -0.2em;
+}
+
+.wk-mask__inner {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* The section heading is the one masked heading GSAP does not drive — it is
+   handed to the page's own reveal observer instead, so the intro costs no
+   JavaScript at all. The showcase titles below are driven by the timeline in
+   src/lib/workMotion.ts and are deliberately not matched here. */
+:root[data-rv] .wk-intro__title[data-in] .wk-mask__inner {
+  animation: wk-rise 1s cubic-bezier(0.16, 1, 0.3, 1)
+    calc(var(--rv-d, 0s) + var(--i, 0) * 110ms) backwards;
+}
+
+:root[data-rv] .wk-intro__title[data-in] .wk-intro__stop {
+  animation: wk-stop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--rv-d, 0s) + 320ms) backwards;
+}
+
+@keyframes wk-rise {
+  0% {
+    transform: translateY(108%);
+  }
+}
+
+@keyframes wk-stop {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+/* ══ SHOWCASE FURNITURE ════════════════════════════════════════════════ */
+
+.wk {
+  position: relative;
+}
+
+.wk-head {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  margin-bottom: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+}
+
+.wk-head__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+
+  &--centred {
+    justify-content: center;
+    gap: 1.25rem;
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+}
+
+.wk-num {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4em;
+  flex: none;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tr-flat);
+
+  &__value {
+    font-size: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  &__total {
+    font-size: var(--t-mono);
+    color: var(--ink-45);
+  }
+}
+
+.wk-category {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  line-height: var(--lh-mono);
+  letter-spacing: var(--tr-flat);
+  text-transform: uppercase;
+  color: var(--ink-55);
+}
+
+/* ── the project name ──────────────────────────────────────────────────── */
+
+.wk-title {
+  font-family: var(--font-sans);
+  font-size: clamp(1.875rem, 1rem + 3.4vw, 3.75rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: var(--tr-head);
+  color: var(--ink);
+
+  /* Featured and cinematic get the display voice; split and bento keep the
+     sans, so the four variants differ in type as well as in arrangement. */
+  &--xl {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 0.75rem + 6.5vw, 6.5rem);
+    font-weight: 600;
+    line-height: 0.88;
+    letter-spacing: var(--tr-display);
+    text-transform: uppercase;
+  }
+
+  &--centred {
+    text-align: center;
+
+    .wk-title__link,
+    .wk-masked {
+      justify-content: center;
+    }
+  }
+
+  &__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22em;
+    color: inherit;
+  }
+
+  &__text {
+    align-items: baseline;
+  }
+
+  &__arrow {
+    flex: none;
+    align-self: center;
+    width: clamp(20px, 2.2vw, 30px);
+    height: auto;
+    transition: transform var(--t-mid) var(--ease-out-quart);
+  }
+
+  /* Drawn from the right on the way out and from the left on the way in, so
+     it never looks like it is retracing its own path. */
+  &__rule {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.04em;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform var(--t-mid) var(--ease-out-quart);
+  }
+
+  &__link:hover &__rule,
+  &__link:focus-visible &__rule {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  &__link:hover &__arrow,
+  &__link:focus-visible &__arrow {
+    transform: translate(0.15em, -0.15em) rotate(45deg);
+  }
+}
+
+/* ══ PANELS ════════════════════════════════════════════════════════════
+   The coloured ground each project is shown on. The colour is the project's
+   own, set inline from the data; everything here is shape. */
+
+.wk-panel {
+  position: relative;
+  border-radius: var(--r-xl);
+  /* No `overflow: hidden`. The phone overhanging a panel's lower edge is the
+     one piece of depth these compositions have, and clipping it is the
+     difference between a floating device and a picture in a box. Every
+     decoration below is inset far enough to stay inside without help. */
+
+  /* The framing hairline. It suits the framing studio literally and every
+     other panel as plain editorial drafting — one rule, no per-project
+     component. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: clamp(10px, 1.2vw, 20px);
+    border: 1px solid currentColor;
+    border-radius: calc(var(--r-xl) - 4px);
+    opacity: 0.08;
+    pointer-events: none;
+  }
+
+  /* Edge to edge of the page. `.work` clips horizontally, so this can be a
+     plain 100% without a `100vw` that would overshoot by a scrollbar. */
+  &--bleed {
+    width: 100%;
+    border-radius: 0;
+    padding-block: clamp(2.5rem, 1.5rem + 4vw, 5.5rem);
+
+    &::after {
+      inset: clamp(14px, 2vw, 32px);
+      border-radius: 0;
+    }
+  }
+
+  /* The accent shape. A disc on the featured panels, re-cut per variant
+     below — the colour is the project's, the geometry is the layout's. */
+  &__accent {
+    position: absolute;
+    top: 8%;
+    right: 6%;
+    width: min(34%, 420px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    opacity: 0.12;
+    pointer-events: none;
+    transition: opacity var(--t-slow) var(--ease-out-quart);
+  }
+}
+
+/* ══ VARIANT A — FEATURED ══════════════════════════════════════════════ */
+
+.wk-stage {
+  position: relative;
+  display: block;
+  color: inherit;
+}
+
+.wk-stage--featured {
+  display: grid;
+  justify-items: center;
+}
+
+.wk-stage--featured .wk-stage__desktop {
+  width: min(100%, 60rem);
+}
+
+.wk-stage--featured .wk-stage__tablet {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 4%;
+  z-index: 2;
+  width: clamp(104px, 17%, 230px);
+}
+
+.wk-stage--featured .wk-stage__mobile {
+  position: absolute;
+  left: var(--gutter);
+  bottom: -7%;
+  z-index: 3;
+  width: clamp(84px, 13%, 184px);
+}
+
+.wk-stage--featured.is-mirrored {
+  .wk-stage__tablet {
+    right: auto;
+    left: var(--gutter);
+  }
+
+  .wk-stage__mobile {
+    left: auto;
+    right: var(--gutter);
+  }
+}
+
+/* ══ VARIANT B — SPLIT ═════════════════════════════════════════════════ */
+
+.wk-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  align-items: center;
+  gap: clamp(2rem, 1rem + 4vw, 5rem);
+
+  &.is-mirrored {
+    .wk-split__panel {
+      order: 2;
+    }
+
+    .wk-split__type {
+      order: 1;
+    }
+  }
+
+  &__panel {
+    padding: clamp(1.25rem, 0.75rem + 2vw, 2.75rem);
+    /* Room under the panel for the phone that hangs off it. */
+    margin-bottom: clamp(2rem, 1rem + 3vw, 3.5rem);
+
+    /* A diagonal band rather than the featured panel's disc, so two
+       different variants never carry the same mark. */
+    .wk-panel__accent {
+      top: auto;
+      right: auto;
+      bottom: 0;
+      left: 0;
+      width: 55%;
+      aspect-ratio: auto;
+      height: 36%;
+      border-radius: 0 0 var(--r-xl) 0;
+      clip-path: polygon(0 100%, 100% 100%, 0 0);
+      opacity: 0.14;
+    }
+  }
+
+  /* `stretch`, not `flex-start`. With flex-start every child shrank to its
+     own content, which made the number/category row as wide as the two words
+     in it — so the rule under it stopped a fifth of the way across and the
+     category sat welded to the number instead of at the far edge. The
+     controls opt back out individually below. */
+  &__type {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: clamp(1rem, 2vw, 1.75rem);
+    min-width: 0;
+
+    .wk-actions {
+      align-self: flex-start;
+    }
+  }
+}
+
+/* Small, and clearly hanging off the panel's lower corner. At 27% it covered
+   a third of the desktop capture it is supposed to be sitting in front of —
+   the phone is evidence that the site is responsive, not the main exhibit. */
+.wk-stage--split .wk-stage__mobile {
+  position: absolute;
+  right: 4%;
+  bottom: -26%;
+  z-index: 3;
+  width: clamp(72px, 21%, 124px);
+}
+
+.wk-split.is-mirrored .wk-stage--split .wk-stage__mobile {
+  right: auto;
+  left: 5%;
+}
+
+/* ══ VARIANT C — BENTO ═════════════════════════════════════════════════ */
+
+.wk-bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(1rem, 0.5rem + 1.6vw, 2.25rem);
+  padding: clamp(1.25rem, 0.75rem + 2vw, 3rem);
+
+  &__desktop {
+    grid-column: 1 / 9;
+    display: block;
+    color: inherit;
+  }
+
+  /* Both device cells are capped rather than filling their columns. A tablet
+     at the full 4/12 is 400px wide and therefore 533px tall, and since it
+     spans both rows it sets the height of the whole panel — one cell quietly
+     deciding the composition. Capped, the grid is driven by the desktop
+     capture, which is the thing worth looking at. */
+  &__tablet {
+    grid-column: 9 / 13;
+    grid-row: 1 / 3;
+    align-self: center;
+    justify-self: center;
+    width: min(100%, 17rem);
+  }
+
+  &__mobile {
+    grid-column: 1 / 5;
+    justify-self: center;
+    width: min(100%, 9.5rem);
+  }
+
+  &__detail {
+    grid-column: 5 / 9;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  &__rule {
+    width: 2.5rem;
+    height: 3px;
+    border-radius: 2px;
+    opacity: 0.8;
+  }
+}
+
+/* ══ VARIANT D — CINEMATIC ═════════════════════════════════════════════ */
+
+.wk-cinematic {
+  /* The one panel that clips, because the glow behind it is a blurred disc
+     wider than the page and has to stop somewhere. Nothing overhangs this
+     panel's edge, so the clip costs nothing. */
+  overflow: hidden;
+  padding-block: clamp(3rem, 1.5rem + 6vw, 7rem);
+
+  /* Held well back. At 0.13 across 70rem this washed the whole panel yellow
+     and the navy survived only in the corners — which inverts the project's
+     own livery, where the yellow is the accent on the navy and not the other
+     way round. It also took the white summary copy under it down to a
+     contrast ratio that does not pass. */
+  &__glow {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    translate: -50% -50%;
+    width: min(80%, 52rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    opacity: 0.09;
+    filter: blur(100px);
+    pointer-events: none;
+    transition: opacity var(--t-slow) var(--ease-out-quart);
+  }
+
+  &__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(2rem, 1rem + 3vw, 3.5rem);
+  }
+
+  &__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(0.75rem, 1.5vw, 1.25rem);
+    text-align: center;
+  }
+
+  &__foot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(1.25rem, 2.5vw, 2rem);
+    width: 100%;
+  }
+}
+
+.wk-stage--cinematic {
+  width: min(100%, 56rem);
+}
+
+/* Hung off the lower-left corner rather than parked over the middle of the
+   capture. It is there to show the site at 390px, and a phone sitting across
+   the desktop headline hides more than it proves. */
+.wk-stage--cinematic .wk-stage__mobile {
+  position: absolute;
+  left: 0;
+  bottom: -14%;
+  z-index: 3;
+  width: clamp(72px, 13%, 142px);
+}
+
+/* ══ METADATA AND ACTIONS ══════════════════════════════════════════════ */
+
+.wk-foot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: clamp(1.25rem, 1rem + 2vw, 3rem);
+  margin-top: clamp(1.75rem, 1rem + 2.5vw, 3rem);
+
+  &--end {
+    justify-content: flex-start;
+  }
+}
+
+.wk-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-width: 34rem;
+  min-width: 0;
+
+  &__summary {
+    font-size: var(--t-lead);
+    line-height: var(--lh-lead);
+    letter-spacing: var(--tr-ui);
+    color: var(--ink-75);
+  }
+
+  /* Plain words separated by a dot, never pills — the page puts a chip on a
+     section label and nowhere else. */
+  &__tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 1.4rem;
+    list-style: none;
+    font-size: var(--t-meta);
+    line-height: var(--lh-meta);
+    color: var(--ink-55);
+
+    li {
+      position: relative;
+    }
+
+    li + li::before {
+      content: '';
+      position: absolute;
+      left: -0.75rem;
+      top: 0.55em;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.55;
+    }
+  }
+
+  &__tech--stacked {
+    flex-direction: column;
+    gap: 0.3rem;
+
+    li + li::before {
+      display: none;
+    }
+  }
+
+  &--centred {
+    align-items: center;
+    text-align: center;
+    margin-inline: auto;
+
+    .wk-meta__tech {
+      justify-content: center;
+    }
+  }
+}
+
+.wk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  flex: none;
+
+  &--centred {
+    justify-content: center;
+  }
+}
+
+/* ══ HOVER ═════════════════════════════════════════════════════════════
+   Transform and opacity only, so nothing here can move a neighbour. The
+   `:has()` rules are what let hovering the picture answer in the type above
+   it; where `:has()` is unsupported the direct `:hover` rules still fire and
+   the composition simply reacts a little less. */
+
+.wk-stage:hover .device__shot,
+.wk-bento__desktop:hover .device__shot {
+  transform: scale(1.03);
+}
+
+/* The phone moves on `translate` rather than `transform`: GSAP owns this
+   element's `transform` for the scroll parallax, and the two would overwrite
+   each other every frame. */
+.wk-stage__mobile {
+  transition: translate var(--t-slow) var(--ease-out-quint);
+}
+
+.wk-stage:hover .wk-stage__mobile {
+  translate: 0 -12px;
+}
+
+.wk:has(.wk-stage:hover) .wk-panel__accent,
+.wk:has(.wk-bento__desktop:hover) .wk-panel__accent {
+  opacity: 0.22;
+}
+
+.wk:has(.wk-stage:hover) .wk-cinematic__glow {
+  opacity: 0.2;
+}
+
+.wk:has(.wk-stage:hover) .wk-title__rule,
+.wk:has(.wk-bento__desktop:hover) .wk-title__rule {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.wk:has(.wk-stage:hover) .wk-title__arrow,
+.wk:has(.wk-bento__desktop:hover) .wk-title__arrow {
+  transform: translate(0.15em, -0.15em) rotate(45deg);
+}
+
+/* A visually-hidden label, for headings whose visible text is a stack of
+   clip boxes hidden from assistive tech. */
+.wk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ══ RESPONSIVE ════════════════════════════════════════════════════════
+   The compositions hold their shape down to about 900px. Below that the
+   overlaps are what break first — a phone overhanging a panel is depth at
+   1440px and a collision at 600px — so they are unwound in two steps rather
+   than scaled down into illegibility. */
+
+@media (max-width: 1024px) {
+  .wk-stage--featured .wk-stage__tablet {
+    width: clamp(96px, 19%, 190px);
+    bottom: 2%;
+  }
+
+  .wk-stage--featured .wk-stage__mobile {
+    width: clamp(78px, 15%, 150px);
+    bottom: -5%;
+  }
+}
+
+@media (max-width: 900px) {
+  /* Split and bento both become one column. The panel always comes first,
+     mirrored or not — alternating sides is meaningless in a single column,
+     and honouring `order` there would put the type above the picture for
+     half the projects and below it for the other half. */
+  .wk-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .wk-split.is-mirrored .wk-split__panel,
+  .wk-split.is-mirrored .wk-split__type {
+    order: 0;
+  }
+
+  .wk-bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wk-bento__desktop {
+    grid-column: 1 / -1;
+  }
+
+  .wk-bento__tablet {
+    grid-column: 1 / 2;
+    grid-row: auto;
+    justify-self: center;
+    width: min(100%, 18rem);
+  }
+
+  .wk-bento__mobile {
+    grid-column: 2 / 3;
+  }
+
+  .wk-bento__detail {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 768px) {
+  /* The tablet view is the first thing to go. At this width it can only be
+     shown at about 90px wide, which is a grey rectangle rather than evidence
+     that the site is responsive — and the phone next to it already makes
+     that case. */
+  .wk-stage--featured .wk-stage__tablet {
+    display: none;
+  }
+
+  .wk-stage--featured .wk-stage__mobile,
+  .wk-stage--cinematic .wk-stage__mobile {
+    width: clamp(68px, 19%, 110px);
+    bottom: -4%;
+  }
+
+  .wk-stage--split .wk-stage__mobile {
+    right: 4%;
+    bottom: -14%;
+    width: clamp(68px, 24%, 110px);
+  }
+
+  .wk-head__row {
+    padding-bottom: 0.5rem;
+  }
+
+  .wk-foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .wk-intro__foot {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 560px) {
+  .wk-bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wk-bento__tablet,
+  .wk-bento__mobile {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+
+  .wk-bento__mobile {
+    width: min(100%, 10rem);
+  }
+
+  .wk-bento__tablet {
+    width: min(100%, 16rem);
+  }
+}
+
+@media (max-width: 480px) {
+  /* Last step: the phone stops overlapping and the desktop frame gets the
+     full width. Two devices fighting for 320px is worse than one shown
+     properly with the other under it. */
+  .wk-stage--featured,
+  .wk-stage--cinematic,
+  .wk-stage--split {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  /* `align-items: center` above makes every child shrink to its content, and
+     the device inside asks for `width: 100%` of a parent that is itself
+     sizing to its content — which resolves to about a third of the panel.
+     The desktop capture is the one thing on a 390px screen that has to be as
+     large as the column allows, so it is pinned back to the full width here.
+     (Featured sets its own `min(100%, 60rem)` and was unaffected, which is
+     why this only showed on the split and cinematic stages.) */
+  .wk-stage__desktop {
+    width: 100%;
+    align-self: stretch;
+  }
+
+  .wk-stage__mobile {
+    position: static !important;
+    width: min(58%, 9.5rem) !important;
+    inset: auto !important;
+  }
+
+  .wk-stage__tablet {
+    position: static;
+    width: min(74%, 14rem);
+  }
+
+  .wk-split__panel {
+    margin-bottom: 0;
+  }
+
+  .wk-actions {
+    width: 100%;
+
+    .btn {
+      flex: 1 1 auto;
+      /* A 30px control is a fine mouse target and a poor thumb one. */
+      height: 44px;
+    }
+  }
+}
+
+/* ══ REDUCED MOTION ════════════════════════════════════════════════════
+   The GSAP entrance never runs under this query — `gsap.matchMedia` simply
+   does not register it — so the markup is already at rest. What is left is
+   the CSS: the hover transitions, the masked heading, and the one transition
+   on the phone. */
+
+@media (prefers-reduced-motion: reduce) {
+  .wk-intro__arrow,
+  .wk-title__arrow,
+  .wk-title__rule,
+  .wk-stage__mobile,
+  .device__shot,
+  .wk-panel__accent,
+  .wk-cinematic__glow {
+    transition: none;
+  }
+
+  .wk-stage:hover .device__shot,
+  .wk-bento__desktop:hover .device__shot {
+    transform: none;
+  }
+
+  .wk-stage:hover .wk-stage__mobile {
+    translate: none;
+  }
+}
+
+/* ── the touch floor ───────────────────────────────────────────────────────
+   The project title doubles as the link into its case study, and on a phone
+   it measured 29px tall — the single most important target in this section.
+   The type is untouched; only the area around it grows. See the note at the
+   touch floor in main.scss for why this is a pointer query and not a width,
+   and why it is in this file rather than that one. */
+@media (pointer: coarse) {
+  .wk-title__link {
+    min-height: 44px;
+  }
+}

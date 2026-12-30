@@ -1,0 +1,81 @@
+// Author: Jeyaseelan B
+//
+// Two identical runs of type, stacked. The lower one is the real heading; the
+// upper one is accent-coloured and masked down to a circle under the cursor.
+
+.itext {
+  position: relative;
+  // Block, because this element stands in for the single text span the hero's
+  // masked reveal used to animate — an inline box there would give the mask
+  // nothing with a height to clip.
+  display: block;
+  // Belt and braces with `.hero-name__line`: if the run ever wraps, the two
+  // layers would wrap at different widths the moment one of them is
+  // transformed, and the accent copy would go out of register.
+  white-space: nowrap;
+}
+
+.itext__run {
+  display: block;
+}
+
+// The spotlight layer.
+//
+// Exactly on top of the base run and exactly the same size, because it is the
+// same markup in the same container — no measurement, no synchronisation, and
+// nothing to drift. The mask is the only thing that differs.
+//
+// `--spot-r` defaults to 0, and a radial gradient with a zero-radius ending
+// shape renders as its LAST colour stop everywhere — which is transparent.
+// So with no cursor on the heading this layer is masked out completely, and
+// the original type below it is untouched.
+.itext__run--accent {
+  position: absolute;
+  inset: 0;
+  color: var(--accent);
+  // It must never take a hover away from the layer underneath, which is what
+  // opens the spotlight in the first place.
+  pointer-events: none;
+
+  --spot-r: 0px;
+  --spot-x: 50%;
+  --spot-y: 50%;
+
+  // The soft edge is the 58% stop: a hard-edged circle reads as a hole cut in
+  // the page, and the whole point is that it reads as light falling on type.
+  -webkit-mask-image: radial-gradient(
+    circle var(--spot-r) at var(--spot-x) var(--spot-y),
+    #000 0%,
+    #000 58%,
+    rgb(0 0 0 / 0) 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--spot-r) at var(--spot-x) var(--spot-y),
+    #000 0%,
+    #000 58%,
+    rgb(0 0 0 / 0) 100%
+  );
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.itext__char {
+  // Required: a transform on a plain inline box is ignored, so without this
+  // the per-letter movement silently does nothing.
+  display: inline-block;
+  // Deliberately NOT `will-change: transform`. Ten letters times two layers is
+  // twenty permanently composited layers for an effect that is idle whenever
+  // the cursor is anywhere else on the page; the browser promotes them for the
+  // duration of the movement on its own.
+}
+
+// Under reduced motion the component never subscribes to the pointer, so the
+// letters simply never move. The spotlight layer is masked out at radius 0 and
+// stays that way — this is only here to say so explicitly, because an empty
+// absolutely-positioned layer over a heading is otherwise a thing a future
+// reader would reasonably try to delete.
+@media (prefers-reduced-motion: reduce) {
+  .itext__run--accent {
+    display: none;
+  }
+}

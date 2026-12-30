@@ -3,14 +3,24 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 2px;
+  height: 1px;
   z-index: 1100;
   pointer-events: none;
   background: transparent;
 
   &__bar {
     height: 100%;
-    background: var(--accent);
-    transition: width 0.08s linear;
+    /* Full width, scaled down — the component writes `scaleX` rather than
+       `width`, so the bar is a compositor transform instead of a layout pass
+       on every frame of every scroll. See ScrollProgress.tsx. */
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: var(--ink);
+    /* Short enough to still read as the bar tracking the scroll rather than
+       chasing it, and it is now a transform transition, which the compositor
+       runs without the main thread. */
+    transition: transform 0.08s linear;
+    will-change: transform;
   }
 }

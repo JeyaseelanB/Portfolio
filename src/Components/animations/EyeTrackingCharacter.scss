@@ -1,0 +1,52 @@
+// Author: Jeyaseelan B
+//
+// The character's own box. Where it SITS is not in here — the hero positions
+// each one against the portrait crop (see HeroPortrait.scss, where the numbers
+// are measured against the subject's silhouette so neither shape can ever
+// cover the face).
+
+.deco-char {
+  position: absolute;
+  display: block;
+  // The viewBox is square; stating it stops a late stylesheet from rendering
+  // a zero-height svg for a frame.
+  aspect-ratio: 1;
+  // The float writes transforms here every frame it is on screen, and unlike
+  // the hover effects it is genuinely continuous — this is the one place in
+  // the interactive layer where a standing promotion is the right call.
+  will-change: transform;
+  // The container (.hero-deco) is pointer-events: none so it cannot steal the
+  // portrait's own hover; the characters opt back in, because they have a
+  // hover and a click of their own.
+  pointer-events: auto;
+}
+
+.deco-char__shape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+// The greeting, on click. Positioned above the character and centred on it,
+// deliberately small — it is a reaction, not a label.
+.deco-char__bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.4rem);
+  transform: translateX(-50%);
+  padding: 0.25em 0.5em;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: #141414;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  // Hidden until the click tween fades it in. Opacity rather than display, so
+  // GSAP has something to animate.
+  opacity: 0;
+}

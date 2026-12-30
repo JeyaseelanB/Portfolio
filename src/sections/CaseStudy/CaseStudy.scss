@@ -1,0 +1,491 @@
+// Author: Jeyaseelan B
+//
+// The case study page. It borrows the home page's whole vocabulary — the
+// eyebrow chip, the word-reveal heading, the elbow arrow, the 65%-ink body
+// copy, the 6px radius — so arriving here from a work tile does not feel like
+// arriving at a different site. Nothing new is invented below except the two
+// shapes this page needs and the home page does not: the challenge/solution
+// pair, and the draft marker.
+
+.case {
+  /* The measure every paragraph on this page is set to. Prose wider than
+     roughly 70 characters is hard to track back from the end of one line to
+     the start of the next, and a case study is the one page here that is
+     mostly prose. */
+  --measure: 38rem;
+
+  /* ── hero ───────────────────────────────────────────────────────────
+     Paper, like the home hero and like everything above the Experience band.
+     This was a dark slab, which put the same mismatch on the case study that
+     the steel-plate hero put on the home page: one inverted screen at the top
+     of a light site. The dark set-pieces that remain — Experience and the
+     footer — are mid-page and end-page, where a tone change reads as a
+     deliberate break rather than as a different design. */
+  &__hero {
+    position: relative;
+    background: var(--paper);
+    padding-block: clamp(8rem, 6rem + 9vw, 12rem) 0;
+    overflow: hidden;
+  }
+
+  &__hero-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    padding-bottom: clamp(3rem, 2rem + 4vw, 5rem);
+  }
+
+  &__back-row {
+    margin-bottom: 0.5rem;
+  }
+
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ctl-gap);
+    height: var(--ctl-h);
+    padding-inline: var(--ctl-px);
+    border: 1px solid var(--rule);
+    border-radius: var(--r);
+    font-size: var(--t-btn);
+    font-weight: 500;
+    letter-spacing: var(--tr-ui);
+    color: var(--ink-75);
+    transition:
+      color var(--t-fast) ease,
+      border-color var(--t-fast) ease;
+
+    &:hover {
+      color: var(--ink);
+      border-color: var(--rule-strong);
+    }
+  }
+
+  /* position in the set — 03 / 06 — on one mono rule */
+  &__num {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--ink-50);
+
+    > span:first-child {
+      color: var(--ink);
+    }
+  }
+
+  &__title {
+    font-family: var(--font-sans);
+    font-size: var(--t-h1);
+    font-weight: 500;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tr-display);
+    color: var(--ink);
+    max-width: 18ch;
+  }
+
+  &__summary {
+    font-size: var(--t-lead);
+    line-height: var(--lh-lead);
+    letter-spacing: var(--tr-ui);
+    color: var(--ink-65);
+    max-width: var(--measure);
+  }
+
+  &__hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+
+  /* ── hero artwork ───────────────────────────────────────────────────
+     Sits below the copy and bleeds off the bottom of the band, so the picture
+     is cut by the section edge rather than floating inside it. The inner
+     layer is over-scaled to cover the parallax travel; without that the
+     frame's own background shows through at the top as it drifts. */
+  &__hero-art {
+    position: relative;
+    height: clamp(260px, 18rem + 14vw, 520px);
+    margin-inline: var(--gutter);
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    overflow: hidden;
+    background: var(--ink-06);
+  }
+
+  &__hero-art-shift {
+    position: absolute;
+    inset: -8% 0 0;
+    will-change: transform;
+  }
+
+  &__hero-image {
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  /* ── body ───────────────────────────────────────────────────────────── */
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(4rem, 3rem + 5vw, 7rem);
+    padding-block: clamp(4rem, 3rem + 5vw, 7rem);
+  }
+
+  /* Label and heading on the left, body on the right at wide widths — the
+     reference's section rhythm, and it keeps the prose off the full 1440px
+     measure without a second container. */
+  &__block {
+    display: grid;
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    gap: clamp(1.5rem, 1rem + 3vw, 4rem);
+    align-items: start;
+
+    @media (max-width: 900px) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+  }
+
+  &__block-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    /* sticks beside long prose on a tall viewport, so the reader never loses
+       which block they are inside */
+    @media (min-width: 901px) {
+      position: sticky;
+      top: 7rem;
+    }
+  }
+
+  &__block-label {
+    color: var(--ink-50);
+  }
+
+  &__block-title {
+    font-family: var(--font-sans);
+    font-size: var(--t-h3);
+    font-weight: 500;
+    line-height: var(--lh-snug);
+    letter-spacing: var(--tr-head);
+    color: var(--ink);
+  }
+
+  &__block-body {
+    min-width: 0;
+  }
+
+  /* the one paragraph set a size up — the overview */
+  &__lead {
+    font-size: var(--t-lead);
+    line-height: var(--lh-lead);
+    letter-spacing: var(--tr-ui);
+    color: var(--ink-85);
+    max-width: var(--measure);
+  }
+
+  &__prose {
+    font-size: var(--t-body);
+    line-height: var(--lh-body);
+    letter-spacing: var(--tr-ui);
+    color: var(--ink-65);
+    max-width: var(--measure);
+  }
+
+  /* ── lists ──────────────────────────────────────────────────────────── */
+  &__split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 13rem);
+    gap: clamp(1.5rem, 1rem + 3vw, 3rem);
+    align-items: start;
+
+    @media (max-width: 760px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__list {
+    list-style: none;
+    display: grid;
+    gap: 0.9rem;
+
+    /* the feature list runs two-up on a wide viewport; the role list never
+       does — it is read as a sequence */
+    &--cols {
+      @media (min-width: 901px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 2.5rem;
+      }
+    }
+  }
+
+  &__list-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.6rem;
+    align-items: start;
+    font-size: var(--t-body);
+    line-height: var(--lh-body);
+    letter-spacing: var(--tr-ui);
+    color: var(--ink-65);
+  }
+
+  &__list-arrow {
+    /* nudge onto the first line's optical centre rather than its box top */
+    margin-top: 0.15em;
+    flex: none;
+    color: var(--ink-35);
+  }
+
+  /* ── technology column ──────────────────────────────────────────────── */
+  &__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-left: clamp(0rem, -1rem + 3vw, 1.5rem);
+    border-left: 1px solid var(--rule);
+
+    @media (max-width: 760px) {
+      padding-left: 0;
+      padding-top: 1.25rem;
+      border-left: 0;
+      border-top: 1px solid var(--rule);
+    }
+  }
+
+  &__stack-head {
+    color: var(--ink-50);
+    margin-bottom: 0.25rem;
+  }
+
+  &__stack-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  /* The one place a chip is correct on this site: these are labels, not
+     categories under a work tile. Same box as the eyebrow chip. */
+  &__stack-item {
+    display: inline-flex;
+    align-items: center;
+    height: var(--chip-h);
+    padding-inline: var(--ctl-px);
+    border-radius: var(--r);
+    background: var(--ink-06);
+    font-size: var(--t-micro);
+    font-weight: 500;
+    letter-spacing: var(--tr-ui);
+    color: var(--ink-75);
+  }
+
+  /* ── challenge / solution ───────────────────────────────────────────── */
+  &__challenges {
+    list-style: none;
+    display: grid;
+    gap: 2rem;
+  }
+
+  /* The pair reads as a question and its answer, so the solution is indented
+     behind a rule rather than set as a second equal paragraph. */
+  &__challenge {
+    display: grid;
+    gap: 0.75rem;
+    max-width: var(--measure);
+
+    .micro-label {
+      display: block;
+      margin-bottom: 0.35rem;
+      color: var(--ink-50);
+    }
+  }
+
+  &__challenge-q {
+    font-size: var(--t-body);
+    line-height: var(--lh-body);
+    letter-spacing: var(--tr-ui);
+    color: var(--ink-85);
+  }
+
+  &__challenge-a {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--rule);
+    font-size: var(--t-body);
+    line-height: var(--lh-body);
+    letter-spacing: var(--tr-ui);
+    color: var(--ink-65);
+  }
+
+  /* ── next project ─────────────────────────────────────────────────────
+     Paper with a rule above it rather than a dark slab. It sits directly on
+     top of the footer, which is dark — two dark bands stacked read as one
+     over-long dark tail, and the footer stops being the page's closing note. */
+  &__next {
+    background: var(--paper);
+    border-top: 1px solid var(--rule);
+    padding-block: clamp(4rem, 3rem + 5vw, 7rem);
+  }
+
+  &__next-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  &__next-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--ink);
+    transition: opacity var(--t-fast) ease;
+
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+
+  &__next-title {
+    font-family: var(--font-sans);
+    font-size: var(--t-h2);
+    font-weight: 500;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tr-display);
+  }
+
+  &__next-arrow {
+    flex: none;
+    color: var(--ink-50);
+    transition: transform var(--t-mid) ease-out;
+  }
+
+  &__next-link:hover &__next-arrow {
+    transform: translateX(6px);
+  }
+
+  &__next-all {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ctl-gap);
+    margin-top: 1rem;
+    font-size: var(--t-meta);
+    letter-spacing: var(--tr-ui);
+    color: var(--ink-65);
+    transition: color var(--t-fast) ease;
+
+    &:hover {
+      color: var(--ink);
+    }
+  }
+}
+
+/* ── the draft marker ──────────────────────────────────────────────────
+   Case-study copy that is still a prompt for the author rather than finished
+   prose (see the bracket convention in src/data/projects.ts). It is set
+   deliberately unlike everything else on the page — italic, on a tinted
+   field, behind a rule — so it cannot be skim-read as shipped copy, either by
+   the author or by a visitor who gets here before the page is finished. */
+.case-draft {
+  display: block;
+  margin-block: 0.25rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 2px dashed var(--ink-35);
+  border-radius: 0 var(--r) var(--r) 0;
+  background: var(--ink-06);
+  font-family: var(--font-season);
+  font-style: italic;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  letter-spacing: var(--tr-ui);
+  color: var(--ink-55);
+
+  &::before {
+    content: 'Draft — ';
+    font-family: var(--font-mono);
+    font-style: normal;
+    font-size: var(--t-mono);
+    letter-spacing: var(--tr-flat);
+    text-transform: uppercase;
+    color: var(--ink-45);
+  }
+}
+
+/* ── the interface band ────────────────────────────────────────────────
+   The three device captures, shown together so the responsive claim in the
+   prose above can be checked rather than taken. The desktop frame takes the
+   full measure; the tablet and phone sit under it at the size they would
+   actually be held at relative to it, which is the whole point of showing
+   them side by side rather than one per row.
+
+   The frames themselves come from src/Components/work/DeviceMockup.scss —
+   the same ones the Work section uses, so a project looks identical in both
+   places. */
+.case__devices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: clamp(1rem, 0.5rem + 2vw, 2.5rem);
+  width: 100%;
+}
+
+.case__device {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+
+  /* The desktop capture is the reference, so it gets its own full-width row
+     above the two smaller ones rather than competing with them. */
+  &--desktop {
+    grid-column: 1 / -1;
+  }
+
+  &--tablet {
+    justify-self: end;
+    width: min(100%, 20rem);
+  }
+
+  &--mobile {
+    justify-self: start;
+    width: min(100%, 11rem);
+  }
+}
+
+.case__device-label {
+  color: var(--ink-45);
+}
+
+@media (max-width: 560px) {
+  .case__devices {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .case__device--tablet,
+  .case__device--mobile {
+    justify-self: center;
+  }
+}
+
+/* ── the touch floor ───────────────────────────────────────────────────────
+   The next-project link is the main way out of a case study, and on a phone
+   it is a 32px-tall row of text. `min-height` rather than padding, so the
+   extra area is distributed around the label and the composition the block
+   was drawn to does not shift.
+
+   `pointer: coarse` for the reason given at the touch floor in main.scss, and
+   written here rather than there because Next emits component CSS after the
+   global sheet — a rule for this class in main.scss would lose on source
+   order. */
+@media (pointer: coarse) {
+  .case__next-link {
+    min-height: 44px;
+  }
+}

@@ -1,0 +1,4 @@
+# Output of the probes in this folder, not input to them. Both are rewritten
+# on every run and neither is worth a diff.
+shots/
+report.json

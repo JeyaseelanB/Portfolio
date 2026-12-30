@@ -1,0 +1,50 @@
+{
+  "cursorBeforeDrawer": {
+    "customMounted": true,
+    "nativeHidden": true,
+    "scrollLocked": false,
+    "dotOpacity": 1,
+    "ringOpacity": 1,
+    "bodyCursor": "none"
+  },
+  "drawerOpened": "clicked",
+  "cursorDuringDrawer": {
+    "customMounted": true,
+    "nativeHidden": true,
+    "scrollLocked": true,
+    "dotOpacity": 1,
+    "ringOpacity": 1,
+    "bodyCursor": "none"
+  },
+  "drawerVisible": "visible",
+  "scrollHeldWhileOpen": {
+    "before": 0,
+    "after": 900,
+    "held": false
+  },
+  "cursorAfterDrawer": {
+    "customMounted": true,
+    "nativeHidden": true,
+    "scrollLocked": false,
+    "dotOpacity": 1,
+    "ringOpacity": 1,
+    "bodyCursor": "none"
+  },
+  "focusAfterEscape": "header__hamburger",
+  "hashLanding": {
+    "topOffset": 100,
+    "scrollY": 1583,
+    "landedOnSection": true
+  },
+  "formDoubleSubmit": {
+    "navigations": 1,
+    "disabledRightAfter": true,
+    "labelRightAfter": "Check your mail app"
+  },
+  "footerYear": "2026",
+  "invalidSlug": {
+    "title": "",
+    "bodyText": "not found",
+    "hasCase": false
+  }
+}
